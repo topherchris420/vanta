@@ -43,6 +43,7 @@ Rules:
 The page runs in this order:
 
 1. Hero: the name and "captain of my soul", "Five notes. One chord.", a plain line saying what he makes, two explicit paths (Visit the 3D studio, Browse the work), plus Browse with sound, the Now line, and where the work lives (Vers3Dynamics, R.A.I.N. Lab, source). The Event Horizon Archive sits beside it. Both paths are inside the first screen at every laptop size, and the archive never sits under the fixed console.
+   On phones, a lightweight still of the actual Studio hall sits just under the two entry links. It never loads the 3D scene on the homepage.
 2. A six-stop rail: the hero plus five channels.
 3. A work index naming each channel's works, with a short shelf of directly playable experiments.
 4. Five channel sections: works on one side, the artifact on the other.
