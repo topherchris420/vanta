@@ -341,5 +341,9 @@ guides his gaze. Walk to the glass to look outside, open a work in the Library, 
 Hall computer. Object views keep the framing of the book, screen, or instrument.
 Help → Walking view switches between the shoulder camera and first person.
 
-The studio GLB packages the original CHRISW mesh, 32-joint skeleton, and four painted textures
+The studio likeness uses the portrait-based face, 32-joint skeleton, and four texture atlases
 from [the Pine Gap character](https://github.com/topherchris420/satellite-vision-scape/tree/49626bf71f56cf6db84c669e6a04accdb5a77865/gta-sa-99-9-percent-sure/assets/character).
+Christopher’s GTA-style reference guided the studio-specific curl silhouette, two-tone frames,
+clear lenses, and clothing folds. The avatar scales to 1.8542 metres from the model’s bind-pose bounds.
+
+![Chrisw in the studio, standing and reading, with his coiled hair and two-tone glasses.](screenshots/studio/chrisw-likeness.webp)
