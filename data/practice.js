@@ -14,6 +14,7 @@
 // - `now` is chosen by hand. Recency is not importance.
 
 const GH = "https://github.com/topherchris420";
+const DRR_V3 = `${GH}/dynamic-resonance-rooting/blob/1b1ab6b7372d3457c5a2760789f60d2def3dc49d/paper/drr-v3/main.pdf`;
 
 const channels = [
   {
@@ -25,7 +26,7 @@ const channels = [
     color: "#8cf0c6",
     visual: "waveform",
     lede: "Verse first. Then papers that say how they could be wrong.",
-    works: ["life-of-a-line", "location-papers"],
+    works: ["life-of-a-line", "location-papers", "coherence-depth"],
     artifact: {
       kind: "quote",
       text: "Location is a property of the object.",
@@ -72,7 +73,7 @@ const channels = [
       alt: "Pine Gap: After Hours. A 4x4 drives toward a radome. Panels show the agent's observe, choose, act and outcome steps, the coffee at 100% in the cup holder, and the car radio playing Antigravity by Indigo People.",
       caption:
         "Pine Gap: After Hours. The labelled scripted baseline on the coffee run: observe, choose, act, outcome. Coffee at 100%. On the radio: Antigravity, Indigo People.",
-      href: `${GH}/satellite-vision-scape#watch-an-agent-finish-the-whole-mission`,
+      href: `${GH}/satellite-vision-scape#recorded-runs`,
     },
   },
   {
@@ -101,7 +102,7 @@ const channels = [
           width: 512,
           height: 512,
           alt: "An abstract painting in teal, red and acid green: a veined, leaf-like form moving through layered colour.",
-          caption: "Painting; the cover of Green Machine.",
+          caption: "Cover art for Green Machine.",
         },
         {
           src: "/work/cymatics-circular-bloom.webp",
@@ -172,6 +173,20 @@ const works = [
     atlas: "Dynamic Location Theory",
   },
   {
+    id: "coherence-depth",
+    channel: "writing",
+    title: "Coherence Depth",
+    year: "2026",
+    question: "What does repeated smoothing keep, and what does it erase?",
+    body: "The corrected manuscript makes a finite Fourier-filtering result precise: the residual decays according to the slowest retained non-DC mode actually present in a centered signal. Its prime-power example is a numerical signal study, not a proof about primes.",
+    status: ["Preprint", "Open source"],
+    evidence: [
+      { label: "Read the corrected manuscript", href: `${GH}/lop-nur-twin/tree/1cebca3315c9d1c57c62e509c4154e56e8cd3a40/docs/manuscripts/coherence-depth` },
+      { label: "Reproduce the results", href: `${GH}/lop-nur-twin/blob/1cebca3315c9d1c57c62e509c4154e56e8cd3a40/docs/manuscripts/coherence-depth/REPRODUCE.md` },
+    ],
+    atlas: "Coherence Depth and Spectral Stability",
+  },
+  {
     id: "circle",
     channel: "instruments",
     title: "CIRCLE",
@@ -183,6 +198,8 @@ const works = [
       "Automated verification passes. Fabrication and human connection stay blocked until the review gates close.",
     status: ["Open source", "Prototype"],
     evidence: [
+      { label: "Replay a simulated session", href: "https://topherchris420.github.io/circle/workbench.html" },
+      { label: "Inspect the recorded phone-camera study", href: "https://topherchris420.github.io/circle/first-light.html" },
       { label: "Repository", href: `${GH}/circle` },
       { label: "Review gates", href: `${GH}/circle/blob/main/docs/review-gates.md` },
     ],
@@ -200,7 +217,8 @@ const works = [
     detailKind: "trace",
     status: ["Open source", "Preprint"],
     evidence: [
-      { label: "Paper · 25 Nov 2026", href: `${GH}/dynamic-resonance-rooting/blob/main/paper/drr-v3/main.pdf` },
+      { label: "Open the browser lab", href: "https://dynamic-resonance-rooting.vercel.app/#lab" },
+      { label: "Paper · 25 Nov 2026", href: DRR_V3 },
       { label: "Repository", href: `${GH}/dynamic-resonance-rooting` },
       { label: "Reconstruction results", href: `${GH}/dynamic-resonance-rooting/blob/main/results/expected/v3_reconstruction/README.md` },
       { label: "Registered protocol", href: `${GH}/dynamic-resonance-rooting/blob/main/experiments/v3_reconstruction/protocol.json` },
@@ -221,6 +239,7 @@ const works = [
     evidence: [
       { label: "Try it", href: "https://rainlabteam.vercel.app/" },
       { label: "Repository", href: `${GH}/james_library` },
+      { label: "R.A.I.N. ATLAS · scientific workbench", href: `${GH}/rain-atlas#recorded-experiments` },
     ],
     alsoIn: ["writing"],
     atlas: "R.A.I.N.",
@@ -238,7 +257,8 @@ const works = [
     status: ["Live", "Open source", "Simulation"],
     evidence: [
       { label: "Play", href: "https://geotwn.vercel.app/" },
-      { label: "Watch an agent drive", href: "https://geotwn.vercel.app/?controller=mock" },
+      { label: "Play Christopher’s San Fierro story", href: "https://geotwn.vercel.app/?chapter=san-fierro&story=full" },
+      { label: "Watch the scripted driver", href: "https://geotwn.vercel.app/?controller=mock" },
       { label: "Repository", href: `${GH}/satellite-vision-scape` },
     ],
     alsoIn: ["music"],
@@ -255,6 +275,8 @@ const works = [
     status: ["Live", "Open source", "Simulation"],
     evidence: [
       { label: "Open the twin", href: "https://lop-nur-twin.vercel.app/" },
+      { label: "Read the evidence without 3D", href: "https://lop-nur-twin.vercel.app/analysis" },
+      { label: "Open the ECHO exhibition", href: "https://rainlabteam.vercel.app/life" },
       { label: "Repository", href: `${GH}/lop-nur-twin` },
     ],
     atlas: "Lop Nur",
@@ -313,7 +335,7 @@ const works = [
     id: "green-machine",
     channel: "music",
     title: "Green Machine",
-    body: "Five tracks as Indigo People. The same album is the station on the car radio in Pine Gap, and the cover is a painting.",
+    body: "Five tracks as Indigo People. The same album is the station on the car radio in Pine Gap.",
     status: ["Recorded"],
     evidence: [
       { label: "Bandcamp", href: "https://chriswoodyard.bandcamp.com/" },
@@ -366,10 +388,25 @@ const epigraph = {
 
 // Chosen by hand. Update when attention moves, not when a commit lands.
 const now = {
-  work: "circle",
-  text: "CIRCLE Rev B, waiting on its review gates before anything touches skin.",
-  asOf: "2026-09",
+  work: "coherence-depth",
+  text: "Revisiting Coherence Depth: what survives repeated smoothing?",
+  asOf: "2026-11",
 };
+
+// A small desk of public updates. Each action resolves to a receipt on the
+// work itself so the dispatch and the work catalogue cannot disagree.
+// Standalone links can feature work outside the five studio collections.
+const dispatch = [
+  { work: "drr", receipt: "Open the browser lab", note: "Analyze a signal, then save the exact window to replay it." },
+  { work: "coherence-depth", receipt: "Read the corrected manuscript", note: "Read the correction, then reproduce the finite filtering result." },
+  { work: "pine-gap", receipt: "Play Christopher’s San Fierro story", note: "Follow Christopher’s case in the browser and carry the findings into Pine Gap." },
+  { work: "lop-nur", title: "ECHO’s Evidence Gallery", receipt: "Open the ECHO exhibition", note: "Trace the simulated fly’s collision repair from the map to the evidence." },
+  {
+    title: "HumanTouch",
+    href: "https://huggingface.co/spaces/ciaochris/HumanTouch",
+    note: "Revise a draft, then compare the edits with your own words.",
+  },
+];
 
 const person = {
   name: "Christopher Woodyard",
@@ -387,4 +424,4 @@ const person = {
   ],
 };
 
-module.exports = { channels, works, threads, epigraph, now, person };
+module.exports = { channels, works, threads, epigraph, now, dispatch, person };

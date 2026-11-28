@@ -1040,6 +1040,11 @@
   padding-top: clamp(1.75rem, 4vw, 3rem);
 }
 
+.dispatchShelf a:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+}
+
 .experimentShelf h3 {
   margin: 0.55rem 0 0;
   color: var(--paper);

@@ -159,4 +159,4 @@ npm run build:research-graph   # rebuild the stored graph after hand edits
 
 These are explicit maintenance commands, not background requests from a visitor's browser. Review metadata and source URLs before committing their output.
 
-Built with Next.js, React, Three.js, react-force-graph-3d, and the Web Audio API. The *Green Machine* excerpt and cover painting are Christopher Woodyard's own work (Indigo People) and are not covered by any software licence in this repository.
+Built with Next.js, React, Three.js, react-force-graph-3d, and the Web Audio API. The *Green Machine* recording excerpt is by Christopher Woodyard (Indigo People). Neither the recording nor its cover art is covered by any software licence in this repository.
