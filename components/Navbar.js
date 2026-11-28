@@ -80,18 +80,22 @@ const Navbar = () => {
         </span>
       </a>
       <nav className={styles.navLinks} aria-label="Primary">
-        {navLinks.map((link) => (
-          <a
-            key={link.href}
-            href={destination(link.href)}
-            className={`${styles.navLink} ${
-              activeHref === link.href ? styles.navLinkActive : ""
-            }`.trim()}
-            aria-current={activeHref === link.href ? "true" : undefined}
-          >
-            {link.label}
-          </a>
-        ))}
+        {navLinks.map((link) => {
+          const within =
+            activeHref === link.href ||
+            (link.href.startsWith("/") && pathname.startsWith(link.href + "/"));
+          const current = pathname === link.href ? "page" : within ? "location" : undefined;
+          return (
+            <a
+              key={link.href}
+              href={destination(link.href)}
+              className={`${styles.navLink} ${current ? styles.navLinkActive : ""}`.trim()}
+              aria-current={current}
+            >
+              {link.label}
+            </a>
+          );
+        })}
       </nav>
     </header>
   );

@@ -33,6 +33,8 @@ storage recovery, source-preserving exports, empty graphs, and saved-record neig
 - Save a record, reload, open the reading list, export JSON, remove it, and verify the empty state.
 - Copy a search link and reopen it; confirm query, filters, sort, and selected record.
 - Use a no-match query; both the records and map should report no matches.
+- Paste a DOI, arXiv identifier or source link to find the exact catalog entry.
+  An unknown identifier yields no approximate matches; this is not a web search.
 - On mobile, switch records/map and verify that controls remain reachable.
 - With reduced motion or unavailable WebGL, inspect nodes from the static graph.
 - Home starts silent; evidence links, frequency rail, sound toggle, and contact remain available.

@@ -573,16 +573,15 @@
     {
       "id": "app-waveform-shift-quantum",
       "title": "Waveform Shift Quantum (R.A.I.N. Lab Experiment #9)",
-      "abstract": "Simulation workstations for quantum baselines against a proposed scalar-field localisation model, wavefront routing, resource coordination, and financial stress. The repository separates established laws, proposed models, interpretive claims, and testable predictions, and treats simulations as exploratory instruments rather than evidence.",
+      "abstract": "The simulator is public; its source repository is private. Compare quantum baselines with a proposed scalar-field localisation model, or explore wavefront routing, resource coordination, and financial stress. These workstations offer exploratory simulations and numerical controls, not validation of the proposed physics.",
       "date": "2026-09-21",
       "authors": [
         "Christopher Woodyard"
       ],
-      "source": "GitHub / Vers3Dynamics",
-      "url": "https://github.com/topherchris420/waveform-shift-quantum",
+      "source": "Vers3Dynamics public simulation",
+      "url": "https://waveform-teleportation.vercel.app/",
       "tags": [
         "Simulation & Digital Twins",
-        "Open Source",
         "Physics"
       ],
       "entities": [
@@ -2562,16 +2561,15 @@
         "document": {
           "id": "app-waveform-shift-quantum",
           "title": "Waveform Shift Quantum (R.A.I.N. Lab Experiment #9)",
-          "abstract": "Simulation workstations for quantum baselines against a proposed scalar-field localisation model, wavefront routing, resource coordination, and financial stress. The repository separates established laws, proposed models, interpretive claims, and testable predictions, and treats simulations as exploratory instruments rather than evidence.",
+          "abstract": "The simulator is public; its source repository is private. Compare quantum baselines with a proposed scalar-field localisation model, or explore wavefront routing, resource coordination, and financial stress. These workstations offer exploratory simulations and numerical controls, not validation of the proposed physics.",
           "date": "2026-09-21",
           "authors": [
             "Christopher Woodyard"
           ],
-          "source": "GitHub / Vers3Dynamics",
-          "url": "https://github.com/topherchris420/waveform-shift-quantum",
+          "source": "Vers3Dynamics public simulation",
+          "url": "https://waveform-teleportation.vercel.app/",
           "tags": [
             "Simulation & Digital Twins",
-            "Open Source",
             "Physics"
           ],
           "entities": [
@@ -6885,22 +6883,8 @@
         "verified": false
       },
       {
-        "source": "app-pine-gap",
-        "target": "app-waveform-shift-quantum",
-        "relationship": "CITES",
-        "weight": 0.5,
-        "verified": false
-      },
-      {
         "source": "app-mannahatta",
         "target": "app-lop-nur-geoint-twin",
-        "relationship": "CITES",
-        "weight": 0.5,
-        "verified": false
-      },
-      {
-        "source": "app-lop-nur-geoint-twin",
-        "target": "app-waveform-shift-quantum",
         "relationship": "CITES",
         "weight": 0.5,
         "verified": false
@@ -6910,13 +6894,6 @@
         "target": "app-project-33-aerospace",
         "relationship": "EXTENDS",
         "weight": 0.85,
-        "verified": false
-      },
-      {
-        "source": "app-mannahatta",
-        "target": "app-waveform-shift-quantum",
-        "relationship": "CITES",
-        "weight": 0.5,
         "verified": false
       },
       {

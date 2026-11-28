@@ -530,6 +530,12 @@
   cursor: pointer;
 }
 
+.introLoading {
+  margin: 0.75rem 0 0;
+  color: var(--muted-bright);
+  font: 0.8rem/1.4 var(--font-mono);
+}
+
 .introLinks { gap: 1.3rem; margin-top: 0.65rem; font-size: 0.83rem; }
 .introFoot { flex-wrap: nowrap; gap: 1rem; margin-top: 1rem; border-top: 1px solid #dac6a952; padding-top: 0.9rem; }
 .introHint { margin: 0; font-size: 0.77rem; line-height: 1.45; color: #e4dbcb; }

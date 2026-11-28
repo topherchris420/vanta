@@ -1,15 +1,26 @@
+import { useEffect, useRef } from "react";
 import styles from "../../styles/Studio.module.css";
 import { ExternalLink } from "./Prose";
 
 // The studio as text. It is rendered on the server, it is what screen readers
 // and keyboard users move through, and it is the whole studio when WebGL is
 // unavailable: every room, every object, every work and every receipt.
-export default function StudioIndex({ content, practice, onOpen, open, fallback, onClose }) {
+export default function StudioIndex({ content, practice, onOpen, open, fallback, onActivate, onClose }) {
   const { layout, worksById } = content;
+  const indexRef = useRef(null);
+  useEffect(() => {
+    if (open && !fallback && !indexRef.current?.contains(document.activeElement)) {
+      indexRef.current?.focus({ preventScroll: true });
+    }
+  }, [open, fallback]);
   const objectsIn = (zoneId) => layout.objects.filter((object) => object.room === zoneId);
   return (
     <section
       id="studio-index"
+      ref={indexRef}
+      onFocus={() => {
+        if (!open && !fallback) onActivate?.();
+      }}
       className={styles.index}
       data-open={open || fallback ? "true" : "false"}
       aria-labelledby="studio-index-title"

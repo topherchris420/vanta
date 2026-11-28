@@ -114,10 +114,10 @@ export default function RiemannInstrument() {
   return <>
     <Head><title>The Music of the Primes | Vanta</title><meta name="description" content="Hear the spectral relationship between prime powers and Riemann zeta zeros in Vanta." /></Head>
     <main className="riemann">
-      <nav><a href="/studio">← Vanta studio</a><a href="/research">Research atlas ↗</a></nav>
+      <nav aria-label="Experiment navigation"><a href="/#experiments">← All experiments</a><a href="/studio">Studio</a><a href="/research">Research atlas ↗</a></nav>
       <header>
         <p className="eyebrow">VERS3DYNAMICS / LISTENING EXPERIMENT 01</p>
-        <h1>The music<br/>of the primes.</h1>
+        <h1>The music{" "}<br/>of the primes.</h1>
         <p className="lede">A staircase made of prime powers. A spectrum made of zeta zeros. Listen to the waves that connect them.</p>
         <p className="muted">Mathematical sonification · 64 zero ordinates · no microphone or external services</p>
       </header>

@@ -42,9 +42,9 @@ Rules:
 
 The page runs in this order:
 
-1. Hero: the name and "captain of my soul", "Five notes. One chord.", a plain line saying what he makes, two explicit paths (Explore without sound, Enter the instrument), the Now line, and where the work lives (Vers3Dynamics, R.A.I.N. Lab, source). The Event Horizon Archive sits beside it. Both paths are inside the first screen at every laptop size, and the archive never sits under the fixed console.
+1. Hero: the name and "captain of my soul", "Five notes. One chord.", a plain line saying what he makes, two explicit paths (Visit the 3D studio, Browse the work), plus Browse with sound, the Now line, and where the work lives (Vers3Dynamics, R.A.I.N. Lab, source). The Event Horizon Archive sits beside it. Both paths are inside the first screen at every laptop size, and the archive never sits under the fixed console.
 2. A six-stop rail: the hero plus five channels.
-3. A work index naming each channel's works.
+3. A work index naming each channel's works, with a short shelf of directly playable experiments.
 4. Five channel sections: works on one side, the artifact on the other.
 5. Intervals.
 6. The research atlas gateway.
@@ -62,7 +62,7 @@ State:
 ## Sound Contract
 
 - Every reload begins silent.
-- No `AudioContext` is created until the visitor selects Enter the instrument or the sound control.
+- No `AudioContext` is created until the visitor selects Browse with sound or the sound control.
 - Disabled sound never blocks navigation, evidence, visuals, previews, or thread tuning.
 - The sound control reads Sound off, Sound on, or Sound unavailable.
 - One note or a chord: voicing comes from `createChordVoicing`. A chord is rolled from its lowest note, and its total level is capped so it is never louder than a note is allowed to be. Every change releases through the same short envelope.

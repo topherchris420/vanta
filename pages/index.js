@@ -69,6 +69,29 @@ const AMBER = "#e4b65c";
 
 const collaborationHeadline = "Make something that resonates.";
 
+const experiments = [
+  {
+    href: "/riemann",
+    title: "The Music of the Primes",
+    action: "Isolate a zero, then hear it against the full spectrum.",
+  },
+  {
+    href: "/nine-fourths",
+    title: "The Geometry of Computation",
+    action: "Change a matrix and compare two ways of finding the same product.",
+  },
+  {
+    href: "/research/sum-first",
+    title: "Sum First",
+    action: "Change the number of modes and see when the order of operations matters.",
+  },
+  {
+    href: "/research/listening-to-control",
+    title: "Listening to Control",
+    action: "Switch between three control styles and compare the traces they leave.",
+  },
+];
+
 const elsewhereLinks = [
   { label: "GitHub", href: "https://github.com/topherchris420" },
   { label: "Hugging Face", href: "https://huggingface.co/ciaochris" },
@@ -343,8 +366,32 @@ export default function Home() {
             </h1>
           </div>
           <div className={styles.heroCopy}>
+            <p className={styles.heroLead}>I make strange things and test whether they work.</p>
+            <div className={styles.heroActions}>
+              <a href="/studio" className={styles.signalPrimary}>
+                Visit the 3D studio <span aria-hidden="true">↗</span>
+              </a>
+              <a href="#work" className={styles.heroQuiet}>
+                Browse the work <span aria-hidden="true">↓</span>
+              </a>
+            </div>
+            <div className={styles.heroListen}>
+              <button
+                type="button"
+                className={styles.signalTextLink}
+                aria-describedby="sound-entry-hint"
+                onClick={() => {
+                  enableSound();
+                  const work = document.getElementById("work");
+                  work?.scrollIntoView();
+                  work?.focus({ preventScroll: true });
+                }}
+              >
+                Browse with sound
+              </button>
+              <span id="sound-entry-hint">Play the chord, then each channel&rsquo;s note.</span>
+            </div>
             <div className={styles.signalSummary}>
-              <p>I make strange things and test whether they work.</p>
               <p>
                 Research systems that keep their evidence. Artificial worlds
                 where humans and AI play by the same rules. Experiments in
@@ -359,26 +406,6 @@ export default function Home() {
                 What happens if we actually try it?
               </p>
             </div>
-            <div className={styles.heroActions}>
-              <a href="#work" className={styles.signalPrimary}>
-                Explore without sound <span aria-hidden="true">↓</span>
-              </a>
-              <button
-                type="button"
-                className={styles.signalTextLink}
-                aria-describedby="sound-entry-hint"
-                onClick={() => {
-                  enableSound();
-                  document.querySelector("#work")?.scrollIntoView();
-                }}
-              >
-                Enter the instrument
-              </button>
-            </div>
-            <p id="sound-entry-hint" className={styles.entryHint}>
-              Enter the instrument adds sound: the chord once, then each
-              channel&rsquo;s note as you reach it. Turn it off at any time.
-            </p>
             <p className={styles.nowSignal}>
               <span className={styles.nowLabel}>Now</span>
               <a href={`#work-${nowWork.id}`}>{now.text}</a>
@@ -446,6 +473,7 @@ export default function Home() {
 
         <section
           id="work"
+          tabIndex={-1}
           className={styles.signalChannels}
           aria-label="Selected work"
         >
@@ -457,6 +485,9 @@ export default function Home() {
                 There is no correct order to visit a life. Choose an instrument,
                 or keep scrolling and listen for where they repeat each other.
               </p>
+              <a className={styles.experimentJump} href="#experiments">
+                Try a live experiment <span aria-hidden="true">↓</span>
+              </a>
             </div>
             <nav className={styles.workIndexLinks} aria-label="Choose an instrument">
               {projectSections.map((project) => (
@@ -474,6 +505,21 @@ export default function Home() {
                 </a>
               ))}
             </nav>
+            <div id="experiments" className={styles.experimentShelf}>
+              <div>
+                <p className={styles.instrumentLabel}>Open experiments</p>
+                <h3>Try it yourself.</h3>
+              </div>
+              <nav aria-label="Interactive experiments">
+                {experiments.map(({ href, title, action }) => (
+                  <a key={href} href={href}>
+                    <strong>{title}</strong>
+                    <span>{action}</span>
+                    <span aria-hidden="true">↗︎</span>
+                  </a>
+                ))}
+              </nav>
+            </div>
           </div>
           {projectSections.map((project, index) => (
             <ProjectChannel

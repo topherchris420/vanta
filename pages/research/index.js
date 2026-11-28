@@ -285,7 +285,7 @@ export default function ResearchExplorer() {
                     : undefined
                 }
                 className={styles.searchInput}
-                placeholder="Search a topic, author, or idea…"
+                placeholder="Topic, author, DOI, or source link…"
                 value={session.q}
                 maxLength={300}
                 onChange={(event) => {
@@ -530,12 +530,18 @@ export default function ResearchExplorer() {
                   <h2>
                     {showSaved
                       ? "Start a reading list."
-                      : "No matching records"}
+                      : search.lookup && filterCount === 0
+                        ? "Identifier not in this catalog"
+                        : "No matching records"}
                   </h2>
                   <p>
                     {showSaved
                       ? "Save a record as you explore. It will be waiting here."
-                      : "Try a broader topic or clear your filters to explore the full collection."}
+                      : search.lookup
+                        ? filterCount > 0
+                          ? "No records match this identifier with the active filters."
+                          : "Check the identifier, or search for the title or author. This is a local catalog, not a web search."
+                        : "Try a broader topic or clear your filters to explore the full collection."}
                   </p>
                   <button
                     type="button"
@@ -582,7 +588,9 @@ export default function ResearchExplorer() {
                         </span>
                       ))}
                     </div>
-                    {session.q && matchedTerms.length > 0 && (
+                    {!showSaved && search.lookup ? (
+                      <p className={styles.matchReason}>Exact match · {search.lookup}</p>
+                    ) : !showSaved && session.q && matchedTerms.length > 0 && (
                       <p className={styles.matchReason}>
                         Matched: {matchedTerms.slice(0, 4).join(" · ")}
                       </p>

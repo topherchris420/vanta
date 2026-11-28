@@ -110,3 +110,50 @@ test('SearchEngine.reciprocalRankFusion fuses multiple ranked result sets with R
   assert.ok(scores.get('doc-2') > scores.get('doc-4'));
 });
 
+
+test('catalog source lookups accept DOI text and resolver links without fuzzy lookalikes', () => {
+  const engine = new SearchEngine(curatedKnowledge);
+  for (const q of [
+    '10.5281/zenodo.18263032',
+    'DOI: 10.5281/ZENODO.18263032',
+    'https://doi.org/10.5281/zenodo.18263032',
+    '<http://dx.doi.org/10.5281%2Fzenodo.18263032>',
+  ]) {
+    const result = engine.search(q);
+    assert.equal(result.lookup, 'DOI', q);
+    assert.deepEqual(result.results.map(row => row.document.id), ['zenodo-location-dynamic-variable'], q);
+    assert.ok(result.graph.nodes.some(node => node.id === 'zenodo-location-dynamic-variable'));
+  }
+  const missing = engine.search('https://doi.org/10.5281/zenodo.18263039');
+  assert.equal(missing.lookup, 'DOI');
+  assert.equal(missing.total, 0);
+  assert.deepEqual(missing.graph, { nodes: [], edges: [] });
+});
+
+test('arXiv source lookup keeps explicit versions and accepts abstract and PDF formats', () => {
+  const engine = new SearchEngine(curatedKnowledge);
+  for (const q of [
+    'arXiv:2608.17470v1',
+    '2608.17470',
+    'https://arxiv.org/abs/2608.17470v1',
+    'https://arxiv.org/pdf/2608.17470.pdf?download=1',
+  ]) {
+    const result = engine.search(q);
+    assert.equal(result.lookup, 'arXiv identifier', q);
+    assert.deepEqual(result.results.map(row => row.document.id), ['arxiv:2608.17470v1'], q);
+  }
+  assert.equal(engine.search('2608.17470v2').total, 0);
+  assert.equal(engine.search('https://example.org/pdf/2608.17470.pdf').total, 0);
+});
+
+test('source links are exact by host and path, and respect active research filters', () => {
+  const engine = new SearchEngine(curatedKnowledge);
+  const repository = 'https://github.com/TopherChris420/Dynamic-Resonance-Rooting.git/';
+  assert.deepEqual(engine.search(repository).results.map(row => row.document.id), ['app-drr-framework']);
+  assert.equal(engine.search(repository, { tag: 'Definitely not a tag' }).total, 0);
+  assert.equal(engine.search(repository.replace('github.com', 'example.org')).total, 0);
+  const file = 'https://github.com/topherchris420/james_library/blob/main/papers/Resonant%20Intelligence.md';
+  assert.deepEqual(engine.search(file).results.map(row => row.document.id), ['paper-resonant-intelligence']);
+  assert.equal(engine.search(file.toLowerCase()).total, 0);
+  assert.equal(engine.search('Dynamic Resonance Rooting').lookup, null);
+});

@@ -102,8 +102,13 @@ test(
       assert.ok(workIndex.includes(`href="#signal-${id}"`), `index reaches ${id}`);
     }
     assert.match(html, /href="\/research"[^>]*>\s*Research/);
-    ["Five notes.", "One chord.", "Enter the instrument", "Explore without sound", "captain of my soul"]
+    ["Five notes.", "One chord.", "Visit the 3D studio", "Browse the work", "Browse with sound", "captain of my soul"]
       .forEach((copy) => assert.ok(html.includes(copy), `missing rendered copy: ${copy}`));
+
+    const experiments = html.match(/<nav[^>]*aria-label="Interactive experiments"[\s\S]*?<\/nav>/)?.[0] ?? "";
+    for (const route of ["/riemann", "/nine-fourths", "/research/sum-first", "/research/listening-to-control"]) {
+      assert.ok(experiments.includes(`href="${route}"`), `experiment shelf reaches ${route}`);
+    }
 
     // A stranger learns what Christopher makes before any metaphor.
     const hero = html.match(/<section[^>]*id="top"[\s\S]*?<\/section>/)?.[0] ?? "";

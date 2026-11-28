@@ -3,7 +3,7 @@ import HorizonMark from "../HorizonMark";
 
 // The first screen: the room, dimly lit, behind three plain choices. It asks
 // for nothing and plays nothing; it is gone the moment a choice is made.
-export default function StudioIntro({ onEnter, onTour, soundControl, webgl }) {
+export default function StudioIntro({ onEnter, onTour, soundControl, webgl, entering }) {
   return (
     <section className={styles.intro} aria-labelledby="studio-title" data-webgl={webgl}>
       <div className={styles.introInner}>
@@ -21,6 +21,7 @@ export default function StudioIntro({ onEnter, onTour, soundControl, webgl }) {
           </button>
           <button type="button" className={styles.tourLink} onClick={onTour}>Guided Tour</button>
         </div>
+        {entering && <p className={styles.introLoading} role="status">Opening the studio…</p>}
         <nav className={styles.introLinks} aria-label="Elsewhere in Vanta">
           <a href="/">Explore the Original Portfolio</a>
           <a href="/riemann">The Music of the Primes</a>

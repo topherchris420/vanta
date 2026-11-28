@@ -306,9 +306,13 @@
   text-wrap: pretty;
 }
 
-.signalSummary p:first-child {
-  color: var(--muted-bright);
-  text-wrap: balance;
+.heroLead {
+  max-width: 32ch;
+  margin: 0;
+  color: var(--paper);
+  font: 600 clamp(1.12rem, 1.75vw, 1.5rem) / 1.35 var(--font-display);
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
 }
 
 .signalSummary p + p {
@@ -841,12 +845,40 @@
   scroll-margin-top: 9rem;
 }
 
-.entryHint {
-  max-width: 38ch;
-  margin: -0.6rem 0 0;
+.heroQuiet {
+  display: inline-flex;
+  min-height: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  padding: 0 1.1rem;
+  border: 1px solid var(--line);
+  color: var(--paper);
+  font: 600 0.73rem / 1.35 var(--font-mono);
+  letter-spacing: 0.055em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.heroQuiet:hover,
+.heroQuiet:focus-visible {
+  border-color: var(--signal);
+  color: var(--signal);
+}
+
+.heroListen {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 0.9rem;
+  margin-top: -0.55rem;
   color: var(--muted);
   font-size: 0.78rem;
-  line-height: 1.6;
+}
+
+.heroListen button {
+  min-height: 2.75rem;
 }
 
 .workIndex {
@@ -939,6 +971,74 @@
 
 .workIndexLinks a:hover .workIndexArrow {
   transform: translate(2px, -2px);
+}
+
+.experimentJump {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5em;
+  color: var(--signal);
+  font-size: 0.84rem;
+  text-underline-offset: 0.22em;
+}
+
+.experimentShelf {
+  scroll-margin-top: 9rem;
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 1.65rem;
+  align-items: start;
+  border-top: 1px solid var(--line);
+  padding-top: clamp(1.75rem, 4vw, 3rem);
+}
+
+.experimentShelf h3 {
+  margin: 0.55rem 0 0;
+  color: var(--paper);
+  font: 700 clamp(1.5rem, 3.5vw, 2.75rem) / 1.1 var(--font-display);
+  letter-spacing: -0.05em;
+}
+
+.experimentShelf nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(1.25rem, 5vw, 4rem);
+}
+
+.experimentShelf a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 1rem;
+  min-height: 4.25rem;
+  align-content: center;
+  padding: 0.85rem 0.15rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.experimentShelf a:hover,
+.experimentShelf a:focus-visible {
+  color: var(--signal);
+}
+
+.experimentShelf a strong {
+  font: 600 clamp(1rem, 1.6vw, 1.25rem) / 1.3 var(--font-display);
+}
+
+.experimentShelf a span:first-of-type {
+  grid-column: 1;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.experimentShelf a span:last-of-type {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+  color: var(--signal);
 }
 
 .projectChannel {
@@ -1721,8 +1821,21 @@
   .brand { font-size: 0.65rem; }
 
   .heroActions {
-    align-items: stretch;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .heroActions :is(.signalPrimary, .heroQuiet) {
+    min-height: 3.25rem;
+    padding-inline: 0.6rem;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .experimentShelf nav {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .signalPrimary {
@@ -1746,6 +1859,14 @@
     font-size: 0.55rem;
     letter-spacing: 0.06em;
   }
+}
+
+@media (max-width: 350px) {
+  .nav { padding-inline: 0.65rem; gap: 0.65rem; }
+  .navLinks { gap: 0.45rem; }
+  .navLink { font-size: 0.55rem; letter-spacing: 0.055em; }
+  .brand { font-size: 0.61rem; }
+  .heroListen > span { max-width: 24ch; }
 }
 
 /* Honour a stated preference for more contrast by dropping every decorative
@@ -2429,12 +2550,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .intervalTune { transition: none; }
-}
-
-/* Stacked hero actions: the text link keeps its own width so its underline
-   starts where its words do. */
-@media (max-width: 420px) {
-  .heroActions .signalTextLink { align-self: flex-start; text-align: left; }
 }
 
 /* The gallery is taller than a viewport; pinning it would hide its lower

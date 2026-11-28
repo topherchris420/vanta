@@ -46,6 +46,7 @@ export default function StudioStage({
   const hostRef = useRef(null);
   const eventsRef = useRef(events);
   const controlsRef = useRef(controlsEnabled);
+  const releaseInputRef = useRef(null);
   eventsRef.current = events;
   controlsRef.current = controlsEnabled;
 
@@ -174,12 +175,14 @@ export default function StudioStage({
       held.clear();
       syncInput();
     };
+    releaseInputRef.current = releaseAll;
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
     window.addEventListener("blur", releaseAll);
 
     return () => {
       cancelled = true;
+      releaseInputRef.current = null;
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", releaseAll);
@@ -197,8 +200,8 @@ export default function StudioStage({
 
   // Leaving walk mode drops any held movement key.
   useEffect(() => {
-    if (!controlsEnabled) apiRef.current?.setInput({ forward: 0, strafe: 0, turn: 0, run: false });
-  }, [controlsEnabled, apiRef]);
+    if (!controlsEnabled) releaseInputRef.current?.();
+  }, [controlsEnabled]);
 
   return <div ref={hostRef} className={className} data-studio-canvas="" style={className ? undefined : { position: "absolute", inset: 0 }} />;
 }

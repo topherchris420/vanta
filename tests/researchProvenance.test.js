@@ -9,8 +9,8 @@ const { documents, graph } = normalizeKnowledgeData(rawCuratedKnowledge);
 const byId = new Map(documents.map((doc) => [doc.id, doc]));
 
 // Where a record credited to Christopher is allowed to point: his own
-// preprint deposits and his own repositories. A journal DOI under his name
-// would need a real, checked publication first.
+// preprint deposits, repositories, and this one independently documented
+// public simulator. A journal DOI needs a real, checked publication first.
 const OWN_DOI = /^10\.(5281\/zenodo\.\d+|17605\/osf\.io\/\w+)$/;
 const OWN_URL = [
   'https://doi.org/10.5281/zenodo.',
@@ -19,7 +19,11 @@ const OWN_URL = [
   'https://huggingface.co/datasets/ciaochris/',
 ];
 
-test('records credited to Christopher point only at his own deposits and repositories', () => {
+const OWN_SIMULATORS = new Map([
+  ['app-waveform-shift-quantum', 'https://waveform-teleportation.vercel.app/'],
+]);
+
+test('records credited to Christopher point only at his own deposits and artifacts', () => {
   const credited = documents.filter((doc) =>
     doc.authors.some((author) => author.startsWith('Christopher Woodyard'))
   );
@@ -27,10 +31,20 @@ test('records credited to Christopher point only at his own deposits and reposit
   credited.forEach((doc) => {
     if (doc.doi) assert.match(doc.doi, OWN_DOI, `${doc.id} carries a DOI he did not deposit`);
     assert.ok(
-      OWN_URL.some((prefix) => doc.url.startsWith(prefix)),
+      OWN_URL.some((prefix) => doc.url.startsWith(prefix)) || OWN_SIMULATORS.get(doc.id) === doc.url,
       `${doc.id} links outside his own deposits: ${doc.url}`
     );
   });
+});
+
+test('Waveform routes readers to the public simulator without claiming its source is open', () => {
+  const id = 'app-waveform-shift-quantum';
+  const doc = byId.get(id);
+  assert.equal(doc.url, OWN_SIMULATORS.get(id));
+  assert.match(doc.abstract, /source repository is private/i);
+  assert.match(doc.abstract, /not validation of the proposed physics/i);
+  assert.ok(!doc.tags.includes('Open Source'));
+  assert.equal(graph.nodes.find((node) => node.id === id).document.url, doc.url);
 });
 
 test('unreviewed work says so in its own summary', () => {
