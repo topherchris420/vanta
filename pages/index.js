@@ -375,6 +375,13 @@ export default function Home() {
                 Browse the work <span aria-hidden="true">↓</span>
               </a>
             </div>
+            <a href="/studio" className={styles.studioPostcard}>
+              <span className={styles.studioPostcardStill} aria-hidden="true" />
+              <span className={styles.studioPostcardLabel}>
+                <span>Inside the studio</span>
+                <strong>Deus sive Natura</strong>
+              </span>
+            </a>
             <div className={styles.heroListen}>
               <button
                 type="button"

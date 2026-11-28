@@ -110,6 +110,7 @@ test(
       assert.ok(experiments.includes(`href="${route}"`), `experiment shelf reaches ${route}`);
     }
 
+    assert.match(html, /href="\/studio"[^>]*studioPostcard[^>]*>[\s\S]*?Inside the studio[\s\S]*?Deus sive Natura/);
     // A stranger learns what Christopher makes before any metaphor.
     const hero = html.match(/<section[^>]*id="top"[\s\S]*?<\/section>/)?.[0] ?? "";
     ["I make strange things", "Research systems", "Artificial worlds", "physics", "poems", "Indigo People"]
