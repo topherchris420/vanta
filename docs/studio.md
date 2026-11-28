@@ -343,7 +343,9 @@ Help → Walking view switches between the shoulder camera and first person.
 
 The studio likeness uses the portrait-based face, 32-joint skeleton, and four texture atlases
 from [the Pine Gap character](https://github.com/topherchris420/satellite-vision-scape/tree/49626bf71f56cf6db84c669e6a04accdb5a77865/gta-sa-99-9-percent-sure/assets/character).
-Christopher’s GTA-style reference guided the studio-specific curl silhouette, two-tone frames,
-clear lenses, and clothing folds. The avatar scales to 1.8542 metres from the model’s bind-pose bounds.
+Christopher’s front-facing portrait supplies the visible eye and brow detail on the face atlas.
+The eyelid and iris textures exclude the colored screen glare, and the smoke-brown and olive
+frames are separate geometry. The portrait guides the jaw taper, lip volume and grouped
+curls. His GTA-style character reference guides the clothing folds. The avatar scales to 1.8542 metres from the model’s bind-pose bounds.
 
-![Chrisw in the studio, standing and reading, with his coiled hair and two-tone glasses.](screenshots/studio/chrisw-likeness.webp)
+![Front and three-quarter views of Chrisw’s portrait-based face and acetate frames in the studio.](screenshots/studio/chrisw-likeness.webp)
