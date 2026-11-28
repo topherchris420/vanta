@@ -124,3 +124,13 @@ test("validation refuses an artifact hosted somewhere else", () => {
   broken.channels[1].artifact.src = "https://example.com/polygraph.png";
   assert.throws(() => validatePractice(broken), /served from this site/);
 });
+
+test("the dispatch refuses orphaned or duplicated project actions", () => {
+  const missing = clone();
+  missing.dispatch[0].receipt = "Nonexistent receipt";
+  assert.throws(() => validatePractice(missing), /dispatch entries/);
+
+  const duplicate = clone();
+  duplicate.dispatch.push(duplicate.dispatch[0]);
+  assert.throws(() => validatePractice(duplicate), /dispatch entries/);
+});

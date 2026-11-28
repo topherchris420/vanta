@@ -69,3 +69,13 @@ test('types validation correctly accepts and rejects nodes, edges, and documents
   assert.doesNotThrow(() => validateGraphEdge({ source: 'a', target: 'b', relationship: 'TESTIFIED_IN' }));
   assert.doesNotThrow(() => validateGraphEdge({ source: 'a', target: 'b', relationship: 'CORRELATED_WITH' }));
 });
+
+test('corrected Coherence Depth is indexed against the public, pinned manuscript', () => {
+  const record = rawCuratedKnowledge.documents.find(d => d.id === 'paper-coherence-depth-revision-2');
+  const work = require('../data/practice').works.find(w => w.id === 'coherence-depth');
+  assert.deepEqual(record.practice, [work.id]);
+  assert.equal(record.url, work.evidence[0].href);
+  assert.equal(record.title, 'Coherence Depth and Spectral Stability');
+  assert.match(record.abstract, /neither identifies zeta zeros nor tests the Riemann Hypothesis/);
+  assert.ok(rawCuratedKnowledge.graph.nodes.some(node => node.id === record.id));
+});

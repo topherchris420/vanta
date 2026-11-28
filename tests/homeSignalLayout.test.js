@@ -105,6 +105,14 @@ test(
     ["Five notes.", "One chord.", "Visit the 3D studio", "Browse the work", "Browse with sound", "captain of my soul"]
       .forEach((copy) => assert.ok(html.includes(copy), `missing rendered copy: ${copy}`));
 
+    const dispatch = html.match(/<nav[^>]*aria-label="Recent work and demos"[\s\S]*?<\/nav>/)?.[0] ?? "";
+    assert.match(html, /href="#lab-dispatch"/);
+    assert.match(html, /id="lab-dispatch"/);
+    const { resolveDispatch } = require("../lib/practice");
+    for (const { title, href } of resolveDispatch(practice.dispatch, practice.works)) {
+      assert.ok(dispatch.includes(`href="${href.replaceAll("&", "&amp;")}"`), `dispatch reaches ${title}`);
+    }
+
     const experiments = html.match(/<nav[^>]*aria-label="Interactive experiments"[\s\S]*?<\/nav>/)?.[0] ?? "";
     for (const route of ["/riemann", "/nine-fourths", "/research/sum-first", "/research/listening-to-control"]) {
       assert.ok(experiments.includes(`href="${route}"`), `experiment shelf reaches ${route}`);

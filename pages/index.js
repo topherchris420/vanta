@@ -39,7 +39,7 @@ const DisplayPedestalNoSSR = dynamic(
 
 // The canonical content model lives in data/practice.js. This page only
 // arranges it; nothing about a channel or a work is restated here.
-const { channels: projectSections, works, threads, epigraph, now, person } =
+const { channels: projectSections, works, threads, epigraph, now, dispatch, person } =
   practice;
 
 const {
@@ -52,7 +52,7 @@ const {
   shouldReleaseHeldThread,
   validateChannels,
 } = signalExperience;
-const { threadChannels, threadChord, threadsForWork, validatePractice } =
+const { resolveDispatch, threadChannels, threadChord, threadsForWork, validatePractice } =
   practiceModel;
 
 validateChannels(projectSections);
@@ -62,6 +62,7 @@ const worksById = new Map(works.map((work) => [work.id, work]));
 const channelsById = new Map(projectSections.map((channel) => [channel.id, channel]));
 const threadsById = new Map(threads.map((thread) => [thread.id, thread]));
 const nowWork = worksById.get(now.work);
+const dispatchLinks = resolveDispatch(dispatch, works);
 const disciplineCount = workbench.DISCIPLINES.length - 1;
 // Five notes, one chord: the footer sounds every channel at once.
 const coda = createCoda(projectSections);
@@ -416,6 +417,7 @@ export default function Home() {
             <p className={styles.nowSignal}>
               <span className={styles.nowLabel}>Now</span>
               <a href={`#work-${nowWork.id}`}>{now.text}</a>
+              <a href="#lab-dispatch">See what’s new <span aria-hidden="true">↓</span></a>
             </p>
             <nav
               className={styles.identityLinks}
@@ -512,6 +514,21 @@ export default function Home() {
                 </a>
               ))}
             </nav>
+            <section id="lab-dispatch" aria-labelledby="lab-dispatch-title" className={`${styles.experimentShelf} ${styles.dispatchShelf}`}>
+              <div>
+                <p className={styles.instrumentLabel}>Recent work</p>
+                <h3 id="lab-dispatch-title">From the lab bench.</h3>
+              </div>
+              <nav aria-label="Recent work and demos">
+                {dispatchLinks.map(({ href, title, note }) => (
+                  <a key={href} href={href}>
+                    <strong>{title}</strong>
+                    <span>{note}</span>
+                    <span aria-hidden="true">↗︎</span>
+                  </a>
+                ))}
+              </nav>
+            </section>
             <div id="experiments" className={styles.experimentShelf}>
               <div>
                 <p className={styles.instrumentLabel}>Open experiments</p>

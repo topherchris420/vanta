@@ -1147,7 +1147,7 @@
         "Christopher Woodyard"
       ],
       "source": "GitHub / Vers3Dynamics (research preprint)",
-      "url": "https://github.com/topherchris420/dynamic-resonance-rooting/blob/main/paper/drr-v3/main.pdf",
+      "url": "https://github.com/topherchris420/dynamic-resonance-rooting/blob/1b1ab6b7372d3457c5a2760789f60d2def3dc49d/paper/drr-v3/main.pdf",
       "tags": [
         "Complex Systems & Signals",
         "Preprint",
@@ -1173,6 +1173,32 @@
           "type": "USES",
           "basis": "The November manuscript cites the DRR software and links to its committed studies and public reconstruction."
         }
+      ]
+    },
+    {
+      "id": "paper-coherence-depth-revision-2",
+      "title": "Coherence Depth and Spectral Stability",
+      "abstract": "Revision 2 (author-review manuscript) defines Coherence Depth as norm retained under a positive Fourier multiplier. On a finite log-time grid, mean-centered convergence is governed by the slowest mode present. The manuscript gives a sharp finite-grid residual bound and a counterexample to the continuous pointwise bound. Reproduction covers two Chebyshev prime-power windows through 10^7 and matched synthetic tones. This finite diagnostic neither identifies zeta zeros nor tests the Riemann Hypothesis. Not peer reviewed.",
+      "date": "2026-11-28",
+      "authors": [
+        "Christopher Woodyard"
+      ],
+      "source": "GitHub / Vers3Dynamics (author-review manuscript)",
+      "url": "https://github.com/topherchris420/lop-nur-twin/tree/1cebca3315c9d1c57c62e509c4154e56e8cd3a40/docs/manuscripts/coherence-depth",
+      "tags": [
+        "Complex Systems & Signals",
+        "Preprint",
+        "Fourier Analysis",
+        "Number Theory"
+      ],
+      "entities": [
+        "Coherence Depth",
+        "Fourier Multipliers",
+        "Spectral Leakage",
+        "Chebyshev Function"
+      ],
+      "practice": [
+        "coherence-depth"
       ]
     }
   ],
@@ -1641,7 +1667,7 @@
         "id": "concept-coherence-depth",
         "label": "Coherence Depth",
         "type": "Concept",
-        "val": 13,
+        "val": 16,
         "group": "Complex Systems & Signals",
         "provenance": "Local Index",
         "x": 160.64,
@@ -4686,7 +4712,7 @@
             "Christopher Woodyard"
           ],
           "source": "GitHub / Vers3Dynamics (research preprint)",
-          "url": "https://github.com/topherchris420/dynamic-resonance-rooting/blob/main/paper/drr-v3/main.pdf",
+          "url": "https://github.com/topherchris420/dynamic-resonance-rooting/blob/1b1ab6b7372d3457c5a2760789f60d2def3dc49d/paper/drr-v3/main.pdf",
           "tags": [
             "Complex Systems & Signals",
             "Preprint",
@@ -4750,6 +4776,76 @@
         "x": -6.93,
         "y": -430.17,
         "z": -271.17
+      },
+      {
+        "id": "paper-coherence-depth-revision-2",
+        "label": "Coherence Depth and Spectral Stability",
+        "type": "Paper",
+        "val": 28,
+        "group": "Complex Systems & Signals",
+        "provenance": "Source Verified",
+        "document": {
+          "id": "paper-coherence-depth-revision-2",
+          "title": "Coherence Depth and Spectral Stability",
+          "abstract": "Revision 2 (author-review manuscript) defines Coherence Depth as norm retained under a positive Fourier multiplier. On a finite log-time grid, mean-centered convergence is governed by the slowest mode present. The manuscript gives a sharp finite-grid residual bound and a counterexample to the continuous pointwise bound. Reproduction covers two Chebyshev prime-power windows through 10^7 and matched synthetic tones. This finite diagnostic neither identifies zeta zeros nor tests the Riemann Hypothesis. Not peer reviewed.",
+          "date": "2026-11-28",
+          "authors": [
+            "Christopher Woodyard"
+          ],
+          "source": "GitHub / Vers3Dynamics (author-review manuscript)",
+          "url": "https://github.com/topherchris420/lop-nur-twin/tree/1cebca3315c9d1c57c62e509c4154e56e8cd3a40/docs/manuscripts/coherence-depth",
+          "tags": [
+            "Complex Systems & Signals",
+            "Preprint",
+            "Fourier Analysis",
+            "Number Theory"
+          ],
+          "entities": [
+            "Coherence Depth",
+            "Fourier Multipliers",
+            "Spectral Leakage",
+            "Chebyshev Function"
+          ],
+          "practice": [
+            "coherence-depth"
+          ]
+        },
+        "x": 92.55,
+        "y": -306.35,
+        "z": -148
+      },
+      {
+        "id": "concept-fourier-multipliers",
+        "label": "Fourier Multipliers",
+        "type": "Concept",
+        "val": 10,
+        "group": "Complex Systems & Signals",
+        "provenance": "Local Index",
+        "x": 192.3,
+        "y": -299.28,
+        "z": -216
+      },
+      {
+        "id": "concept-spectral-leakage",
+        "label": "Spectral Leakage",
+        "type": "Concept",
+        "val": 10,
+        "group": "Complex Systems & Signals",
+        "provenance": "Local Index",
+        "x": 108.07,
+        "y": -415.25,
+        "z": -72
+      },
+      {
+        "id": "concept-chebyshev-function",
+        "label": "Chebyshev Function",
+        "type": "Concept",
+        "val": 10,
+        "group": "Complex Systems & Signals",
+        "provenance": "Local Index",
+        "x": -24.75,
+        "y": -331.65,
+        "z": -232
       }
     ],
     "edges": [
@@ -6518,6 +6614,41 @@
         "verified": true
       },
       {
+        "source": "paper-coherence-depth-revision-2",
+        "target": "author-christopher-woodyard",
+        "relationship": "USES",
+        "weight": 0.8,
+        "verified": true
+      },
+      {
+        "source": "paper-coherence-depth-revision-2",
+        "target": "concept-coherence-depth",
+        "relationship": "BUILDS_ON",
+        "weight": 0.7,
+        "verified": true
+      },
+      {
+        "source": "paper-coherence-depth-revision-2",
+        "target": "concept-fourier-multipliers",
+        "relationship": "BUILDS_ON",
+        "weight": 0.7,
+        "verified": true
+      },
+      {
+        "source": "paper-coherence-depth-revision-2",
+        "target": "concept-spectral-leakage",
+        "relationship": "BUILDS_ON",
+        "weight": 0.7,
+        "verified": true
+      },
+      {
+        "source": "paper-coherence-depth-revision-2",
+        "target": "concept-chebyshev-function",
+        "relationship": "BUILDS_ON",
+        "weight": 0.7,
+        "verified": true
+      },
+      {
         "source": "zenodo-temporal-relocalization",
         "target": "zenodo-location-dynamic-variable",
         "relationship": "EXTENDS",
@@ -6757,6 +6888,13 @@
         "verified": false
       },
       {
+        "source": "paper-coherence-depth-revision-2",
+        "target": "zenodo-riemann-recursive-resonance",
+        "relationship": "BUILDS_ON",
+        "weight": 0.85,
+        "verified": false
+      },
+      {
         "source": "zenodo-rrs",
         "target": "zenodo-resonant-friction",
         "relationship": "CITES",
@@ -6775,6 +6913,13 @@
         "target": "zenodo-rrs",
         "relationship": "CITES",
         "weight": 0.5,
+        "verified": false
+      },
+      {
+        "source": "paper-coherence-depth-revision-2",
+        "target": "zenodo-rrs",
+        "relationship": "BUILDS_ON",
+        "weight": 0.85,
         "verified": false
       },
       {
@@ -6799,7 +6944,21 @@
         "verified": false
       },
       {
+        "source": "paper-coherence-depth-revision-2",
+        "target": "zenodo-resonant-friction",
+        "relationship": "CITES",
+        "weight": 0.5,
+        "verified": false
+      },
+      {
         "source": "paper-drr-calibrated-2026",
+        "target": "zenodo-ions-x",
+        "relationship": "CITES",
+        "weight": 0.5,
+        "verified": false
+      },
+      {
+        "source": "paper-coherence-depth-revision-2",
         "target": "zenodo-ions-x",
         "relationship": "CITES",
         "weight": 0.5,
@@ -7461,6 +7620,13 @@
         "target": "arxiv:2607.14592v1",
         "relationship": "EXTENDS",
         "weight": 0.85,
+        "verified": false
+      },
+      {
+        "source": "paper-coherence-depth-revision-2",
+        "target": "paper-drr-calibrated-2026",
+        "relationship": "CITES",
+        "weight": 0.5,
         "verified": false
       }
     ]
