@@ -87,6 +87,7 @@ export default function StudioHud({
   totalDiscoveries,
   panels,
   onToggle,
+  indexButtonRef,
   tierChoice,
   onTier,
   avatarView,
@@ -139,6 +140,7 @@ export default function StudioHud({
           <button
             type="button"
             className={styles.hudButton}
+            ref={indexButtonRef}
             aria-pressed={panels.index}
             aria-controls="studio-index"
             onClick={() => onToggle("index")}

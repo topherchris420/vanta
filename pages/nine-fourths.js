@@ -7,15 +7,24 @@ const colors = { multiply: "#9ae6ce", add: "#a8aff0", subtract: "#f5a16b" };
 const symbols = { multiply: "×", add: "+", subtract: "−" };
 
 function MatrixCell({ value, label, onEdit }) {
-  const [draft,setDraft]=useState(null);
-  return <input type="text" inputMode="text" value={draft ?? String(value)} aria-label={label}
-    onChange={e=>{
-      const text=e.target.value;
-      if(!/^-?[0-9]?$/.test(text))return;
-      setDraft(text);
-      if(/^-?[0-9]$/.test(text))onEdit(Number(text));
-    }}
-    onBlur={()=>setDraft(null)}/>;
+  const [draft, setDraft] = useState(null);
+  const invalid = draft !== null && !/^-?[0-9]?$/.test(draft);
+  return (
+    <input
+      type="text"
+      inputMode="text"
+      value={draft ?? String(value)}
+      aria-label={label}
+      aria-describedby="matrix-entry-hint"
+      aria-invalid={invalid || undefined}
+      onChange={(event) => {
+        const text = event.target.value.trim().replace(/^−/, "-");
+        setDraft(text);
+        if (/^-?[0-9]$/.test(text)) onEdit(Number(text));
+      }}
+      onBlur={() => setDraft(null)}
+    />
+  );
 }
 
 function Matrix({ title, values, onEdit, onRow, selected }) {
@@ -141,9 +150,9 @@ export default function NineFourths() {
   return <>
     <Head><title>The Geometry of Computation | Vanta</title><meta name="description" content="Explore matrix multiplication, tensor contraction and the sound of an exact product."/></Head>
     <main className="nine">
-      <nav><a href="/studio">← Studio</a><a href="/research">Research atlas ↗</a></nav>
+      <nav aria-label="Experiment navigation"><a href="/#experiments">← All experiments</a><a href="/studio">Studio</a><a href="/research">Research atlas ↗</a></nav>
       <header><p className="eyebrow">VERS3DYNAMICS / COMPUTATION EXPERIMENT 02</p>
-        <h1>The geometry<br/>of computation.</h1>
+        <h1>The geometry{" "}<br/>of computation.</h1>
         <p className="lede">Two matrices. One answer. Different paths to get there.</p>
         <p className="muted">An exact integer instrument inspired by the November 2026 matrix multiplication paper. No claim of a practical nine-fourths implementation.</p>
       </header>
@@ -151,7 +160,7 @@ export default function NineFourths() {
         <div className="controls"><div><label htmlFor="size">Matrix size</label><select id="size" value={n} onChange={e=>reset(Number(e.target.value),seed)}>{[2,4,8].map(v=><option key={v} value={v}>{v} × {v}</option>)}</select></div>
           <div><label htmlFor="algorithm">Algorithm</label><select id="algorithm" value={algorithm} onChange={e=>{stop();setCursor(0);setAlgorithm(e.target.value);}}><option value="strassen">Strassen</option><option value="classical">Classical</option></select></div>
           <button onClick={()=>reset(n,seed+1)}>New matrices</button></div>
-        <p className="muted">Edit the integers in A and B. Select a row of the product to listen to it.</p>
+        <p id="matrix-entry-hint" className="muted">Enter a whole number from −9 to 9 in any cell. The product updates when the entry is valid. Select a result row to hear it.</p>
         <div className="matrices"><Matrix key={"A:"+n+":"+seed} title="A" values={matrices[0]} onEdit={(i,j,v)=>edit(0,i,j,v)}/><span className="operator">×</span><Matrix key={"B:"+n+":"+seed} title="B" values={matrices[1]} onEdit={(i,j,v)=>edit(1,i,j,v)}/><span className="operator">=</span><Matrix title="AB" values={active.result} selected={row} onRow={i=>{stop();setRow(i);}}/></div>
         <div className="controls"><button onClick={playing==="row"?()=>stop():listen}>{playing==="row"?"Stop sound":`Listen to row ${row+1}`}</button><span className="muted" role="status">{message||"Audio is opt-in. Signed output values map to pitch; magnitude maps to gain."}</span></div>
       </section>
@@ -200,6 +209,7 @@ export default function NineFourths() {
     <style jsx global>{`
       body{margin:0;background:#111715;color:#e7eee8;font-family:system-ui,sans-serif}
       .nine{max-width:1120px;margin:auto;padding:24px clamp(16px,5vw,60px) 70px;line-height:1.5}
+      .nine input[aria-invalid="true"]{outline:2px solid #f5a16b;outline-offset:-2px}
       .nine nav,.nine .controls{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
       .nine a{color:#9ae6ce}.nine header{padding:clamp(30px,7vw,80px) 0 26px}
       .nine h1{font-size:clamp(44px,9vw,100px);letter-spacing:-.07em;line-height:.93;font-weight:500;margin:18px 0}

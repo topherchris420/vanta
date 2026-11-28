@@ -57,6 +57,7 @@ export default function Studio({ documents, notes }) {
 
   const apiRef = useRef(null);
   const mainRef = useRef(null);
+  const indexButtonRef = useRef(null);
   const audio = useStudioAudio();
   const recording = useRecording(content.channelsById.music.artifact);
 
@@ -67,6 +68,7 @@ export default function Studio({ documents, notes }) {
   const [avatarView, setAvatarView] = useState(true);
   const [tierChoice, setTierChoice] = useState("auto");
   const [phase, setPhase] = useState("intro");
+  const [enterRequested, setEnterRequested] = useState(false);
   const [mode, setMode] = useState("walk");
   const [panelId, setPanelId] = useState(null);
   const [desktop, setDesktop] = useState(null);
@@ -92,6 +94,8 @@ export default function Studio({ documents, notes }) {
 
   const live = webgl === "active";
   const fallback = webgl === "fallback";
+  const overlayOpen = Object.values(overlays).some(Boolean);
+  const canWalk = phase === "studio" && mode === "walk" && !overlayOpen;
   const api = () => (live ? apiRef.current : null);
 
   /* ------------------------------------------------------------ runtime */
@@ -362,6 +366,8 @@ export default function Studio({ documents, notes }) {
       setPanelId(null);
       setTourIndex(null);
       setMode("walk");
+      setOverlays((current) => ({ ...current, map: false }));
+      mainRef.current?.focus({ preventScroll: true });
       const room = zonesById.get(roomId);
       announce(`Walking to ${room?.name ?? roomId}.`);
       const scene = api();
@@ -373,7 +379,12 @@ export default function Studio({ documents, notes }) {
     [desktop, panelId, objectsById, zonesById, releaseInstrument, announce, live, flashCut]
   );
 
-  const enter = useCallback(() => {
+  const enter = useCallback(() => setEnterRequested(true), []);
+
+  // Enter is a visitor choice, not a renderer-readiness signal: a slow 3D
+  // chunk must not strand the camera in its opening shot.
+  useEffect(() => {
+    if (!enterRequested || phase !== "intro" || webgl === "pending") return;
     setPhase("studio");
     setMode("walk");
     const scene = api();
@@ -386,9 +397,10 @@ export default function Studio({ documents, notes }) {
       setOverlays((current) => ({ ...current, index: true }));
       window.setTimeout(() => document.getElementById("studio-index")?.focus(), 50);
     }
-  }, [live, announce, flashCut]);
+  }, [enterRequested, phase, webgl, live, announce, flashCut]);
 
   const startTour = useCallback(() => {
+    setEnterRequested(false);
     setPhase("studio");
     setMode("tour");
     setTourIndex(0);
@@ -397,9 +409,14 @@ export default function Studio({ documents, notes }) {
   const endTour = useCallback(() => {
     setTourIndex(null);
     setMode("walk");
-    api()?.stand();
-    mainRef.current?.focus({ preventScroll: true });
-  }, [live]);
+    if (webgl === "pending") {
+      setPhase("intro");
+      setEnterRequested(true);
+    } else {
+      api()?.stand();
+      mainRef.current?.focus({ preventScroll: true });
+    }
+  }, [live, webgl]);
 
   useEffect(() => {
     if (tourIndex === null) return;
@@ -577,10 +594,18 @@ export default function Studio({ documents, notes }) {
     }
   }, [audio, zone, content, announce, panelId, impression, printChord, recording.playing]);
 
-  const toggleOverlay = useCallback(
-    (name) => setOverlays((current) => ({ ...current, [name]: !current[name] })),
-    []
-  );
+  const selectOverlay = useCallback((name, open) => {
+    setOverlays((current) => {
+      const next = { map: false, index: false, help: false, found: false };
+      next[name] = open ?? !current[name];
+      return next;
+    });
+  }, []);
+
+  const closeIndex = useCallback(() => {
+    selectOverlay("index", false);
+    (indexButtonRef.current ?? mainRef.current)?.focus({ preventScroll: true });
+  }, [selectOverlay]);
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -593,23 +618,25 @@ export default function Studio({ documents, notes }) {
           closePanel();
         } else if (tourIndex !== null) {
           endTour();
-        } else if (overlays.index || overlays.map) {
-          setOverlays((current) => ({ ...current, index: false, map: false }));
+        } else if (overlays.index && !fallback) {
+          closeIndex();
+        } else if (overlays.map) {
+          selectOverlay("map", false);
         }
         return;
       }
-      if (typing || phase !== "studio" || mode !== "walk") return;
+      if (typing || !canWalk) return;
       const onButton = event.target instanceof HTMLElement && /^(BUTTON|A)$/.test(event.target.tagName);
       if ((event.key === "e" || event.key === "E" || (event.key === "Enter" && !onButton)) && target) {
         event.preventDefault();
         openObject(target.id);
       } else if ((event.key === "m" || event.key === "M") && live) {
-        toggleOverlay("map");
+        selectOverlay("map", true);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [desktop, overlays, panelId, tourIndex, phase, mode, target, live, closePanel, endTour, openObject, toggleOverlay]);
+  }, [desktop, overlays, panelId, tourIndex, canWalk, target, live, fallback, closePanel, closeIndex, endTour, openObject, selectOverlay]);
 
   const stageEvents = {
     onReady: (scene) => {
@@ -638,7 +665,7 @@ export default function Studio({ documents, notes }) {
     },
     onTarget: setTarget,
     onPick: (object) => {
-      if (phase !== "studio" || !object || desktop) return;
+      if (phase !== "studio" || !object || desktop || overlayOpen) return;
       if (mode === "walk" || mode === "panel" || mode === "tour") openObject(object.id);
     },
     onTierChange: (next, reason) => {
@@ -710,7 +737,7 @@ export default function Studio({ documents, notes }) {
           tierId={tierId}
           reducedMotion={env.reducedMotion}
           isMobile={env.isMobile}
-          controlsEnabled={phase === "studio" && mode === "walk"}
+          controlsEnabled={canWalk}
           events={stageEvents}
           className={styles.stage}
         />
@@ -727,7 +754,13 @@ export default function Studio({ documents, notes }) {
         aria-hidden={desktop ? "true" : undefined}
       >
         {phase === "intro" && (
-          <StudioIntro onEnter={enter} onTour={startTour} soundControl={soundControl} webgl={webgl} />
+          <StudioIntro
+            onEnter={enter}
+            onTour={startTour}
+            soundControl={soundControl}
+            webgl={webgl}
+            entering={enterRequested && webgl === "pending"}
+          />
         )}
 
         {phase === "studio" && (
@@ -741,13 +774,14 @@ export default function Studio({ documents, notes }) {
             discoveries={found}
             totalDiscoveries={layout.discoveries.length}
             panels={overlays}
-            onToggle={toggleOverlay}
+            onToggle={selectOverlay}
+            indexButtonRef={indexButtonRef}
             tierChoice={tierChoice}
             onTier={onTier}
             avatarView={avatarView}
             onAvatarView={(enabled) => { setAvatarView(enabled); api()?.setAvatarView(enabled); }}
             touch={env.touch}
-            showPrompt={mode === "walk" && live}
+            showPrompt={canWalk && live}
             canMap={live}
             apiRef={apiRef}
           />
@@ -759,7 +793,8 @@ export default function Studio({ documents, notes }) {
           onOpen={openObject}
           open={overlays.index}
           fallback={fallback && phase === "studio"}
-          onClose={() => setOverlays((current) => ({ ...current, index: false }))}
+          onActivate={() => selectOverlay("index", true)}
+          onClose={closeIndex}
         />
 
         {panelObject && (
@@ -803,7 +838,7 @@ export default function Studio({ documents, notes }) {
           />
         )}
 
-        {env.touch && phase === "studio" && mode === "walk" && live && <TouchControls apiRef={apiRef} />}
+        {env.touch && canWalk && live && <TouchControls apiRef={apiRef} />}
 
         <div className={styles.visuallyHidden} aria-live="polite" aria-atomic="true">
           {notice}

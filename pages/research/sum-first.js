@@ -104,7 +104,7 @@ export default function SumFirst() {
         <Link href="/research" className={styles.brand}>
           <HorizonMark className={styles.mark} /> Vanta / Research atlas
         </Link>
-        <span>Numerical experiment</span>
+        <Link href="/#experiments" className={styles.brand}>← All experiments</Link>
       </header>
       <main className={styles.main} id="sum-first">
         <div className={styles.intro}>

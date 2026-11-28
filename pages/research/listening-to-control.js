@@ -73,7 +73,7 @@ export default function ListeningToControl() {
     <Head><title>Listening to Control | Vanta</title>
       <meta name="description" content="Hear three scripted Pine Gap simulation policies tune the same terminal." /></Head>
     <main className={styles.study}>
-      <nav aria-label="Research navigation"><Link href="/research">Vanta Research</Link><span> / </span>Listening to Control</nav>
+      <nav aria-label="Experiment navigation"><Link href="/#experiments">← All experiments</Link><span> / </span><Link href="/research">Research atlas</Link></nav>
       <header className={styles.header}>
         <p className={styles.eyebrow}>VERS3DYNAMICS / REPLAY INSTRUMENT 01</p>
         <h1>Listening to Control</h1>
