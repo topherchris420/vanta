@@ -112,6 +112,29 @@ test("the research notebook is the note in docs/, word for word", () => {
   assert.ok(notebook.pages.length >= 5, "one page per section of the note");
 });
 
+test("the archival reading is tucked after the original notebook pages", () => {
+  const notebook = volumes.find((volume) => volume.id === "math-research");
+  const originalPages = library.paginate(library.parseMarkdown(mathResearch));
+  assert.deepEqual(notebook.pages.slice(0, -1), originalPages);
+  assert.equal(notebook.pages.length, originalPages.length + 1);
+
+  const leaf = notebook.pages.at(-1);
+  assert.equal(leaf.title, "A loose leaf");
+  assert.match(allText(leaf), /The Lesser Key of Solomon: Goetia/);
+  assert.match(allText(leaf), /Chicago, 1916/);
+  assert.deepEqual(
+    leaf.blocks.flatMap((block) => block.spans || [])
+      .filter((span) => span.t === "link")
+      .map((span) => span.href),
+    [
+      "https://archive.org/download/lesserkeyofsolom00dela/lesserkeyofsolom00dela.pdf",
+      "https://www.gutenberg.org/ebooks/72679",
+    ]
+  );
+  assert.doesNotMatch(allText(originalPages), /lesserkeyofsolom00dela/);
+  assert.doesNotMatch(notebook.source.href, /lesserkeyofsolom00dela/);
+});
+
 test("the library never invents writing", () => {
   // Life of a Line's poems are not in the repository, so the book says so.
   const book = volumes.find((volume) => volume.id === "life-of-a-line");
