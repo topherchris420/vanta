@@ -1,0 +1,17 @@
+{
+  "researchNotebook": {
+    "label": "A loose leaf",
+    "note": "A small card is tucked behind the last page. On it, a title and a question about listening.",
+    "title": "The Lesser Key of Solomon: Goetia",
+    "description": "L. W. de Laurence edition, Chicago, 1916. This scan contains the Goetia, the first book of the Lesser Key. An essay in this edition asks how sight and sound shape a ritual experience. A question to carry back to the studio: how much of what we hear depends on what we expect to hear?",
+    "scan": {
+      "label": "Open the 1916 scan (PDF, 4.9 MB)",
+      "href": "https://archive.org/download/lesserkeyofsolom00dela/lesserkeyofsolom00dela.pdf"
+    },
+    "transcription": {
+      "label": "Read the text edition",
+      "href": "https://www.gutenberg.org/ebooks/72679"
+    },
+    "credit": "Scan from the Harold B. Lee Library via the Internet Archive. Kept here as a historical reading, separate from the research notebook."
+  }
+}
