@@ -72,6 +72,11 @@ const collaborationHeadline = "Make something that resonates.";
 
 const experiments = [
   {
+    href: "/second-hearing",
+    title: "The Second Hearing",
+    action: "Listen twice and compare what caught your attention.",
+  },
+  {
     href: "/riemann",
     title: "The Music of the Primes",
     action: "Isolate a zero, then hear it against the full spectrum.",
