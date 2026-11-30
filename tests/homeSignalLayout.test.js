@@ -148,6 +148,17 @@ test(
         assert.ok(html.includes(link.href.replace(/&/g, "&amp;")), `missing receipt ${link.href}`)
       );
     });
+    const observatory = "https://lop-nur-twin.vercel.app/research-intelligence/";
+    const homeLinks = html.match(/<nav[^>]*aria-label="Where the work lives"[\s\S]*?<\/nav>/)?.[0] ?? "";
+    const rainCard = html.match(/<li[^>]*id="work-rain"[\s\S]*?<\/li>/)?.[0] ?? "";
+    assert.ok(homeLinks.includes(`href="${observatory}"`));
+    assert.ok(homeLinks.includes("R.A.I.N. Observatory"));
+    assert.ok(rainCard.includes(`href="${observatory}"`));
+    assert.ok(rainCard.includes("Open the research observatory"));
+    assert.ok(rainCard.includes("/lop-nur-twin/tree/main/src/rain"));
+    assert.ok(!rainCard.includes("/james_library"));
+    assert.ok(html.includes("https://rainlabteam.vercel.app/life"), "ECHO keeps its exhibit link");
+
     [
       "https://mitpress.vercel.app/",
       "mailto:christopher@vers3dynamics.com",

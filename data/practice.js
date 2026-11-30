@@ -14,6 +14,7 @@
 // - `now` is chosen by hand. Recency is not importance.
 
 const GH = "https://github.com/topherchris420";
+const rainObservatory = "https://lop-nur-twin.vercel.app/research-intelligence/";
 const DRR_V3 = `${GH}/dynamic-resonance-rooting/blob/1b1ab6b7372d3457c5a2760789f60d2def3dc49d/paper/drr-v3/main.pdf`;
 
 const channels = [
@@ -233,12 +234,12 @@ const works = [
     title: "R.A.I.N. Lab",
     year: "2026",
     question: "What if an answer could not authorize itself?",
-    body: "A local-first research room. Four constrained perspectives argue a question, quotes are checked against the source papers, and the disagreement stays in the transcript.",
-    detail: "Its reading corpus includes the location and DRR papers.",
-    status: ["Live", "Open source"],
+    body: "A research observatory where you can follow an experiment from its registered claim to its result, including results that did not support the claim.",
+    detail: "Browse recorded simulations and scripted research reviews. The observatory does not run a model or submit a new experiment.",
+    status: ["Recorded", "Open source"],
     evidence: [
-      { label: "Try it", href: "https://rainlabteam.vercel.app/" },
-      { label: "Repository", href: `${GH}/james_library` },
+      { label: "Open the research observatory", href: rainObservatory },
+      { label: "Current lab source", href: `${GH}/lop-nur-twin/tree/main/src/rain` },
       { label: "R.A.I.N. ATLAS · scientific workbench", href: `${GH}/rain-atlas#recorded-experiments` },
     ],
     alsoIn: ["writing"],
@@ -424,4 +425,4 @@ const person = {
   ],
 };
 
-module.exports = { channels, works, threads, epigraph, now, dispatch, person };
+module.exports = { channels, works, threads, epigraph, now, dispatch, person, rainObservatory };

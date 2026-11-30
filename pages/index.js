@@ -431,11 +431,11 @@ export default function Home() {
                 Vers3Dynamics<span className={styles.identityNote}>, the open lab</span>
               </a>
               <a
-                href="https://rainlabteam.vercel.app/"
+                href={practice.rainObservatory}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                R.A.I.N. Lab
+                R.A.I.N. Observatory
               </a>
               <a
                 href="https://github.com/topherchris420"
