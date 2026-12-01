@@ -1,6 +1,6 @@
-import Head from "next/head";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import ExperimentHead from "../../components/ExperimentHead";
 import sums from "../../lib/sumFirst";
 import styles from "../../styles/SumFirst.module.css";
 import HorizonMark from "../../components/HorizonMark";
@@ -95,10 +95,7 @@ export default function SumFirst() {
   const approximation = series.expandFirst[terms];
   return (
     <div className={styles.page}>
-      <Head>
-        <title>Sum First | Vanta Research</title>
-        <meta name="description" content="An interactive reproduction of a finite mode sum from Chandrasekaran's null-cone quantization preprint." />
-      </Head>
+      <ExperimentHead href="/research/sum-first" />
       <a href="#sum-first" className={styles.skip}>Skip to experiment</a>
       <header className={styles.top}>
         <Link href="/research" className={styles.brand}>

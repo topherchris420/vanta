@@ -15,6 +15,7 @@ import useSignalAudio from "../hooks/useSignalAudio";
 import signalExperience from "../lib/signalExperience";
 import practiceModel from "../lib/practice";
 import practice from "../data/practice";
+import shelf from "../data/experiments";
 import workbench from "../lib/research/workbench";
 import curatedKnowledge from "../data/research/curatedKnowledge.json";
 import styles from "../styles/Home.module.css";
@@ -69,44 +70,6 @@ const coda = createCoda(projectSections);
 const AMBER = "#e4b65c";
 
 const collaborationHeadline = "Make something that resonates.";
-
-const experiments = [
-  {
-    href: "/monochord",
-    title: "The Monochord",
-    action: "Hear what happens when you shorten a string, then give the notes new colors.",
-  },
-  {
-    href: "/second-hearing",
-    title: "The Second Hearing",
-    action: "Listen twice and compare what caught your attention.",
-  },
-  {
-    href: "/seventy-two",
-    title: "Seventy-Two",
-    action: "Strike the Goetia's seventy-two seals, each in the metal its rank is given.",
-  },
-  {
-    href: "/riemann",
-    title: "The Music of the Primes",
-    action: "Isolate a zero, then hear it against the full spectrum.",
-  },
-  {
-    href: "/nine-fourths",
-    title: "The Geometry of Computation",
-    action: "Change a matrix and compare two ways of finding the same product.",
-  },
-  {
-    href: "/research/sum-first",
-    title: "Sum First",
-    action: "Change the number of modes and see when the order of operations matters.",
-  },
-  {
-    href: "/research/listening-to-control",
-    title: "Listening to Control",
-    action: "Switch between three control styles and compare the traces they leave.",
-  },
-];
 
 const elsewhereLinks = [
   { label: "GitHub", href: "https://github.com/topherchris420" },
@@ -550,7 +513,7 @@ export default function Home() {
                 <h3>Try it yourself.</h3>
               </div>
               <nav aria-label="Interactive experiments">
-                {experiments.map(({ href, title, action }) => (
+                {shelf.experiments.map(({ href, title, action }) => (
                   <a key={href} href={href}>
                     <strong>{title}</strong>
                     <span>{action}</span>

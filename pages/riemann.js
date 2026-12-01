@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import Head from "next/head";
+import ExperimentHead from "../components/ExperimentHead";
 import math from "../lib/studio/riemann";
 
 const { ZEROS, coefficients, trace, pulseSchedule, primeScanPlan, chartLayout } = math;
@@ -112,7 +112,7 @@ export default function RiemannInstrument() {
     }
   }
   return <>
-    <Head><title>The Music of the Primes | Vanta</title><meta name="description" content="Hear the spectral relationship between prime powers and Riemann zeta zeros in Vanta." /></Head>
+    <ExperimentHead href="/riemann" />
     <main className="riemann">
       <nav aria-label="Experiment navigation"><a href="/#experiments">← All experiments</a><a href="/studio">Studio</a><a href="/research">Research atlas ↗</a></nav>
       <header>

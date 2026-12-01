@@ -10,6 +10,7 @@ import curatedKnowledgeData from "../../data/research/curatedKnowledge.json";
 import ResearchDetails from "../../components/research/ResearchDetails";
 import ErrorBoundary from "../../components/ErrorBoundary";
 import HorizonMark from "../../components/HorizonMark";
+import ShareTags from "../../components/ShareTags";
 
 const ResearchGraphNoSSR = dynamic(
   () => import("../../components/research/ResearchGraph"),
@@ -175,13 +176,13 @@ export default function ResearchExplorer() {
     <div className={styles.container}>
       <Head>
         <title>Research atlas — Christopher Woodyard</title>
-        <meta
-          name="description"
-          content="The papers, repositories, and records behind Christopher Woodyard's work: his own preprints beside other people's sources, with every stated connection explained. A local catalog; inclusion is not verification."
-        />
-        <link rel="canonical" href="https://mitpress.vercel.app/research" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
+      <ShareTags
+        path="/research"
+        title="Research atlas — Christopher Woodyard"
+        description="The papers, repositories, and records behind Christopher Woodyard's work: his own preprints beside other people's sources, with every stated connection explained. A local catalog; inclusion is not verification."
+      />
       <a className={styles.skipLink} href="#research-search">
         Skip to research search
       </a>

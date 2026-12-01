@@ -21,6 +21,7 @@ import Discoveries from "../components/studio/Discoveries";
 import TourCard from "../components/studio/TourCard";
 import ObjectPanel from "../components/studio/panels/ObjectPanel";
 import Desktop from "../components/studio/Desktop";
+import ShareTags from "../components/ShareTags";
 import styles from "../styles/Studio.module.css";
 
 const StudioStage = dynamic(() => import("../components/studio/StudioStage"), { ssr: false });
@@ -32,7 +33,6 @@ const { CHLADNI_MODES, SYNTH_DEFAULTS, normalizeSynth, midiToFrequency } = instr
 
 const FOUND_KEY = "vanta:studio:found:v1";
 const PRESS_POSITION = [-3.12, 2, 0.54];
-const siteUrl = "https://mitpress.vercel.app";
 const description =
   "A walkable studio built from Christopher Woodyard's portfolio: a library, a workbench, a simulation room, a gallery, and a recording studio, one for each of Vanta's five channels.";
 
@@ -713,16 +713,9 @@ export default function Studio({ documents, notes }) {
     >
       <Head>
         <title>Deus sive Natura — Christopher Woodyard · Vanta</title>
-        <meta name="description" content={description} />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <link rel="canonical" href={`${siteUrl}/studio`} />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="Vanta" />
-        <meta property="og:url" content={`${siteUrl}/studio`} />
-        <meta property="og:title" content="Deus sive Natura — Christopher Woodyard · Vanta" />
-        <meta property="og:description" content={description} />
-        <meta property="og:image" content={`${siteUrl}/og-vanta.jpg`} />
       </Head>
+      <ShareTags path="/studio" title="Deus sive Natura — Christopher Woodyard · Vanta" description={description} />
 
       <a href="#studio-index" className={styles.skipLink}>
         Skip to the studio index

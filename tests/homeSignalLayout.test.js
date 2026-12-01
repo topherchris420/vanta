@@ -78,7 +78,7 @@ const stopNextServer = async (child) => {
 
 test(
   "rendered home is a silent five-channel Resonant Instrument",
-  { timeout: 60000 },
+  { timeout: 120000 },
   async (t) => {
     const practice = require("../data/practice");
     const port = await findAvailablePort();
@@ -113,9 +113,15 @@ test(
       assert.ok(dispatch.includes(`href="${href.replaceAll("&", "&amp;")}"`), `dispatch reaches ${title}`);
     }
 
-    const experiments = html.match(/<nav[^>]*aria-label="Interactive experiments"[\s\S]*?<\/nav>/)?.[0] ?? "";
-    for (const route of ["/seventy-two", "/riemann", "/nine-fourths", "/research/sum-first", "/research/listening-to-control"]) {
-      assert.ok(experiments.includes(`href="${route}"`), `experiment shelf reaches ${route}`);
+    // React escapes these in rendered text and attributes alike.
+    const escaped = (text) =>
+      text.replaceAll("&", "&amp;").replaceAll("'", "&#x27;").replaceAll('"', "&quot;");
+    const { experiments } = require("../data/experiments");
+    const shelf = html.match(/<nav[^>]*aria-label="Interactive experiments"[\s\S]*?<\/nav>/)?.[0] ?? "";
+    for (const { href, title, action } of experiments) {
+      assert.ok(shelf.includes(`href="${href}"`), `experiment shelf reaches ${href}`);
+      assert.ok(shelf.includes(`<strong>${escaped(title)}</strong>`), `experiment shelf names ${title}`);
+      assert.ok(shelf.includes(escaped(action)), `experiment shelf says what to do at ${href}`);
     }
 
     assert.match(html, /href="\/studio"[^>]*studioPostcard[^>]*>[\s\S]*?Inside the studio[\s\S]*?Deus sive Natura/);
@@ -298,5 +304,33 @@ test(
     assert.ok(studioHtml.includes("Sound off"));
     assert.ok(!studioHtml.includes("Sound on"));
     assert.ok(!studioHtml.includes("<canvas"), "no canvas is rendered before the browser asks for one");
+
+    // A shared link to any page unfolds into a card with that page's own
+    // address, title and description.
+    const assertShareable = (page, path, title, description) => {
+      const url = `https://mitpress.vercel.app${path}`;
+      assert.ok(page.includes(`<link rel="canonical" href="${url}"`), `${path} names its canonical address`);
+      assert.ok(page.includes(`<meta property="og:url" content="${url}"`), `${path} card links back to itself`);
+      assert.ok(page.includes(`<meta property="og:title" content="${escaped(title)}"`), `${path} card is titled`);
+      assert.ok(page.includes(`<meta name="twitter:title" content="${escaped(title)}"`), `${path} large card is titled`);
+      if (description) {
+        assert.ok(page.includes(`<meta name="description" content="${escaped(description)}"`), `${path} describes itself`);
+        assert.ok(page.includes(`<meta property="og:description" content="${escaped(description)}"`), `${path} card describes it`);
+      }
+      assert.ok(page.includes('<meta property="og:image" content="https://mitpress.vercel.app/og-vanta.jpg"'), `${path} card has an image`);
+      assert.ok(page.includes('<meta name="twitter:card" content="summary_large_image"'), `${path} unfolds as a large card`);
+      assert.equal((page.match(/<link rel="canonical"/g) ?? []).length, 1, `${path} has one canonical address`);
+      assert.equal((page.match(/<meta name="description"/g) ?? []).length, 1, `${path} has one description`);
+    };
+    assertShareable(studioHtml, "/studio", "Deus sive Natura — Christopher Woodyard · Vanta");
+    assertShareable(researchHtml, "/research", "Research atlas — Christopher Woodyard");
+    for (const { href, title, description } of experiments) {
+      const response = await fetch(`http://${HOST}:${port}${href}`);
+      const page = await response.text();
+      assert.equal(response.status, 200, `${href} renders`);
+      assert.match(page, /<title[^>]*>([^<]*)<\/title>/, `${href} has a title`);
+      assert.equal(page.match(/<title[^>]*>([^<]*)<\/title>/)[1], `${escaped(title)} | Vanta`, `${href} is titled ${title}`);
+      assertShareable(page, href, title, description);
+    }
   }
 );
