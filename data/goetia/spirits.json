@@ -1,0 +1,1863 @@
+{
+  "schema": "vanta-goetia/v1",
+  "title": "The seventy-two spirits of the Goetia",
+  "source": {
+    "edition": "The Lesser Key of Solomon, Goetia: The Book of Evil Spirits, ed. L. W. de Laurence (Chicago: de Laurence, Scott & Co., 1916)",
+    "origin": "A reprint of the 1904 English Goetia translated by S. L. MacGregor Mathers and published by Aleister Crowley; this printing's preface names both. Cite the 1904 edition as the translation.",
+    "scan": "https://archive.org/details/lesserkeyofsolom00dela",
+    "digitized": "Internet Archive, 2017, with funding from Brigham Young University",
+    "pdfSha256": "511dd4799d0fcf97198d3f801d35203461abab42d1d1d7251b62bd53ae33873f",
+    "rights": "Published in the United States in 1916 and in the public domain there."
+  },
+  "method": [
+    "Names and ranks follow the book's classified list of the 72 spirits (book pp. 47-48, PDF pp. 59-60), checked against the page image.",
+    "Planets and metals come from the rank table on book p. 46; binding hours from book p. 47. A spirit with two ranks takes both.",
+    "Legion counts come from each spirit's entry. scripts/buildGoetia.py checks every count, and every rank word, against the scan's OCR text.",
+    "Seals are cropped from the plates on PDF pp. 8-11. Figure numbers are the ones printed on the plates; eight spirits have two seals, so 72 spirits have 80 figures."
+  ],
+  "editorNote": "On book p. 48 the editor suggests that Earls' seals should probably be iron, for Mars, and Presidents' a mixture of metals, since otherwise Mars has no metal. This dataset records the grimoire's own assignment, not that suggestion.",
+  "knownGaps": [
+    {
+      "field": "rank",
+      "spirit": 10,
+      "how": "OCR splits 'Presi-dent' across a line break; read on book p. 25."
+    },
+    {
+      "field": "legions",
+      "spirit": 23,
+      "how": "OCR moves another line between '26' and 'Legions'; read on book p. 29."
+    }
+  ],
+  "moonDays": [
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14
+  ],
+  "ranks": [
+    {
+      "id": "king",
+      "label": "Kings",
+      "planets": [
+        "sun"
+      ],
+      "metals": [
+        "gold"
+      ],
+      "hours": "from 9 till 12 o'clock at Noon, and from 3 till Sunset"
+    },
+    {
+      "id": "duke",
+      "label": "Dukes",
+      "planets": [
+        "venus"
+      ],
+      "metals": [
+        "copper"
+      ],
+      "hours": "from Sunrise till Noonday in Clear Weather"
+    },
+    {
+      "id": "prince",
+      "label": "Princes and Prelates",
+      "planets": [
+        "jupiter"
+      ],
+      "metals": [
+        "tin"
+      ],
+      "hours": "any hour of the Day"
+    },
+    {
+      "id": "marquis",
+      "label": "Marquises",
+      "planets": [
+        "moon"
+      ],
+      "metals": [
+        "silver"
+      ],
+      "hours": "from 3 in the afternoon till 9 at Night, and from 9 at Night till Sunrise"
+    },
+    {
+      "id": "president",
+      "label": "Presidents",
+      "planets": [
+        "mercury"
+      ],
+      "metals": [
+        "mercury"
+      ],
+      "hours": "any time, excepting Twilight, at Night, unless the King whom they are under be Invocated"
+    },
+    {
+      "id": "earl",
+      "label": "Earls, or Counts",
+      "planets": [
+        "venus",
+        "moon"
+      ],
+      "metals": [
+        "copper",
+        "silver"
+      ],
+      "hours": "any hour of the Day, so it be in Woods, or in any other places whither men resort not, or where no noise is"
+    },
+    {
+      "id": "knight",
+      "label": "Knights",
+      "planets": [
+        "saturn"
+      ],
+      "metals": [
+        "lead"
+      ],
+      "hours": "from Dawning of Day till Sunrise, or from 4 o'clock till Sunset"
+    }
+  ],
+  "spirits": [
+    {
+      "n": 1,
+      "name": "Bael",
+      "ranks": [
+        "king"
+      ],
+      "planets": [
+        "sun"
+      ],
+      "metals": [
+        "gold"
+      ],
+      "legions": 66,
+      "seals": [
+        {
+          "figure": 1,
+          "src": "/goetia/seals/fig-01.webp",
+          "pdfPage": 8
+        }
+      ],
+      "pdfPage": 34,
+      "bookPage": 22
+    },
+    {
+      "n": 2,
+      "name": "Agares",
+      "ranks": [
+        "duke"
+      ],
+      "planets": [
+        "venus"
+      ],
+      "metals": [
+        "copper"
+      ],
+      "legions": 31,
+      "seals": [
+        {
+          "figure": 2,
+          "src": "/goetia/seals/fig-02.webp",
+          "pdfPage": 8
+        }
+      ],
+      "pdfPage": 34,
+      "bookPage": 22
+    },
+    {
+      "n": 3,
+      "name": "Vassago",
+      "ranks": [
+        "prince"
+      ],
+      "planets": [
+        "jupiter"
+      ],
+      "metals": [
+        "tin"
+      ],
+      "legions": 26,
+      "seals": [
+        {
+          "figure": 3,
+          "src": "/goetia/seals/fig-03.webp",
+          "pdfPage": 8
+        }
+      ],
+      "pdfPage": 34,
+      "bookPage": 22
+    },
+    {
+      "n": 4,
+      "name": "Samigina",
+      "ranks": [
+        "marquis"
+      ],
+      "planets": [
+        "moon"
+      ],
+      "metals": [
+        "silver"
+      ],
+      "legions": 30,
+      "seals": [
+        {
+          "figure": 4,
+          "src": "/goetia/seals/fig-04.webp",
+          "pdfPage": 8
+        }
+      ],
+      "pdfPage": 34,
+      "bookPage": 22
+    },
+    {
+      "n": 5,
+      "name": "Marbas",
+      "ranks": [
+        "president"
+      ],
+      "planets": [
+        "mercury"
+      ],
+      "metals": [
+        "mercury"
+      ],
+      "legions": 36,
+      "seals": [
+        {
+          "figure": 5,
+          "src": "/goetia/seals/fig-05.webp",
+          "pdfPage": 8
+        }
+      ],
+      "pdfPage": 35,
+      "bookPage": 23
+    },
+    {
+      "n": 6,
+      "name": "Valefor",
+      "ranks": [
+        "duke"
+      ],
+      "planets": [
+        "venus"
+      ],
+      "metals": [
+        "copper"
+      ],
+      "legions": 10,
+      "seals": [
+        {
+          "figure": 6,
+          "src": "/goetia/seals/fig-06.webp",
+          "pdfPage": 8
+        }
+      ],
+      "pdfPage": 35,
+      "bookPage": 23
+    },
+    {
+      "n": 7,
+      "name": "Amon",
+      "ranks": [
+        "marquis"
+      ],
+      "planets": [
+        "moon"
+      ],
+      "metals": [
+        "silver"
+      ],
+      "legions": 40,
+      "seals": [
+        {
+          "figure": 7,
+          "src": "/goetia/seals/fig-07.webp",
+          "pdfPage": 8
+        }
+      ],
+      "pdfPage": 35,
+      "bookPage": 23
+    },
+    {
+      "n": 8,
+      "name": "Barbatos",
+      "ranks": [
+        "duke"
+      ],
+      "planets": [
+        "venus"
+      ],
+      "metals": [
+        "copper"
+      ],
+      "legions": 30,
+      "seals": [
+        {
+          "figure": 8,
+          "src": "/goetia/seals/fig-08.webp",
+          "pdfPage": 8
+        }
+      ],
+      "pdfPage": 35,
+      "bookPage": 23
+    },
+    {
+      "n": 9,
+      "name": "Paimon",
+      "ranks": [
+        "king"
+      ],
+      "planets": [
+        "sun"
+      ],
+      "metals": [
+        "gold"
+      ],
+      "legions": 200,
+      "seals": [
+        {
+          "figure": 9,
+          "src": "/goetia/seals/fig-09.webp",
+          "pdfPage": 8
+        },
+        {
+          "figure": 10,
+          "src": "/goetia/seals/fig-10.webp",
+          "pdfPage": 8
+        }
+      ],
+      "pdfPage": 36,
+      "bookPage": 24,
+      "note": "Two further Kings, Labal and Abalim, attend him with 25 Legions (book p. 25)."
+    },
+    {
+      "n": 10,
+      "name": "Buer",
+      "ranks": [
+        "president"
+      ],
+      "planets": [
+        "mercury"
+      ],
+      "metals": [
+        "mercury"
+      ],
+      "legions": 50,
+      "seals": [
+        {
+          "figure": 11,
+          "src": "/goetia/seals/fig-11.webp",
+          "pdfPage": 8
+        }
+      ],
+      "pdfPage": 37,
+      "bookPage": 25
+    },
+    {
+      "n": 11,
+      "name": "Gusion",
+      "ranks": [
+        "duke"
+      ],
+      "planets": [
+        "venus"
+      ],
+      "metals": [
+        "copper"
+      ],
+      "legions": 40,
+      "seals": [
+        {
+          "figure": 12,
+          "src": "/goetia/seals/fig-12.webp",
+          "pdfPage": 8
+        }
+      ],
+      "pdfPage": 37,
+      "bookPage": 25
+    },
+    {
+      "n": 12,
+      "name": "Sitri",
+      "ranks": [
+        "prince"
+      ],
+      "planets": [
+        "jupiter"
+      ],
+      "metals": [
+        "tin"
+      ],
+      "legions": 60,
+      "seals": [
+        {
+          "figure": 13,
+          "src": "/goetia/seals/fig-13.webp",
+          "pdfPage": 8
+        }
+      ],
+      "pdfPage": 37,
+      "bookPage": 25
+    },
+    {
+      "n": 13,
+      "name": "Beleth",
+      "ranks": [
+        "king"
+      ],
+      "planets": [
+        "sun"
+      ],
+      "metals": [
+        "gold"
+      ],
+      "legions": 85,
+      "seals": [
+        {
+          "figure": 14,
+          "src": "/goetia/seals/fig-14.webp",
+          "pdfPage": 8
+        },
+        {
+          "figure": 15,
+          "src": "/goetia/seals/fig-15.webp",
+          "pdfPage": 8
+        }
+      ],
+      "pdfPage": 37,
+      "bookPage": 25
+    },
+    {
+      "n": 14,
+      "name": "Lerajé",
+      "ranks": [
+        "marquis"
+      ],
+      "planets": [
+        "moon"
+      ],
+      "metals": [
+        "silver"
+      ],
+      "legions": 30,
+      "seals": [
+        {
+          "figure": 16,
+          "src": "/goetia/seals/fig-16.webp",
+          "pdfPage": 8
+        },
+        {
+          "figure": 17,
+          "src": "/goetia/seals/fig-17.webp",
+          "pdfPage": 8
+        }
+      ],
+      "pdfPage": 38,
+      "bookPage": 26
+    },
+    {
+      "n": 15,
+      "name": "Eligos",
+      "ranks": [
+        "duke"
+      ],
+      "planets": [
+        "venus"
+      ],
+      "metals": [
+        "copper"
+      ],
+      "legions": 60,
+      "seals": [
+        {
+          "figure": 18,
+          "src": "/goetia/seals/fig-18.webp",
+          "pdfPage": 8
+        }
+      ],
+      "pdfPage": 39,
+      "bookPage": 27
+    },
+    {
+      "n": 16,
+      "name": "Zepar",
+      "ranks": [
+        "duke"
+      ],
+      "planets": [
+        "venus"
+      ],
+      "metals": [
+        "copper"
+      ],
+      "legions": 26,
+      "seals": [
+        {
+          "figure": 19,
+          "src": "/goetia/seals/fig-19.webp",
+          "pdfPage": 8
+        }
+      ],
+      "pdfPage": 39,
+      "bookPage": 27
+    },
+    {
+      "n": 17,
+      "name": "Botis",
+      "ranks": [
+        "president",
+        "earl"
+      ],
+      "planets": [
+        "mercury",
+        "venus",
+        "moon"
+      ],
+      "metals": [
+        "mercury",
+        "copper",
+        "silver"
+      ],
+      "legions": 60,
+      "seals": [
+        {
+          "figure": 20,
+          "src": "/goetia/seals/fig-20.webp",
+          "pdfPage": 8
+        }
+      ],
+      "pdfPage": 39,
+      "bookPage": 27
+    },
+    {
+      "n": 18,
+      "name": "Bathim",
+      "ranks": [
+        "duke"
+      ],
+      "planets": [
+        "venus"
+      ],
+      "metals": [
+        "copper"
+      ],
+      "legions": 30,
+      "seals": [
+        {
+          "figure": 21,
+          "src": "/goetia/seals/fig-21.webp",
+          "pdfPage": 8
+        },
+        {
+          "figure": 22,
+          "src": "/goetia/seals/fig-22.webp",
+          "pdfPage": 8
+        }
+      ],
+      "pdfPage": 39,
+      "bookPage": 27,
+      "note": "The entry and the seal spell the name Bathin."
+    },
+    {
+      "n": 19,
+      "name": "Sallos",
+      "ranks": [
+        "duke"
+      ],
+      "planets": [
+        "venus"
+      ],
+      "metals": [
+        "copper"
+      ],
+      "legions": 30,
+      "seals": [
+        {
+          "figure": 23,
+          "src": "/goetia/seals/fig-23.webp",
+          "pdfPage": 8
+        }
+      ],
+      "pdfPage": 39,
+      "bookPage": 27
+    },
+    {
+      "n": 20,
+      "name": "Purson",
+      "ranks": [
+        "king"
+      ],
+      "planets": [
+        "sun"
+      ],
+      "metals": [
+        "gold"
+      ],
+      "legions": 22,
+      "seals": [
+        {
+          "figure": 24,
+          "src": "/goetia/seals/fig-24.webp",
+          "pdfPage": 8
+        }
+      ],
+      "pdfPage": 40,
+      "bookPage": 28
+    },
+    {
+      "n": 21,
+      "name": "Marax",
+      "ranks": [
+        "president",
+        "earl"
+      ],
+      "planets": [
+        "mercury",
+        "venus",
+        "moon"
+      ],
+      "metals": [
+        "mercury",
+        "copper",
+        "silver"
+      ],
+      "legions": 30,
+      "seals": [
+        {
+          "figure": 25,
+          "src": "/goetia/seals/fig-25.webp",
+          "pdfPage": 9
+        }
+      ],
+      "pdfPage": 40,
+      "bookPage": 28
+    },
+    {
+      "n": 22,
+      "name": "Ipos",
+      "ranks": [
+        "prince"
+      ],
+      "planets": [
+        "jupiter"
+      ],
+      "metals": [
+        "tin"
+      ],
+      "legions": 36,
+      "seals": [
+        {
+          "figure": 26,
+          "src": "/goetia/seals/fig-26.webp",
+          "pdfPage": 9
+        }
+      ],
+      "pdfPage": 40,
+      "bookPage": 28
+    },
+    {
+      "n": 23,
+      "name": "Aim",
+      "ranks": [
+        "duke"
+      ],
+      "planets": [
+        "venus"
+      ],
+      "metals": [
+        "copper"
+      ],
+      "legions": 26,
+      "seals": [
+        {
+          "figure": 27,
+          "src": "/goetia/seals/fig-27.webp",
+          "pdfPage": 9
+        }
+      ],
+      "pdfPage": 41,
+      "bookPage": 29
+    },
+    {
+      "n": 24,
+      "name": "Naberius",
+      "ranks": [
+        "marquis"
+      ],
+      "planets": [
+        "moon"
+      ],
+      "metals": [
+        "silver"
+      ],
+      "legions": 19,
+      "seals": [
+        {
+          "figure": 28,
+          "src": "/goetia/seals/fig-28.webp",
+          "pdfPage": 9
+        }
+      ],
+      "pdfPage": 41,
+      "bookPage": 29
+    },
+    {
+      "n": 25,
+      "name": "Glasya-Labolas",
+      "ranks": [
+        "president",
+        "earl"
+      ],
+      "planets": [
+        "mercury",
+        "venus",
+        "moon"
+      ],
+      "metals": [
+        "mercury",
+        "copper",
+        "silver"
+      ],
+      "legions": 36,
+      "seals": [
+        {
+          "figure": 29,
+          "src": "/goetia/seals/fig-29.webp",
+          "pdfPage": 10
+        }
+      ],
+      "pdfPage": 41,
+      "bookPage": 29
+    },
+    {
+      "n": 26,
+      "name": "Buné",
+      "ranks": [
+        "duke"
+      ],
+      "planets": [
+        "venus"
+      ],
+      "metals": [
+        "copper"
+      ],
+      "legions": 30,
+      "seals": [
+        {
+          "figure": 30,
+          "src": "/goetia/seals/fig-30.webp",
+          "pdfPage": 10
+        },
+        {
+          "figure": 31,
+          "src": "/goetia/seals/fig-31.webp",
+          "pdfPage": 10
+        }
+      ],
+      "pdfPage": 41,
+      "bookPage": 29
+    },
+    {
+      "n": 27,
+      "name": "Ronové",
+      "ranks": [
+        "marquis",
+        "earl"
+      ],
+      "planets": [
+        "moon",
+        "venus"
+      ],
+      "metals": [
+        "silver",
+        "copper"
+      ],
+      "legions": 19,
+      "seals": [
+        {
+          "figure": 32,
+          "src": "/goetia/seals/fig-32.webp",
+          "pdfPage": 10
+        }
+      ],
+      "pdfPage": 42,
+      "bookPage": 30
+    },
+    {
+      "n": 28,
+      "name": "Berith",
+      "ranks": [
+        "duke"
+      ],
+      "planets": [
+        "venus"
+      ],
+      "metals": [
+        "copper"
+      ],
+      "legions": 26,
+      "seals": [
+        {
+          "figure": 33,
+          "src": "/goetia/seals/fig-33.webp",
+          "pdfPage": 9
+        }
+      ],
+      "pdfPage": 42,
+      "bookPage": 30
+    },
+    {
+      "n": 29,
+      "name": "Astaroth",
+      "ranks": [
+        "duke"
+      ],
+      "planets": [
+        "venus"
+      ],
+      "metals": [
+        "copper"
+      ],
+      "legions": 40,
+      "seals": [
+        {
+          "figure": 34,
+          "src": "/goetia/seals/fig-34.webp",
+          "pdfPage": 9
+        }
+      ],
+      "pdfPage": 42,
+      "bookPage": 30
+    },
+    {
+      "n": 30,
+      "name": "Forneus",
+      "ranks": [
+        "marquis"
+      ],
+      "planets": [
+        "moon"
+      ],
+      "metals": [
+        "silver"
+      ],
+      "legions": 29,
+      "seals": [
+        {
+          "figure": 35,
+          "src": "/goetia/seals/fig-35.webp",
+          "pdfPage": 9
+        }
+      ],
+      "pdfPage": 43,
+      "bookPage": 31
+    },
+    {
+      "n": 31,
+      "name": "Foras",
+      "ranks": [
+        "president"
+      ],
+      "planets": [
+        "mercury"
+      ],
+      "metals": [
+        "mercury"
+      ],
+      "legions": 29,
+      "seals": [
+        {
+          "figure": 36,
+          "src": "/goetia/seals/fig-36.webp",
+          "pdfPage": 9
+        }
+      ],
+      "pdfPage": 43,
+      "bookPage": 31
+    },
+    {
+      "n": 32,
+      "name": "Asmoday",
+      "ranks": [
+        "king"
+      ],
+      "planets": [
+        "sun"
+      ],
+      "metals": [
+        "gold"
+      ],
+      "legions": 72,
+      "seals": [
+        {
+          "figure": 37,
+          "src": "/goetia/seals/fig-37.webp",
+          "pdfPage": 10
+        }
+      ],
+      "pdfPage": 44,
+      "bookPage": 32
+    },
+    {
+      "n": 33,
+      "name": "Gäap",
+      "ranks": [
+        "prince",
+        "president"
+      ],
+      "planets": [
+        "jupiter",
+        "mercury"
+      ],
+      "metals": [
+        "tin",
+        "mercury"
+      ],
+      "legions": 66,
+      "seals": [
+        {
+          "figure": 38,
+          "src": "/goetia/seals/fig-38.webp",
+          "pdfPage": 10
+        }
+      ],
+      "pdfPage": 44,
+      "bookPage": 32
+    },
+    {
+      "n": 34,
+      "name": "Furfur",
+      "ranks": [
+        "earl"
+      ],
+      "planets": [
+        "venus",
+        "moon"
+      ],
+      "metals": [
+        "copper",
+        "silver"
+      ],
+      "legions": 26,
+      "seals": [
+        {
+          "figure": 39,
+          "src": "/goetia/seals/fig-39.webp",
+          "pdfPage": 10
+        }
+      ],
+      "pdfPage": 45,
+      "bookPage": 33
+    },
+    {
+      "n": 35,
+      "name": "Marchosias",
+      "ranks": [
+        "marquis"
+      ],
+      "planets": [
+        "moon"
+      ],
+      "metals": [
+        "silver"
+      ],
+      "legions": 30,
+      "seals": [
+        {
+          "figure": 40,
+          "src": "/goetia/seals/fig-40.webp",
+          "pdfPage": 10
+        }
+      ],
+      "pdfPage": 45,
+      "bookPage": 33
+    },
+    {
+      "n": 36,
+      "name": "Stolas",
+      "ranks": [
+        "prince"
+      ],
+      "planets": [
+        "jupiter"
+      ],
+      "metals": [
+        "tin"
+      ],
+      "legions": 26,
+      "seals": [
+        {
+          "figure": 41,
+          "src": "/goetia/seals/fig-41.webp",
+          "pdfPage": 9
+        }
+      ],
+      "pdfPage": 46,
+      "bookPage": 34
+    },
+    {
+      "n": 37,
+      "name": "Phenex",
+      "ranks": [
+        "marquis"
+      ],
+      "planets": [
+        "moon"
+      ],
+      "metals": [
+        "silver"
+      ],
+      "legions": 20,
+      "seals": [
+        {
+          "figure": 42,
+          "src": "/goetia/seals/fig-42.webp",
+          "pdfPage": 9
+        }
+      ],
+      "pdfPage": 46,
+      "bookPage": 34
+    },
+    {
+      "n": 38,
+      "name": "Halphas",
+      "ranks": [
+        "earl"
+      ],
+      "planets": [
+        "venus",
+        "moon"
+      ],
+      "metals": [
+        "copper",
+        "silver"
+      ],
+      "legions": 26,
+      "seals": [
+        {
+          "figure": 43,
+          "src": "/goetia/seals/fig-43.webp",
+          "pdfPage": 9
+        }
+      ],
+      "pdfPage": 46,
+      "bookPage": 34
+    },
+    {
+      "n": 39,
+      "name": "Malphas",
+      "ranks": [
+        "president"
+      ],
+      "planets": [
+        "mercury"
+      ],
+      "metals": [
+        "mercury"
+      ],
+      "legions": 40,
+      "seals": [
+        {
+          "figure": 44,
+          "src": "/goetia/seals/fig-44.webp",
+          "pdfPage": 9
+        }
+      ],
+      "pdfPage": 46,
+      "bookPage": 34
+    },
+    {
+      "n": 40,
+      "name": "Räum",
+      "ranks": [
+        "earl"
+      ],
+      "planets": [
+        "venus",
+        "moon"
+      ],
+      "metals": [
+        "copper",
+        "silver"
+      ],
+      "legions": 30,
+      "seals": [
+        {
+          "figure": 45,
+          "src": "/goetia/seals/fig-45.webp",
+          "pdfPage": 10
+        }
+      ],
+      "pdfPage": 47,
+      "bookPage": 35
+    },
+    {
+      "n": 41,
+      "name": "Focalor",
+      "ranks": [
+        "duke"
+      ],
+      "planets": [
+        "venus"
+      ],
+      "metals": [
+        "copper"
+      ],
+      "legions": 30,
+      "seals": [
+        {
+          "figure": 46,
+          "src": "/goetia/seals/fig-46.webp",
+          "pdfPage": 10
+        }
+      ],
+      "pdfPage": 47,
+      "bookPage": 35
+    },
+    {
+      "n": 42,
+      "name": "Vepar",
+      "ranks": [
+        "duke"
+      ],
+      "planets": [
+        "venus"
+      ],
+      "metals": [
+        "copper"
+      ],
+      "legions": 29,
+      "seals": [
+        {
+          "figure": 47,
+          "src": "/goetia/seals/fig-47.webp",
+          "pdfPage": 10
+        },
+        {
+          "figure": 48,
+          "src": "/goetia/seals/fig-48.webp",
+          "pdfPage": 10
+        }
+      ],
+      "pdfPage": 47,
+      "bookPage": 35
+    },
+    {
+      "n": 43,
+      "name": "Sabnock",
+      "ranks": [
+        "marquis"
+      ],
+      "planets": [
+        "moon"
+      ],
+      "metals": [
+        "silver"
+      ],
+      "legions": 50,
+      "seals": [
+        {
+          "figure": 49,
+          "src": "/goetia/seals/fig-49.webp",
+          "pdfPage": 9
+        }
+      ],
+      "pdfPage": 48,
+      "bookPage": 36
+    },
+    {
+      "n": 44,
+      "name": "Shax",
+      "ranks": [
+        "marquis"
+      ],
+      "planets": [
+        "moon"
+      ],
+      "metals": [
+        "silver"
+      ],
+      "legions": 30,
+      "seals": [
+        {
+          "figure": 50,
+          "src": "/goetia/seals/fig-50.webp",
+          "pdfPage": 9
+        }
+      ],
+      "pdfPage": 48,
+      "bookPage": 36
+    },
+    {
+      "n": 45,
+      "name": "Viné",
+      "ranks": [
+        "king",
+        "earl"
+      ],
+      "planets": [
+        "sun",
+        "venus",
+        "moon"
+      ],
+      "metals": [
+        "gold",
+        "copper",
+        "silver"
+      ],
+      "legions": 36,
+      "seals": [
+        {
+          "figure": 51,
+          "src": "/goetia/seals/fig-51.webp",
+          "pdfPage": 9
+        }
+      ],
+      "pdfPage": 48,
+      "bookPage": 36
+    },
+    {
+      "n": 46,
+      "name": "Bifrons",
+      "ranks": [
+        "earl"
+      ],
+      "planets": [
+        "venus",
+        "moon"
+      ],
+      "metals": [
+        "copper",
+        "silver"
+      ],
+      "legions": 6,
+      "seals": [
+        {
+          "figure": 52,
+          "src": "/goetia/seals/fig-52.webp",
+          "pdfPage": 9
+        }
+      ],
+      "pdfPage": 49,
+      "bookPage": 37
+    },
+    {
+      "n": 47,
+      "name": "Vual",
+      "ranks": [
+        "duke"
+      ],
+      "planets": [
+        "venus"
+      ],
+      "metals": [
+        "copper"
+      ],
+      "legions": 37,
+      "seals": [
+        {
+          "figure": 53,
+          "src": "/goetia/seals/fig-53.webp",
+          "pdfPage": 10
+        },
+        {
+          "figure": 54,
+          "src": "/goetia/seals/fig-54.webp",
+          "pdfPage": 10
+        }
+      ],
+      "pdfPage": 49,
+      "bookPage": 37
+    },
+    {
+      "n": 48,
+      "name": "Häagenti",
+      "ranks": [
+        "president"
+      ],
+      "planets": [
+        "mercury"
+      ],
+      "metals": [
+        "mercury"
+      ],
+      "legions": 33,
+      "seals": [
+        {
+          "figure": 55,
+          "src": "/goetia/seals/fig-55.webp",
+          "pdfPage": 10
+        }
+      ],
+      "pdfPage": 50,
+      "bookPage": 38
+    },
+    {
+      "n": 49,
+      "name": "Crocell",
+      "ranks": [
+        "duke"
+      ],
+      "planets": [
+        "venus"
+      ],
+      "metals": [
+        "copper"
+      ],
+      "legions": 48,
+      "seals": [
+        {
+          "figure": 56,
+          "src": "/goetia/seals/fig-56.webp",
+          "pdfPage": 10
+        }
+      ],
+      "pdfPage": 50,
+      "bookPage": 38
+    },
+    {
+      "n": 50,
+      "name": "Furcas",
+      "ranks": [
+        "knight"
+      ],
+      "planets": [
+        "saturn"
+      ],
+      "metals": [
+        "lead"
+      ],
+      "legions": 20,
+      "seals": [
+        {
+          "figure": 57,
+          "src": "/goetia/seals/fig-57.webp",
+          "pdfPage": 9
+        }
+      ],
+      "pdfPage": 50,
+      "bookPage": 38
+    },
+    {
+      "n": 51,
+      "name": "Balam",
+      "ranks": [
+        "king"
+      ],
+      "planets": [
+        "sun"
+      ],
+      "metals": [
+        "gold"
+      ],
+      "legions": 40,
+      "seals": [
+        {
+          "figure": 58,
+          "src": "/goetia/seals/fig-58.webp",
+          "pdfPage": 9
+        }
+      ],
+      "pdfPage": 50,
+      "bookPage": 38
+    },
+    {
+      "n": 52,
+      "name": "Alloces",
+      "ranks": [
+        "duke"
+      ],
+      "planets": [
+        "venus"
+      ],
+      "metals": [
+        "copper"
+      ],
+      "legions": 36,
+      "seals": [
+        {
+          "figure": 59,
+          "src": "/goetia/seals/fig-59.webp",
+          "pdfPage": 9
+        }
+      ],
+      "pdfPage": 51,
+      "bookPage": 39
+    },
+    {
+      "n": 53,
+      "name": "Caïm",
+      "ranks": [
+        "president"
+      ],
+      "planets": [
+        "mercury"
+      ],
+      "metals": [
+        "mercury"
+      ],
+      "legions": 30,
+      "seals": [
+        {
+          "figure": 60,
+          "src": "/goetia/seals/fig-60.webp",
+          "pdfPage": 9
+        }
+      ],
+      "pdfPage": 51,
+      "bookPage": 39,
+      "note": "The entry reads Camio, or Caim, and the seal is lettered CAMIO."
+    },
+    {
+      "n": 54,
+      "name": "Murmur",
+      "ranks": [
+        "duke"
+      ],
+      "planets": [
+        "venus"
+      ],
+      "metals": [
+        "copper"
+      ],
+      "legions": 30,
+      "seals": [
+        {
+          "figure": 61,
+          "src": "/goetia/seals/fig-61.webp",
+          "pdfPage": 10
+        }
+      ],
+      "pdfPage": 51,
+      "bookPage": 39
+    },
+    {
+      "n": 55,
+      "name": "Orobas",
+      "ranks": [
+        "prince"
+      ],
+      "planets": [
+        "jupiter"
+      ],
+      "metals": [
+        "tin"
+      ],
+      "legions": 20,
+      "seals": [
+        {
+          "figure": 62,
+          "src": "/goetia/seals/fig-62.webp",
+          "pdfPage": 10
+        }
+      ],
+      "pdfPage": 52,
+      "bookPage": 40
+    },
+    {
+      "n": 56,
+      "name": "Gremory",
+      "ranks": [
+        "duke"
+      ],
+      "planets": [
+        "venus"
+      ],
+      "metals": [
+        "copper"
+      ],
+      "legions": 26,
+      "seals": [
+        {
+          "figure": 63,
+          "src": "/goetia/seals/fig-63.webp",
+          "pdfPage": 10
+        }
+      ],
+      "pdfPage": 52,
+      "bookPage": 40
+    },
+    {
+      "n": 57,
+      "name": "Ose",
+      "ranks": [
+        "president"
+      ],
+      "planets": [
+        "mercury"
+      ],
+      "metals": [
+        "mercury"
+      ],
+      "legions": 30,
+      "seals": [
+        {
+          "figure": 64,
+          "src": "/goetia/seals/fig-64.webp",
+          "pdfPage": 10
+        }
+      ],
+      "pdfPage": 52,
+      "bookPage": 40,
+      "note": "Printed as 30, with the footnote 'Should be 30.' The footnote belonged to a source that read 3 (book p. 41)."
+    },
+    {
+      "n": 58,
+      "name": "Amy",
+      "ranks": [
+        "president"
+      ],
+      "planets": [
+        "mercury"
+      ],
+      "metals": [
+        "mercury"
+      ],
+      "legions": 36,
+      "seals": [
+        {
+          "figure": 65,
+          "src": "/goetia/seals/fig-65.webp",
+          "pdfPage": 9
+        }
+      ],
+      "pdfPage": 53,
+      "bookPage": 41
+    },
+    {
+      "n": 59,
+      "name": "Orias",
+      "ranks": [
+        "marquis"
+      ],
+      "planets": [
+        "moon"
+      ],
+      "metals": [
+        "silver"
+      ],
+      "legions": 30,
+      "seals": [
+        {
+          "figure": 66,
+          "src": "/goetia/seals/fig-66.webp",
+          "pdfPage": 9
+        }
+      ],
+      "pdfPage": 53,
+      "bookPage": 41
+    },
+    {
+      "n": 60,
+      "name": "Vapula",
+      "ranks": [
+        "duke"
+      ],
+      "planets": [
+        "venus"
+      ],
+      "metals": [
+        "copper"
+      ],
+      "legions": 36,
+      "seals": [
+        {
+          "figure": 67,
+          "src": "/goetia/seals/fig-67.webp",
+          "pdfPage": 9
+        }
+      ],
+      "pdfPage": 53,
+      "bookPage": 41
+    },
+    {
+      "n": 61,
+      "name": "Zagan",
+      "ranks": [
+        "king",
+        "president"
+      ],
+      "planets": [
+        "sun",
+        "mercury"
+      ],
+      "metals": [
+        "gold",
+        "mercury"
+      ],
+      "legions": 33,
+      "seals": [
+        {
+          "figure": 68,
+          "src": "/goetia/seals/fig-68.webp",
+          "pdfPage": 9
+        }
+      ],
+      "pdfPage": 54,
+      "bookPage": 42
+    },
+    {
+      "n": 62,
+      "name": "Valac",
+      "ranks": [
+        "president"
+      ],
+      "planets": [
+        "mercury"
+      ],
+      "metals": [
+        "mercury"
+      ],
+      "legions": 38,
+      "seals": [
+        {
+          "figure": 69,
+          "src": "/goetia/seals/fig-69.webp",
+          "pdfPage": 10
+        }
+      ],
+      "pdfPage": 54,
+      "bookPage": 42,
+      "note": "The entry heading reads Volac, or Valak, or Valu (book p. 42)."
+    },
+    {
+      "n": 63,
+      "name": "Andras",
+      "ranks": [
+        "marquis"
+      ],
+      "planets": [
+        "moon"
+      ],
+      "metals": [
+        "silver"
+      ],
+      "legions": 30,
+      "seals": [
+        {
+          "figure": 70,
+          "src": "/goetia/seals/fig-70.webp",
+          "pdfPage": 10
+        }
+      ],
+      "pdfPage": 54,
+      "bookPage": 42
+    },
+    {
+      "n": 64,
+      "name": "Haures",
+      "ranks": [
+        "duke"
+      ],
+      "planets": [
+        "venus"
+      ],
+      "metals": [
+        "copper"
+      ],
+      "legions": 36,
+      "seals": [
+        {
+          "figure": 71,
+          "src": "/goetia/seals/fig-71.webp",
+          "pdfPage": 10
+        }
+      ],
+      "pdfPage": 54,
+      "bookPage": 42
+    },
+    {
+      "n": 65,
+      "name": "Andrealphus",
+      "ranks": [
+        "marquis"
+      ],
+      "planets": [
+        "moon"
+      ],
+      "metals": [
+        "silver"
+      ],
+      "legions": 30,
+      "seals": [
+        {
+          "figure": 72,
+          "src": "/goetia/seals/fig-72.webp",
+          "pdfPage": 10
+        }
+      ],
+      "pdfPage": 55,
+      "bookPage": 43
+    },
+    {
+      "n": 66,
+      "name": "Cimeies",
+      "ranks": [
+        "marquis"
+      ],
+      "planets": [
+        "moon"
+      ],
+      "metals": [
+        "silver"
+      ],
+      "legions": 20,
+      "seals": [
+        {
+          "figure": 73,
+          "src": "/goetia/seals/fig-73.webp",
+          "pdfPage": 11
+        }
+      ],
+      "pdfPage": 55,
+      "bookPage": 43
+    },
+    {
+      "n": 67,
+      "name": "Amdusias",
+      "ranks": [
+        "duke"
+      ],
+      "planets": [
+        "venus"
+      ],
+      "metals": [
+        "copper"
+      ],
+      "legions": 29,
+      "seals": [
+        {
+          "figure": 74,
+          "src": "/goetia/seals/fig-74.webp",
+          "pdfPage": 11
+        }
+      ],
+      "pdfPage": 55,
+      "bookPage": 43
+    },
+    {
+      "n": 68,
+      "name": "Belial",
+      "ranks": [
+        "king"
+      ],
+      "planets": [
+        "sun"
+      ],
+      "metals": [
+        "gold"
+      ],
+      "legions": 50,
+      "seals": [
+        {
+          "figure": 75,
+          "src": "/goetia/seals/fig-75.webp",
+          "pdfPage": 11
+        }
+      ],
+      "pdfPage": 56,
+      "bookPage": 44
+    },
+    {
+      "n": 69,
+      "name": "Decarabia",
+      "ranks": [
+        "marquis"
+      ],
+      "planets": [
+        "moon"
+      ],
+      "metals": [
+        "silver"
+      ],
+      "legions": 30,
+      "seals": [
+        {
+          "figure": 76,
+          "src": "/goetia/seals/fig-76.webp",
+          "pdfPage": 11
+        }
+      ],
+      "pdfPage": 56,
+      "bookPage": 44
+    },
+    {
+      "n": 70,
+      "name": "Seere",
+      "ranks": [
+        "prince"
+      ],
+      "planets": [
+        "jupiter"
+      ],
+      "metals": [
+        "tin"
+      ],
+      "legions": 26,
+      "seals": [
+        {
+          "figure": 77,
+          "src": "/goetia/seals/fig-77.webp",
+          "pdfPage": 11
+        },
+        {
+          "figure": 78,
+          "src": "/goetia/seals/fig-78.webp",
+          "pdfPage": 11
+        }
+      ],
+      "pdfPage": 56,
+      "bookPage": 44
+    },
+    {
+      "n": 71,
+      "name": "Dantalion",
+      "ranks": [
+        "duke"
+      ],
+      "planets": [
+        "venus"
+      ],
+      "metals": [
+        "copper"
+      ],
+      "legions": 36,
+      "seals": [
+        {
+          "figure": 79,
+          "src": "/goetia/seals/fig-79.webp",
+          "pdfPage": 11
+        }
+      ],
+      "pdfPage": 57,
+      "bookPage": 45
+    },
+    {
+      "n": 72,
+      "name": "Andromalius",
+      "ranks": [
+        "earl"
+      ],
+      "planets": [
+        "venus",
+        "moon"
+      ],
+      "metals": [
+        "copper",
+        "silver"
+      ],
+      "legions": 36,
+      "seals": [
+        {
+          "figure": 80,
+          "src": "/goetia/seals/fig-80.webp",
+          "pdfPage": 11
+        }
+      ],
+      "pdfPage": 57,
+      "bookPage": 45
+    }
+  ]
+}

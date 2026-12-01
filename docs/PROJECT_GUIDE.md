@@ -142,6 +142,7 @@ The Node test suite covers the practice model (every claim has a receipt, status
 | Studio scene (three.js) | `lib/studio/scene/` |
 | Studio interface | `components/studio/`, `hooks/useStudioAudio.js` |
 | Design and behaviour contracts | `PRODUCT.md` |
+| Goetia and Liber florum data (not yet on the site) | `data/goetia/`, `data/liberFlorum/`, [goetia.md](goetia.md) |
 
 ## Updating the work
 

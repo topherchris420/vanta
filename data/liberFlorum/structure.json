@@ -1,0 +1,75 @@
+{
+  "schema": "vanta-liber-florum/v1",
+  "title": "Liber florum celestis doctrine (The Flowers of Heavenly Teaching)",
+  "author": "John of Morigny, Benedictine monk of Morigny, provost there from 1308",
+  "source": {
+    "edition": "Claire Fanger and Nicholas Watson, eds., John of Morigny, Liber florum celestis doctrine / The Flowers of Heavenly Teaching. The New Compilation, with independent portions of the Old Compilation. Studies and Texts 199 (Toronto: Pontifical Institute of Mediaeval Studies, 2015)",
+    "isbn": ["978-0-88844-199-7", "978-1-77110-371-8"],
+    "baseManuscripts": [
+      "London, British Library, Additional MS 18027",
+      "Oxford, Bodleian Library, MS Liturg. 160"
+    ],
+    "readFrom": "The edition's six-page front matter: cover text, title and copyright pages, and contents.",
+    "rights": "The edition is © 2015 Pontifical Institute of Mediaeval Studies. This file records facts and page references from it; it reproduces none of its Latin text, translation, figures or plates."
+  },
+  "timeline": [
+    {
+      "years": "1301–1307",
+      "label": "The Book of Prayers",
+      "facts": [
+        "Introduction A, part I (1301–1307) covers: The Ars notoria; The Grace of Christ and the Seven Prayers; The Thirty Prayers.",
+        "The cover dates the Book of Prayers to the University of Orléans, between 1301 and 1308."
+      ]
+    },
+    {
+      "years": "1308–1311",
+      "label": "The Old Compilation",
+      "facts": [
+        "The cover says John became provost of Morigny in 1308.",
+        "Introduction A, part II (1308–1311) covers: From the Book of Prayers to the Book of Figures; The Second Procedure and the Old Compilation Book of Figures; The Book of Visions, Inception Rituals, and the Old Compilation Visionary Experiment."
+      ]
+    },
+    {
+      "years": "1312–1315/16",
+      "label": "The New Compilation",
+      "facts": [
+        "Introduction A, part III (1312–1315/16) covers: From the Revised Old Compilation to the New Compilation Book of Figures.",
+        "The cover says that by 1315 John had added two versions of a Book of Figures."
+      ]
+    },
+    {
+      "years": "1323",
+      "label": "The burning",
+      "facts": [
+        "A chronicle reports the book burned at Paris for reviving a condemned ritual called the Ars notoria.",
+        "The work survives in three versions in more than twenty copies from across Europe."
+      ]
+    }
+  ],
+  "parts": [
+    { "id": "visions", "title": "The Book of Visions", "compilation": "new", "editionPage": 153 },
+    {
+      "id": "prayers",
+      "title": "The Book of Prayers",
+      "compilation": "new",
+      "editionPage": 179,
+      "sections": [
+        { "id": "seven-prayers", "title": "Seven Prayers", "count": 7, "editionPage": 179 },
+        { "id": "thirty-prayers", "title": "Thirty Prayers", "count": 30, "editionPage": 217 },
+        { "id": "first-procedure", "title": "First Procedure", "editionPage": 277 }
+      ]
+    },
+    { "id": "figures", "title": "The Book of Figures", "compilation": "new", "editionPage": 299 },
+    { "id": "visions-oc", "title": "From the Old Compilation Book of Visions (OC I.iv)", "compilation": "old", "editionPage": 355 },
+    { "id": "figures-oc", "title": "The Old Compilation Book of Figures", "compilation": "old", "editionPage": 367 }
+  ],
+  "goetiaLink": {
+    "goetia": "The Lesser Key lists five books; the fifth 'is one of Prayers and Orations', titled 'Ars Nova, the New Art, and Ars Notaria, the Notary Art' (de Laurence 1916, book pp. 18–19; see data/goetia/spirits.json).",
+    "liberFlorum": "The edition's account of John begins with the Ars notoria, and its cover gives the revival of that ritual as the reason the book was burned."
+  },
+  "notYetRecorded": [
+    "Which discipline each prayer asks for",
+    "The figures of either Book of Figures, and how many each holds",
+    "Any prayer text"
+  ]
+}
