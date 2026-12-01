@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import styles from "../../../styles/Studio.module.css";
+import CompassStudy from "./CompassStudy";
 import { PlatePanel, RecordPanel, ScopePanel, SynthPanel } from "./Instruments";
 import {
   ArchivePanel,
@@ -44,10 +45,15 @@ export default function ObjectPanel({ object, zone, practice, content, state, ac
           setPlate={instruments.setPlate}
           soundEnabled={state.soundEnabled}
           onScatter={instruments.scatterPlate}
+          onSample={instruments.samplePlate}
+          fallback={state.fallback}
           patched={state.patched}
           cymatics={content.live.find((entry) => entry.id === "cymatics")}
         />
       );
+      break;
+    case "compass-study":
+      body = <CompassStudy {...props} />;
       break;
     case "keyboard":
       body = (

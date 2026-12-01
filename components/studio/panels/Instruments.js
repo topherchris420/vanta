@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "../../../styles/Studio.module.css";
 import instruments from "../../../lib/studio/instruments";
+import plateStudy from "../../../lib/studio/listeningPlate";
+import usePlateMicrophone from "../../../hooks/usePlateMicrophone";
 import { ExternalLink } from "../Prose";
 
 const {
@@ -164,12 +166,21 @@ export function ScopePanel({ scope, setScope, soundEnabled, channels }) {
 
 /* ----------------------------------------------------------- resonance plate */
 
-export function PlatePanel({ plate, setPlate, soundEnabled, onScatter, patched, cymatics }) {
-  const mode = chladniModeAt(plate.frequency);
-  const index = CHLADNI_MODES.findIndex((entry) => entry.m === mode.m && entry.n === mode.n);
+const PLATE_FREQUENCIES = [...new Set(CHLADNI_MODES.map((mode) => mode.frequency))];
+
+export function PlatePanel({ plate, setPlate, soundEnabled, onScatter, onSample, patched, cymatics, fallback }) {
+  const microphone = usePlateMicrophone(onSample);
+  const listening = microphone.status === "listening" || microphone.status === "requesting";
+  const measuredFrequency = microphone.input.frequency;
+  const mode = chladniModeAt(listening && measuredFrequency !== null ? measuredFrequency : plate.frequency);
+  const trace = useMemo(() => plateStudy.nodalDiagram(mode.m, mode.n), [mode.m, mode.n]);
+  const response = listening
+    ? plateStudy.plateResponse(measuredFrequency, microphone.input.energy)
+    : plate.drive ? mode.resonance : 0;
+  const index = PLATE_FREQUENCIES.indexOf(mode.frequency);
   const jump = (delta) => {
-    const next = CHLADNI_MODES[Math.min(Math.max(index + delta, 0), CHLADNI_MODES.length - 1)];
-    setPlate({ frequency: next.frequency });
+    const frequency = PLATE_FREQUENCIES[Math.min(Math.max(index + delta, 0), PLATE_FREQUENCIES.length - 1)];
+    setPlate({ frequency });
   };
   return (
     <div className={styles.instrument}>
@@ -177,49 +188,83 @@ export function PlatePanel({ plate, setPlate, soundEnabled, onScatter, patched, 
         A metal plate on a driver, painted black, with sand on it. Drive it at one of its modes and the sand
         leaves the parts that move and gathers on the lines that stay still.
       </p>
-      <LogSlider
-        id="plate-frequency"
-        label="Driving frequency"
-        value={plate.frequency}
-        min={CHLADNI_RANGE[0] * 0.9}
-        max={CHLADNI_RANGE[1]}
-        format={hz}
-        onChange={(frequency) => setPlate({ frequency })}
-      />
-      <div className={styles.readout} aria-live="polite">
-        <span>
-          Mode ({mode.m}, {mode.n}) at {hz(mode.frequency)}
-        </span>
-        <span className={styles.meter} aria-hidden="true">
-          <span style={{ transform: `scaleX(${mode.resonance.toFixed(3)})` }} />
-        </span>
-        <span>{mode.resonance > 0.6 ? "On resonance" : mode.resonance > 0.15 ? "Near resonance" : "Off resonance: the sand barely moves"}</span>
-      </div>
+      <figure className={styles.studyFigure}>
+        <svg className={styles.plateFace} viewBox="0 0 106 106" role="img" aria-labelledby="plate-figure-title">
+          <title id="plate-figure-title">Model nodal lines for square plate mode {mode.m}, {mode.n}</title>
+          <rect x="1" y="1" width="104" height="104" rx="2" />
+          <path className={styles.plateInlay} d="M3 3h100v100H3Z" />
+          <g transform="translate(3 3)">
+            <path className={styles.nodalInk} d={trace} />
+            <path className={styles.nodalLight} d={trace} style={{ opacity: response }} />
+          </g>
+        </svg>
+        <figcaption>Model lines · mode ({mode.m}, {mode.n})</figcaption>
+      </figure>
+      <p className={styles.studySource}>
+        <span>Source</span>
+        <span className={styles.plateSource}>{listening ? "Microphone" : "Oscillator"}</span>
+      </p>
       <div className={styles.buttonRow}>
-        <button type="button" onClick={() => jump(-1)} disabled={index <= 0}>
-          ← Lower mode
-        </button>
-        <button type="button" onClick={() => jump(1)} disabled={index >= CHLADNI_MODES.length - 1}>
-          Higher mode →
-        </button>
-      </div>
-      <div className={styles.buttonRow}>
-        <button type="button" className={styles.primarySmall} aria-pressed={plate.drive} onClick={() => setPlate({ drive: !plate.drive })}>
-          {plate.drive ? "Stop driving" : "Drive the plate"}
-        </button>
-        <button type="button" onClick={onScatter}>
-          Scatter the sand
+        <button type="button" aria-pressed={listening} onClick={() => {
+          if (listening) microphone.stop();
+          else {
+            setPlate({ drive: false });
+            microphone.start();
+          }
+        }}>
+          {listening ? (microphone.status === "requesting" ? "Cancel microphone request" : "Stop microphone") : "Use microphone"}
         </button>
       </div>
-      {patched && (
-        <p className={styles.hint}>
-          The patch cable is in: notes played on the synthesizer drive this plate too.
-        </p>
+      <p className={styles.hint} role="status">
+        {microphone.status === "denied" ? "Microphone permission was denied. The oscillator still works."
+         : microphone.status === "unavailable" ? "Microphone unavailable. The oscillator still works."
+         : microphone.status === "requesting" ? "Waiting for microphone permission."
+         : microphone.status === "listening" ? "Listening on this device. Nothing is recorded or sent."
+         : "Optional microphone input stays on this device and stops when you leave the plate."}
+      </p>
+      {listening ? (
+        <div className={styles.readout}>
+          <span data-plate-frequency={measuredFrequency === null ? "" : measuredFrequency.toFixed(1)}>
+            {measuredFrequency === null ? "Waiting for a clear tone" : `Strongest tone near ${hz(measuredFrequency)}`}
+          </span>
+          <span>{response > 0.1 ? "Driving a nearby mode" : "Little or no response"}</span>
+        </div>
+      ) : (
+        <>
+          <LogSlider
+            id="plate-frequency"
+            label="Driving frequency"
+            value={plate.frequency}
+            min={CHLADNI_RANGE[0] * 0.9}
+            max={CHLADNI_RANGE[1]}
+            format={hz}
+            onChange={(frequency) => setPlate({ frequency })}
+          />
+          <div className={styles.readout} aria-live="polite">
+            <span>Mode ({mode.m}, {mode.n}) at {hz(mode.frequency)}</span>
+            <span className={styles.meter} aria-hidden="true">
+              <span style={{ transform: `scaleX(${mode.resonance.toFixed(3)})` }} />
+            </span>
+            <span>{mode.resonance > 0.6 ? "On resonance" : mode.resonance > 0.15 ? "Near resonance" : "Off resonance: the sand barely moves"}</span>
+          </div>
+          <div className={styles.buttonRow}>
+            <button type="button" onClick={() => jump(-1)} disabled={index <= 0}>← Lower mode</button>
+            <button type="button" onClick={() => jump(1)} disabled={index >= PLATE_FREQUENCIES.length - 1}>Higher mode →</button>
+          </div>
+          <div className={styles.buttonRow}>
+            <button type="button" className={styles.primarySmall} aria-pressed={plate.drive} onClick={() => setPlate({ drive: !plate.drive })}>
+              {plate.drive ? "Stop driving" : "Drive the plate"}
+            </button>
+            {!fallback && <button type="button" onClick={onScatter}>Scatter the sand</button>}
+          </div>
+          {plate.drive && !soundEnabled && <p className={styles.hint}>Driving silently. Switch sound on to hear the tone.</p>}
+        </>
       )}
-      {plate.drive && !soundEnabled && <p className={styles.hint}>Driving silently. Switch sound on to hear the tone.</p>}
+      {patched && <p className={styles.hint}>The patch cable is in: notes played on the synthesizer drive this plate too.</p>}
       <p className={styles.footnote}>
         Model, not measurement: the textbook pattern for an idealised free square plate,
-        cos(nπx)cos(mπy) − cos(mπx)cos(nπy), with frequencies scaled for display. Real plates differ.
+        cos(nπx)cos(mπy) − cos(mπx)cos(nπy), with frequencies scaled for display. Real plates differ. The microphone measures a tone in the room;
+        the shape is computed, not measured from a physical plate.
         {cymatics && (
           <>
             {" "}

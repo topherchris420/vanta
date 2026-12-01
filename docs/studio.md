@@ -349,3 +349,90 @@ frames are separate geometry. The portrait guides the jaw taper, lip volume and 
 curls. His GTA-style character reference guides the clothing folds. The avatar scales to 1.8542 metres from the model’s bind-pose bounds.
 
 ![Front and three-quarter views of Chrisw’s portrait-based face and acetate frames in the studio.](screenshots/studio/chrisw-likeness.webp)
+
+## Workbench: compass, paper and a listening plate
+
+**Open the compass study** from the Workbench, or select it from the Index.
+It is the small cream drafting board on the south bench. Step a fixed radius
+around the circle; after six equal chords the polygon closes. Lift the blotter
+to find three original studio notes, linking the repeated construction to
+the Monochord, the plate and DRR's competing explanations. The board and panel
+use the same geometry. The shelf note and instrument remain usable in the text
+studio and do not require sounds, scrolling animation or WebGL.
+
+The **resonance plate** keeps the existing oscillator, synth patch and sand
+simulation. Its new in-panel view samples nodal lines in the same idealized
+model, including in the text studio. **Use microphone** is a separate, explicit
+choice. The browser analyzes a dominant tone and its level locally and uses
+those to drive the model. Quiet or broadly spread audio does not select a
+pitch. Nothing is recorded, uploaded, or played back. The microphone stops
+on panel close, tab hide or explicit stop, including when a delayed permission
+request finishes after the panel has closed. An unavailable or denied mic leaves
+the original oscillator available. This is a sound-driven model, not a
+measurement of the natural modes of any real plate.
+
+With Studio Sound enabled, **Room tone** under the blotter adds a quiet,
+procedurally generated air loop from the direction of the north window. It
+stays off by default, pauses out of view and during the record, and disables
+when Studio Sound is turned off. The text studio gets the same loop without a
+3D location. No ambience asset is fetched.
+
+Chrisw still uses the original avatar and carries *Beelzebub's Tales to His
+Grandson* in the opening. Let him stand quietly facing the right edge of
+the Hall desk, the Library's reading table, the synth, or the north window to
+see short context-specific writing, reading, silent musical gestures or
+reflection. Input takes precedence; no avatar gesture moves the camera or
+plays a note. Reduced motion holds the initial reading pose and disables the
+idle sequence. This is one responsive avatar, not a roaming non-player character.
+
+Sources: [Euclid IV.15 and its manuscript witness](https://www.claymath.org/library/historical/euclid/book04.html);
+[Chladni's 1787 copperplate study](https://www.e-rara.ch/zut/content/titleinfo/1308214);
+[Smithsonian demonstration](https://amhistory.si.edu/science/chladni.htm).
+[Veselý's 2016 book](https://katalog.recek.nkp.cz/titles/87527caa-99df-4f0f-84a1-5acc1642694c)
+informs the notebook's questioning voice. The notebook is original text,
+not a quotation from Veselý or a scientific claim about hermeticism.
+
+### Workbench checks
+
+```sh
+npm ci
+npm test
+npm run build
+# Optional browser test: install Playwright separately from the app dependencies.
+# Set CHROMIUM_PATH if using a system browser.
+STUDIO_EXPORT_ROOT=out node scripts/studioWorkbenchChecks.js
+```
+
+Optional browser settings: point `STUDIO_FAKE_MIC_WAV` to a local mono 240 Hz
+test signal for the capture/teardown check; point `STUDIO_BASELINE_ROOT` to
+an export of the previous checkout for an equivalent rendered-plate sample;
+and `STUDIO_SCREENSHOTS` to an output directory to save browser stills.
+Use `STUDIO_TEXT_ONLY=1` for the focused text-studio checks, and
+`STUDIO_REDUCED_MOTION=1` for a desktop WebGL run without ambient motion.
+
+![The drafting board and completed compass construction in the desktop 3D studio.](screenshots/studio/workbench-compass.webp)
+
+![The driven 3D sand plate and its in-panel nodal diagram.](screenshots/studio/workbench-plate.webp)
+
+[Opening with Chrisw and the original book](screenshots/studio/workbench-studio-entry.webp) ·
+[Phone-width text studio capture](screenshots/studio/workbench-phone-text.webp).
+Browser checks used Chromium with desktop software WebGL, a keyboard, a separate
+emulated touch viewport with reduced motion and WebGL deliberately disabled, and
+a fake 240 Hz microphone source. Desktop pictures were captured with reduced
+motion. Real-device framerate was not measured. The checks verified programmatic focus, the six-step construction,
+the notebook and its links, explicit sound and microphone choices, cancellation
+during a pending permission request, teardown on leaving the plate, and
+continued oscillator use after permission denial. These are browser checks,
+not verification on physical phone hardware.
+
+The Light tier now simulates only the 2,200 displayed grains, rather than
+stepping all 9,000 on every driven frame. Balanced simulates 5,000 and High
+keeps the full 9,000. A local Node microbenchmark (nine runs of 120 steps
+after a 20-step warm-up) measured 2.35 ms at 9,000 grains, 1.48 ms at 5,000,
+and 0.64 ms at 2,200. A second run of
+`node scripts/benchStudioPlate.js` measured 3.11, 1.30 and 0.53 ms respectively
+during concurrent browser checks. This is the grain update only, not an FPS
+claim. Across the whole static export, the total gzip-compressed JavaScript
+chunks grew by 6,985 bytes; this is not a per-route transfer measurement.
+The microphone reads at most every 150 ms, with a change threshold before it
+updates the scene, and the small SVG contour is recomputed only on mode change.
