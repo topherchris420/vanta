@@ -87,6 +87,7 @@ export default function Studio({ documents, notes }) {
   const [plate, setPlateState] = useState({ frequency: CHLADNI_MODES[5].frequency, drive: false });
   const [synth, setSynthState] = useState(SYNTH_DEFAULTS);
   const [held, setHeld] = useState([]);
+  const [roomTone, setRoomTone] = useState(false);
   const [lampOn, setLampOn] = useState(false);
   const [patched, setPatched] = useState(false);
   const [controllersUp, setControllersUp] = useState(false);
@@ -211,7 +212,7 @@ export default function Studio({ documents, notes }) {
     audio.setGenerator({ on: scope.output && audio.soundEnabled && !recording.playing, ...scope });
   }, [scope, apiReady, live, audio.soundEnabled, recording.playing]);
   useEffect(() => {
-    api()?.setPlate(plate);
+    api()?.setPlate({ ...plate, energy: 1 });
     audio.setDrive({ on: plate.drive && audio.soundEnabled && !recording.playing, frequency: plate.frequency });
   }, [plate, apiReady, live, audio.soundEnabled, recording.playing]);
   useEffect(() => {
@@ -265,6 +266,16 @@ export default function Studio({ documents, notes }) {
     window.addEventListener("resize", apply);
     return () => window.removeEventListener("resize", apply);
   }, [panelId, tourIndex, apiReady, live]);
+
+  useEffect(() => {
+    const sync = () => audio.setRoomTone({
+      on: roomTone && audio.soundEnabled && !recording.playing && !document.hidden,
+      spatial: live,
+    });
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => document.removeEventListener("visibilitychange", sync);
+  }, [roomTone, audio, recording.playing, live]);
 
   // The listener follows the visitor, so placed sounds stay where they are.
   useEffect(() => {
@@ -461,12 +472,17 @@ export default function Studio({ documents, notes }) {
     audioRef.current.noteOff(midi);
   }, []);
 
+  const samplePlate = useCallback(({ frequency, energy }) => {
+    api()?.setPlate({ frequency: frequency ?? plate.frequency, drive: frequency !== null, energy });
+  }, [live, plate.frequency]);
+
   const instrumentsState = {
     scope,
     setScope: (next) => setScopeState((current) => ({ ...current, ...next })),
     plate,
     setPlate: (next) => setPlateState((current) => ({ ...current, ...next })),
     scatterPlate: () => api()?.scatterPlate(),
+    samplePlate,
     synth,
     setSynth: (next) => setSynthState((current) => normalizeSynth({ ...current, ...next })),
     held,
@@ -488,6 +504,7 @@ export default function Studio({ documents, notes }) {
     open: openObject,
     find,
     goto,
+    setRoomTone,
     toggleLamp: () => {
       const next = !lampOn;
       setLampOn(next);
@@ -590,6 +607,7 @@ export default function Studio({ documents, notes }) {
       }
     } else {
       announce("Sound off.");
+      setRoomTone(false);
       setScopeState((current) => ({ ...current, output: false }));
     }
   }, [audio, zone, content, announce, panelId, impression, printChord, recording.playing]);
@@ -690,6 +708,7 @@ export default function Studio({ documents, notes }) {
     printIds: impression.ids,
     fallback,
     soundEnabled: audio.soundEnabled,
+    roomTone,
     lampOn,
     patched,
     controllersUp,

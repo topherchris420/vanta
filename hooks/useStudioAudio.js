@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import signalExperience from "../lib/signalExperience";
 import instruments from "../lib/studio/instruments";
+import roomToneModel from "../lib/studio/roomTone";
 
 // The studio's sound, under the same contract as the home page: every visit
 // starts silent, no AudioContext exists until the visitor asks for sound, and
@@ -41,6 +42,8 @@ export default function useStudioAudio() {
   const synthBusRef = useRef(null);
   const generatorRef = useRef(null);
   const driveRef = useRef(null);
+  const roomToneRef = useRef(null);
+  const roomBufferRef = useRef(null);
   const recordingRef = useRef(new WeakMap());
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [soundAvailable, setSoundAvailable] = useState(true);
@@ -277,6 +280,42 @@ export default function useStudioAudio() {
     }
   }, []);
 
+  const setRoomTone = useCallback(({ on, spatial = false }) => {
+    const previous = roomToneRef.current;
+    const context = on ? live() : null;
+    if (context && previous?.spatial === spatial) return;
+    if (previous) {
+      roomToneRef.current = null;
+      if (contextRef.current) fadeOut(contextRef.current, previous.gain, [previous.source], 0.18);
+    }
+    if (!context) return;
+    try {
+      if (!roomBufferRef.current) {
+        const buffer = context.createBuffer(1, Math.round(3 * context.sampleRate), context.sampleRate);
+        roomToneModel.fillRoomTone(buffer.getChannelData(0), context.sampleRate);
+        roomBufferRef.current = buffer;
+      }
+      const source = context.createBufferSource();
+      source.buffer = roomBufferRef.current;
+      source.loop = true;
+      const gain = context.createGain();
+      const output = placeAt(context, spatial ? [-4.1, 2.0, -9.4] : undefined);
+      source.connect(gain);
+      gain.connect(output);
+      gain.gain.setValueAtTime(0, context.currentTime);
+      gain.gain.linearRampToValueAtTime(0.22, context.currentTime + 0.35);
+      source.onended = () => {
+        source.disconnect();
+        gain.disconnect();
+        if (output !== masterRef.current) output.disconnect();
+      };
+      source.start();
+      roomToneRef.current = { source, gain, spatial };
+    } catch {
+      // A failed ambience source must not silence the instruments.
+    }
+  }, []);
+
   /* ---------------------------------------------------------- recording */
 
   // Once sound is on, the record plays from the turntable: walk away and it
@@ -326,7 +365,8 @@ export default function useStudioAudio() {
     allNotesOff();
     sustain(generatorRef, { on: false });
     sustain(driveRef, { on: false });
-  }, [releaseStrums, allNotesOff]);
+    setRoomTone({ on: false });
+  }, [releaseStrums, allNotesOff, setRoomTone]);
 
   const enableSound = useCallback(async () => {
     const context = ensureContext();
@@ -361,6 +401,7 @@ export default function useStudioAudio() {
         // Safe disposal.
       }
       contextRef.current = null;
+      roomBufferRef.current = null;
     },
     [stopAll]
   );
@@ -381,6 +422,7 @@ export default function useStudioAudio() {
     allNotesOff,
     setGenerator,
     setDrive,
+    setRoomTone,
     pluck,
     spatializeRecording,
     setListener,
@@ -398,6 +440,7 @@ export default function useStudioAudio() {
     allNotesOff,
     setGenerator,
     setDrive,
+    setRoomTone,
     pluck,
     spatializeRecording,
     setListener,

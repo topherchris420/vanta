@@ -2505,3 +2505,53 @@
   position: fixed;
   z-index: 30;
 }
+
+/* The bench studies are small sheets of dark enamel and working paper. */
+.studyFigure {
+  margin: 0.8rem 0 1rem;
+  padding: 0.65rem;
+  border: 1px solid var(--panel-line);
+  background: #181914;
+  color: #e3cfab;
+  text-align: center;
+}
+.studyFigure svg {
+  display: block;
+  width: min(100%, 17rem);
+  height: auto;
+  margin: 0 auto;
+}
+.studyFigure figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.82rem;
+}
+.plateFace rect { fill: #25241f; stroke: #8c7652; }
+.plateInlay { fill: none; stroke: #584b35; stroke-width: 0.35; }
+.nodalInk { fill: none; stroke: #b9a47e; stroke-width: 0.48; }
+.nodalLight { fill: none; stroke: #fff1c0; stroke-width: 1.1; }
+.studySource {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.8rem 0 0.5rem;
+  color: var(--muted);
+}
+.plateSource { color: var(--paper); }
+
+.compassPaper { background: #eedcb1; color: #3d2f24; }
+.compassGrid { fill: none; stroke: #a99061; stroke-width: 0.24; opacity: 0.5; }
+.compassCircle { fill: none; stroke: #715838; stroke-width: 0.6; }
+.compassRadius { fill: none; stroke: #795228; stroke-width: 0.45; stroke-dasharray: 1.3 1.2; }
+.compassLines { fill: none; stroke: #263f37; stroke-width: 1.3; stroke-linejoin: round; }
+.compassPoint { fill: #2c463c; }
+.compassTip { fill: #935827; }
+.blotter {
+  padding: 0.8rem 0.9rem;
+  margin: 0.8rem 0 1.1rem;
+  border: 1px solid #987246;
+  background: #211c14;
+  color: #f2dbad;
+}
+.blotter summary { cursor: pointer; min-height: 2.5rem; line-height: 2.5rem; }
+.blotter summary:focus-visible { outline: 2px solid #f2dbad; outline-offset: 2px; }
+.manuscriptNote { font: 1.05rem/1.53 Georgia, serif; }
+.blotter a { color: #f2dbad; }
