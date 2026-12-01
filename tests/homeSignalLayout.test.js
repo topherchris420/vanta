@@ -114,7 +114,7 @@ test(
     }
 
     const experiments = html.match(/<nav[^>]*aria-label="Interactive experiments"[\s\S]*?<\/nav>/)?.[0] ?? "";
-    for (const route of ["/riemann", "/nine-fourths", "/research/sum-first", "/research/listening-to-control"]) {
+    for (const route of ["/seventy-two", "/riemann", "/nine-fourths", "/research/sum-first", "/research/listening-to-control"]) {
       assert.ok(experiments.includes(`href="${route}"`), `experiment shelf reaches ${route}`);
     }
 

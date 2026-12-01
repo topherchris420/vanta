@@ -77,6 +77,11 @@ const experiments = [
     action: "Listen twice and compare what caught your attention.",
   },
   {
+    href: "/seventy-two",
+    title: "Seventy-Two",
+    action: "Strike the Goetia's seventy-two seals, each in the metal its rank is given.",
+  },
+  {
     href: "/riemann",
     title: "The Music of the Primes",
     action: "Isolate a zero, then hear it against the full spectrum.",
