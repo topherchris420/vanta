@@ -30,6 +30,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "goetia" / "spirits.json"
 SEALS = ROOT / "public" / "goetia" / "seals"
 PDF_SHA256 = "511dd4799d0fcf97198d3f801d35203461abab42d1d1d7251b62bd53ae33873f"
+PDF_URL = "https://archive.org/download/lesserkeyofsolom00dela/lesserkeyofsolom00dela.pdf"
+THUMB = 64  # px; the ring draws medallions at up to 32 CSS px
 BOOK_PAGE_OFFSET = 12  # printed page = PDF page - 12 in the Goetia section
 ENTRY_PAGES = range(34, 58)  # PDF pages holding the 72 entries
 
@@ -277,7 +279,7 @@ def grid_left(a, top, bottom, pitch):
 
 
 def build_seals(pdf, workdir):
-    SEALS.mkdir(parents=True, exist_ok=True)
+    (SEALS / "thumb").mkdir(parents=True, exist_ok=True)
     written = {}
     for page, layout in PLATES.items():
         stem = workdir / f"plate{page}"
@@ -293,8 +295,11 @@ def build_seals(pdf, workdir):
             for c, fig in enumerate(figures):
                 x0, x1 = round(left + c * pitch), round(left + (c + 1) * pitch)
                 cell = image.crop((x0 + 8, rows[r] + 8, x1 - 8, rows[r + 1] - 8))
-                path = SEALS / f"fig-{fig:02d}.webp"
-                crop_seal(cell).save(path, "WEBP", quality=82, method=6)
+                seal = crop_seal(cell)
+                seal.save(SEALS / f"fig-{fig:02d}.webp", "WEBP", quality=82, method=6)
+                # Ring-sized copy: 72 of these load at once on /seventy-two.
+                seal.resize((THUMB, THUMB), Image.LANCZOS).save(
+                    SEALS / "thumb" / f"fig-{fig:02d}.webp", "WEBP", quality=78, method=6)
                 written[fig] = page
     if sorted(written) != list(range(1, 81)):
         raise SystemExit("Seal crops must cover figures 1-80")
@@ -336,6 +341,7 @@ def main():
             "legions": LEGIONS[n - 1],
             "seals": [
                 {"figure": fig, "src": f"/goetia/seals/fig-{fig:02d}.webp",
+                 "thumb": f"/goetia/seals/thumb/fig-{fig:02d}.webp",
                  "pdfPage": plate_pages[fig]}
                 for fig in sorted(f for f, s in fig_spirit.items() if s == n)
             ],
@@ -353,6 +359,7 @@ def main():
             "edition": "The Lesser Key of Solomon, Goetia: The Book of Evil Spirits, ed. L. W. de Laurence (Chicago: de Laurence, Scott & Co., 1916)",
             "origin": "A reprint of the 1904 English Goetia translated by S. L. MacGregor Mathers and published by Aleister Crowley; this printing's preface names both. Cite the 1904 edition as the translation.",
             "scan": "https://archive.org/details/lesserkeyofsolom00dela",
+            "pdf": PDF_URL,
             "digitized": "Internet Archive, 2017, with funding from Brigham Young University",
             "pdfSha256": PDF_SHA256,
             "rights": "Published in the United States in 1916 and in the public domain there.",

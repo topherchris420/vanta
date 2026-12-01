@@ -1,11 +1,11 @@
 # The Goetia and the Liber florum, as data
 
-Two books from opposite ends of one tradition, recorded for future instruments. Nothing on the site uses them yet.
+Two books from opposite ends of one tradition. [`/seventy-two`](../pages/seventy-two.js) plays the first; the second is recorded for later.
 
 | File | What it holds |
 | --- | --- |
 | [`data/goetia/spirits.json`](../data/goetia/spirits.json) | The 72 spirits of the *Goetia*: name, rank, planet, metal, legion count, seals, page |
-| [`public/goetia/seals/`](../public/goetia/seals/) | The 80 seal figures, cropped from the plates (`fig-01.webp` … `fig-80.webp`) |
+| [`public/goetia/seals/`](../public/goetia/seals/) | The 80 seal figures, cropped from the plates (`fig-01.webp` … `fig-80.webp`), with 64 px copies in `thumb/` for the ring |
 | [`data/liberFlorum/structure.json`](../data/liberFlorum/structure.json) | The parts, sections and dates of John of Morigny's *Liber florum*, with edition page references |
 | [`scripts/buildGoetia.py`](../scripts/buildGoetia.py) | Rebuilds the first two from the pinned scan, checking every value as it goes |
 
@@ -37,10 +37,15 @@ John of Morigny, a Benedictine monk, began with that same Ars notoria and rework
 
 **Not yet recorded:** which discipline each prayer asks for, and the figures themselves. Both need the edition's body or reusable manuscript images.
 
+## Seventy-Two
+
+`/seventy-two` sets the 72 seals in a ring, clockwise from the top in the book's order, each tinted by its rank's metal. The book supplies the order, the ranks, the metals and the seals. Everything audible is a choice, and the page says so: 72 equal steps of one octave from A3 (`lib/studio/seventyTwo.js`), each metal struck as an ideal free bar with a decay chosen by ear, and mercury, a liquid, swelling instead of striking. Receipts link into the scan's PDF at the exact page.
+
 ## Rebuild
 
 ```sh
-python3 scripts/buildGoetia.py path/to/lesserkeyofsolom00dela.pdf
+curl -LO https://archive.org/download/lesserkeyofsolom00dela/lesserkeyofsolom00dela.pdf
+python3 scripts/buildGoetia.py lesserkeyofsolom00dela.pdf
 ```
 
 Needs poppler-utils (`pdftotext`, `pdftoppm`), Pillow with WebP support, and NumPy. `npm test` checks the result without the PDF.

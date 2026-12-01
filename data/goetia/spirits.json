@@ -5,6 +5,7 @@
     "edition": "The Lesser Key of Solomon, Goetia: The Book of Evil Spirits, ed. L. W. de Laurence (Chicago: de Laurence, Scott & Co., 1916)",
     "origin": "A reprint of the 1904 English Goetia translated by S. L. MacGregor Mathers and published by Aleister Crowley; this printing's preface names both. Cite the 1904 edition as the translation.",
     "scan": "https://archive.org/details/lesserkeyofsolom00dela",
+    "pdf": "https://archive.org/download/lesserkeyofsolom00dela/lesserkeyofsolom00dela.pdf",
     "digitized": "Internet Archive, 2017, with funding from Brigham Young University",
     "pdfSha256": "511dd4799d0fcf97198d3f801d35203461abab42d1d1d7251b62bd53ae33873f",
     "rights": "Published in the United States in 1916 and in the public domain there."
@@ -136,6 +137,7 @@
         {
           "figure": 1,
           "src": "/goetia/seals/fig-01.webp",
+          "thumb": "/goetia/seals/thumb/fig-01.webp",
           "pdfPage": 8
         }
       ],
@@ -159,6 +161,7 @@
         {
           "figure": 2,
           "src": "/goetia/seals/fig-02.webp",
+          "thumb": "/goetia/seals/thumb/fig-02.webp",
           "pdfPage": 8
         }
       ],
@@ -182,6 +185,7 @@
         {
           "figure": 3,
           "src": "/goetia/seals/fig-03.webp",
+          "thumb": "/goetia/seals/thumb/fig-03.webp",
           "pdfPage": 8
         }
       ],
@@ -205,6 +209,7 @@
         {
           "figure": 4,
           "src": "/goetia/seals/fig-04.webp",
+          "thumb": "/goetia/seals/thumb/fig-04.webp",
           "pdfPage": 8
         }
       ],
@@ -228,6 +233,7 @@
         {
           "figure": 5,
           "src": "/goetia/seals/fig-05.webp",
+          "thumb": "/goetia/seals/thumb/fig-05.webp",
           "pdfPage": 8
         }
       ],
@@ -251,6 +257,7 @@
         {
           "figure": 6,
           "src": "/goetia/seals/fig-06.webp",
+          "thumb": "/goetia/seals/thumb/fig-06.webp",
           "pdfPage": 8
         }
       ],
@@ -274,6 +281,7 @@
         {
           "figure": 7,
           "src": "/goetia/seals/fig-07.webp",
+          "thumb": "/goetia/seals/thumb/fig-07.webp",
           "pdfPage": 8
         }
       ],
@@ -297,6 +305,7 @@
         {
           "figure": 8,
           "src": "/goetia/seals/fig-08.webp",
+          "thumb": "/goetia/seals/thumb/fig-08.webp",
           "pdfPage": 8
         }
       ],
@@ -320,11 +329,13 @@
         {
           "figure": 9,
           "src": "/goetia/seals/fig-09.webp",
+          "thumb": "/goetia/seals/thumb/fig-09.webp",
           "pdfPage": 8
         },
         {
           "figure": 10,
           "src": "/goetia/seals/fig-10.webp",
+          "thumb": "/goetia/seals/thumb/fig-10.webp",
           "pdfPage": 8
         }
       ],
@@ -349,6 +360,7 @@
         {
           "figure": 11,
           "src": "/goetia/seals/fig-11.webp",
+          "thumb": "/goetia/seals/thumb/fig-11.webp",
           "pdfPage": 8
         }
       ],
@@ -372,6 +384,7 @@
         {
           "figure": 12,
           "src": "/goetia/seals/fig-12.webp",
+          "thumb": "/goetia/seals/thumb/fig-12.webp",
           "pdfPage": 8
         }
       ],
@@ -395,6 +408,7 @@
         {
           "figure": 13,
           "src": "/goetia/seals/fig-13.webp",
+          "thumb": "/goetia/seals/thumb/fig-13.webp",
           "pdfPage": 8
         }
       ],
@@ -418,11 +432,13 @@
         {
           "figure": 14,
           "src": "/goetia/seals/fig-14.webp",
+          "thumb": "/goetia/seals/thumb/fig-14.webp",
           "pdfPage": 8
         },
         {
           "figure": 15,
           "src": "/goetia/seals/fig-15.webp",
+          "thumb": "/goetia/seals/thumb/fig-15.webp",
           "pdfPage": 8
         }
       ],
@@ -446,11 +462,13 @@
         {
           "figure": 16,
           "src": "/goetia/seals/fig-16.webp",
+          "thumb": "/goetia/seals/thumb/fig-16.webp",
           "pdfPage": 8
         },
         {
           "figure": 17,
           "src": "/goetia/seals/fig-17.webp",
+          "thumb": "/goetia/seals/thumb/fig-17.webp",
           "pdfPage": 8
         }
       ],
@@ -474,6 +492,7 @@
         {
           "figure": 18,
           "src": "/goetia/seals/fig-18.webp",
+          "thumb": "/goetia/seals/thumb/fig-18.webp",
           "pdfPage": 8
         }
       ],
@@ -497,6 +516,7 @@
         {
           "figure": 19,
           "src": "/goetia/seals/fig-19.webp",
+          "thumb": "/goetia/seals/thumb/fig-19.webp",
           "pdfPage": 8
         }
       ],
@@ -525,6 +545,7 @@
         {
           "figure": 20,
           "src": "/goetia/seals/fig-20.webp",
+          "thumb": "/goetia/seals/thumb/fig-20.webp",
           "pdfPage": 8
         }
       ],
@@ -548,11 +569,13 @@
         {
           "figure": 21,
           "src": "/goetia/seals/fig-21.webp",
+          "thumb": "/goetia/seals/thumb/fig-21.webp",
           "pdfPage": 8
         },
         {
           "figure": 22,
           "src": "/goetia/seals/fig-22.webp",
+          "thumb": "/goetia/seals/thumb/fig-22.webp",
           "pdfPage": 8
         }
       ],
@@ -577,6 +600,7 @@
         {
           "figure": 23,
           "src": "/goetia/seals/fig-23.webp",
+          "thumb": "/goetia/seals/thumb/fig-23.webp",
           "pdfPage": 8
         }
       ],
@@ -600,6 +624,7 @@
         {
           "figure": 24,
           "src": "/goetia/seals/fig-24.webp",
+          "thumb": "/goetia/seals/thumb/fig-24.webp",
           "pdfPage": 8
         }
       ],
@@ -628,6 +653,7 @@
         {
           "figure": 25,
           "src": "/goetia/seals/fig-25.webp",
+          "thumb": "/goetia/seals/thumb/fig-25.webp",
           "pdfPage": 9
         }
       ],
@@ -651,6 +677,7 @@
         {
           "figure": 26,
           "src": "/goetia/seals/fig-26.webp",
+          "thumb": "/goetia/seals/thumb/fig-26.webp",
           "pdfPage": 9
         }
       ],
@@ -674,6 +701,7 @@
         {
           "figure": 27,
           "src": "/goetia/seals/fig-27.webp",
+          "thumb": "/goetia/seals/thumb/fig-27.webp",
           "pdfPage": 9
         }
       ],
@@ -697,6 +725,7 @@
         {
           "figure": 28,
           "src": "/goetia/seals/fig-28.webp",
+          "thumb": "/goetia/seals/thumb/fig-28.webp",
           "pdfPage": 9
         }
       ],
@@ -725,6 +754,7 @@
         {
           "figure": 29,
           "src": "/goetia/seals/fig-29.webp",
+          "thumb": "/goetia/seals/thumb/fig-29.webp",
           "pdfPage": 10
         }
       ],
@@ -748,11 +778,13 @@
         {
           "figure": 30,
           "src": "/goetia/seals/fig-30.webp",
+          "thumb": "/goetia/seals/thumb/fig-30.webp",
           "pdfPage": 10
         },
         {
           "figure": 31,
           "src": "/goetia/seals/fig-31.webp",
+          "thumb": "/goetia/seals/thumb/fig-31.webp",
           "pdfPage": 10
         }
       ],
@@ -779,6 +811,7 @@
         {
           "figure": 32,
           "src": "/goetia/seals/fig-32.webp",
+          "thumb": "/goetia/seals/thumb/fig-32.webp",
           "pdfPage": 10
         }
       ],
@@ -802,6 +835,7 @@
         {
           "figure": 33,
           "src": "/goetia/seals/fig-33.webp",
+          "thumb": "/goetia/seals/thumb/fig-33.webp",
           "pdfPage": 9
         }
       ],
@@ -825,6 +859,7 @@
         {
           "figure": 34,
           "src": "/goetia/seals/fig-34.webp",
+          "thumb": "/goetia/seals/thumb/fig-34.webp",
           "pdfPage": 9
         }
       ],
@@ -848,6 +883,7 @@
         {
           "figure": 35,
           "src": "/goetia/seals/fig-35.webp",
+          "thumb": "/goetia/seals/thumb/fig-35.webp",
           "pdfPage": 9
         }
       ],
@@ -871,6 +907,7 @@
         {
           "figure": 36,
           "src": "/goetia/seals/fig-36.webp",
+          "thumb": "/goetia/seals/thumb/fig-36.webp",
           "pdfPage": 9
         }
       ],
@@ -894,6 +931,7 @@
         {
           "figure": 37,
           "src": "/goetia/seals/fig-37.webp",
+          "thumb": "/goetia/seals/thumb/fig-37.webp",
           "pdfPage": 10
         }
       ],
@@ -920,6 +958,7 @@
         {
           "figure": 38,
           "src": "/goetia/seals/fig-38.webp",
+          "thumb": "/goetia/seals/thumb/fig-38.webp",
           "pdfPage": 10
         }
       ],
@@ -945,6 +984,7 @@
         {
           "figure": 39,
           "src": "/goetia/seals/fig-39.webp",
+          "thumb": "/goetia/seals/thumb/fig-39.webp",
           "pdfPage": 10
         }
       ],
@@ -968,6 +1008,7 @@
         {
           "figure": 40,
           "src": "/goetia/seals/fig-40.webp",
+          "thumb": "/goetia/seals/thumb/fig-40.webp",
           "pdfPage": 10
         }
       ],
@@ -991,6 +1032,7 @@
         {
           "figure": 41,
           "src": "/goetia/seals/fig-41.webp",
+          "thumb": "/goetia/seals/thumb/fig-41.webp",
           "pdfPage": 9
         }
       ],
@@ -1014,6 +1056,7 @@
         {
           "figure": 42,
           "src": "/goetia/seals/fig-42.webp",
+          "thumb": "/goetia/seals/thumb/fig-42.webp",
           "pdfPage": 9
         }
       ],
@@ -1039,6 +1082,7 @@
         {
           "figure": 43,
           "src": "/goetia/seals/fig-43.webp",
+          "thumb": "/goetia/seals/thumb/fig-43.webp",
           "pdfPage": 9
         }
       ],
@@ -1062,6 +1106,7 @@
         {
           "figure": 44,
           "src": "/goetia/seals/fig-44.webp",
+          "thumb": "/goetia/seals/thumb/fig-44.webp",
           "pdfPage": 9
         }
       ],
@@ -1087,6 +1132,7 @@
         {
           "figure": 45,
           "src": "/goetia/seals/fig-45.webp",
+          "thumb": "/goetia/seals/thumb/fig-45.webp",
           "pdfPage": 10
         }
       ],
@@ -1110,6 +1156,7 @@
         {
           "figure": 46,
           "src": "/goetia/seals/fig-46.webp",
+          "thumb": "/goetia/seals/thumb/fig-46.webp",
           "pdfPage": 10
         }
       ],
@@ -1133,11 +1180,13 @@
         {
           "figure": 47,
           "src": "/goetia/seals/fig-47.webp",
+          "thumb": "/goetia/seals/thumb/fig-47.webp",
           "pdfPage": 10
         },
         {
           "figure": 48,
           "src": "/goetia/seals/fig-48.webp",
+          "thumb": "/goetia/seals/thumb/fig-48.webp",
           "pdfPage": 10
         }
       ],
@@ -1161,6 +1210,7 @@
         {
           "figure": 49,
           "src": "/goetia/seals/fig-49.webp",
+          "thumb": "/goetia/seals/thumb/fig-49.webp",
           "pdfPage": 9
         }
       ],
@@ -1184,6 +1234,7 @@
         {
           "figure": 50,
           "src": "/goetia/seals/fig-50.webp",
+          "thumb": "/goetia/seals/thumb/fig-50.webp",
           "pdfPage": 9
         }
       ],
@@ -1212,6 +1263,7 @@
         {
           "figure": 51,
           "src": "/goetia/seals/fig-51.webp",
+          "thumb": "/goetia/seals/thumb/fig-51.webp",
           "pdfPage": 9
         }
       ],
@@ -1237,6 +1289,7 @@
         {
           "figure": 52,
           "src": "/goetia/seals/fig-52.webp",
+          "thumb": "/goetia/seals/thumb/fig-52.webp",
           "pdfPage": 9
         }
       ],
@@ -1260,11 +1313,13 @@
         {
           "figure": 53,
           "src": "/goetia/seals/fig-53.webp",
+          "thumb": "/goetia/seals/thumb/fig-53.webp",
           "pdfPage": 10
         },
         {
           "figure": 54,
           "src": "/goetia/seals/fig-54.webp",
+          "thumb": "/goetia/seals/thumb/fig-54.webp",
           "pdfPage": 10
         }
       ],
@@ -1288,6 +1343,7 @@
         {
           "figure": 55,
           "src": "/goetia/seals/fig-55.webp",
+          "thumb": "/goetia/seals/thumb/fig-55.webp",
           "pdfPage": 10
         }
       ],
@@ -1311,6 +1367,7 @@
         {
           "figure": 56,
           "src": "/goetia/seals/fig-56.webp",
+          "thumb": "/goetia/seals/thumb/fig-56.webp",
           "pdfPage": 10
         }
       ],
@@ -1334,6 +1391,7 @@
         {
           "figure": 57,
           "src": "/goetia/seals/fig-57.webp",
+          "thumb": "/goetia/seals/thumb/fig-57.webp",
           "pdfPage": 9
         }
       ],
@@ -1357,6 +1415,7 @@
         {
           "figure": 58,
           "src": "/goetia/seals/fig-58.webp",
+          "thumb": "/goetia/seals/thumb/fig-58.webp",
           "pdfPage": 9
         }
       ],
@@ -1380,6 +1439,7 @@
         {
           "figure": 59,
           "src": "/goetia/seals/fig-59.webp",
+          "thumb": "/goetia/seals/thumb/fig-59.webp",
           "pdfPage": 9
         }
       ],
@@ -1403,6 +1463,7 @@
         {
           "figure": 60,
           "src": "/goetia/seals/fig-60.webp",
+          "thumb": "/goetia/seals/thumb/fig-60.webp",
           "pdfPage": 9
         }
       ],
@@ -1427,6 +1488,7 @@
         {
           "figure": 61,
           "src": "/goetia/seals/fig-61.webp",
+          "thumb": "/goetia/seals/thumb/fig-61.webp",
           "pdfPage": 10
         }
       ],
@@ -1450,6 +1512,7 @@
         {
           "figure": 62,
           "src": "/goetia/seals/fig-62.webp",
+          "thumb": "/goetia/seals/thumb/fig-62.webp",
           "pdfPage": 10
         }
       ],
@@ -1473,6 +1536,7 @@
         {
           "figure": 63,
           "src": "/goetia/seals/fig-63.webp",
+          "thumb": "/goetia/seals/thumb/fig-63.webp",
           "pdfPage": 10
         }
       ],
@@ -1496,6 +1560,7 @@
         {
           "figure": 64,
           "src": "/goetia/seals/fig-64.webp",
+          "thumb": "/goetia/seals/thumb/fig-64.webp",
           "pdfPage": 10
         }
       ],
@@ -1520,6 +1585,7 @@
         {
           "figure": 65,
           "src": "/goetia/seals/fig-65.webp",
+          "thumb": "/goetia/seals/thumb/fig-65.webp",
           "pdfPage": 9
         }
       ],
@@ -1543,6 +1609,7 @@
         {
           "figure": 66,
           "src": "/goetia/seals/fig-66.webp",
+          "thumb": "/goetia/seals/thumb/fig-66.webp",
           "pdfPage": 9
         }
       ],
@@ -1566,6 +1633,7 @@
         {
           "figure": 67,
           "src": "/goetia/seals/fig-67.webp",
+          "thumb": "/goetia/seals/thumb/fig-67.webp",
           "pdfPage": 9
         }
       ],
@@ -1592,6 +1660,7 @@
         {
           "figure": 68,
           "src": "/goetia/seals/fig-68.webp",
+          "thumb": "/goetia/seals/thumb/fig-68.webp",
           "pdfPage": 9
         }
       ],
@@ -1615,6 +1684,7 @@
         {
           "figure": 69,
           "src": "/goetia/seals/fig-69.webp",
+          "thumb": "/goetia/seals/thumb/fig-69.webp",
           "pdfPage": 10
         }
       ],
@@ -1639,6 +1709,7 @@
         {
           "figure": 70,
           "src": "/goetia/seals/fig-70.webp",
+          "thumb": "/goetia/seals/thumb/fig-70.webp",
           "pdfPage": 10
         }
       ],
@@ -1662,6 +1733,7 @@
         {
           "figure": 71,
           "src": "/goetia/seals/fig-71.webp",
+          "thumb": "/goetia/seals/thumb/fig-71.webp",
           "pdfPage": 10
         }
       ],
@@ -1685,6 +1757,7 @@
         {
           "figure": 72,
           "src": "/goetia/seals/fig-72.webp",
+          "thumb": "/goetia/seals/thumb/fig-72.webp",
           "pdfPage": 10
         }
       ],
@@ -1708,6 +1781,7 @@
         {
           "figure": 73,
           "src": "/goetia/seals/fig-73.webp",
+          "thumb": "/goetia/seals/thumb/fig-73.webp",
           "pdfPage": 11
         }
       ],
@@ -1731,6 +1805,7 @@
         {
           "figure": 74,
           "src": "/goetia/seals/fig-74.webp",
+          "thumb": "/goetia/seals/thumb/fig-74.webp",
           "pdfPage": 11
         }
       ],
@@ -1754,6 +1829,7 @@
         {
           "figure": 75,
           "src": "/goetia/seals/fig-75.webp",
+          "thumb": "/goetia/seals/thumb/fig-75.webp",
           "pdfPage": 11
         }
       ],
@@ -1777,6 +1853,7 @@
         {
           "figure": 76,
           "src": "/goetia/seals/fig-76.webp",
+          "thumb": "/goetia/seals/thumb/fig-76.webp",
           "pdfPage": 11
         }
       ],
@@ -1800,11 +1877,13 @@
         {
           "figure": 77,
           "src": "/goetia/seals/fig-77.webp",
+          "thumb": "/goetia/seals/thumb/fig-77.webp",
           "pdfPage": 11
         },
         {
           "figure": 78,
           "src": "/goetia/seals/fig-78.webp",
+          "thumb": "/goetia/seals/thumb/fig-78.webp",
           "pdfPage": 11
         }
       ],
@@ -1828,6 +1907,7 @@
         {
           "figure": 79,
           "src": "/goetia/seals/fig-79.webp",
+          "thumb": "/goetia/seals/thumb/fig-79.webp",
           "pdfPage": 11
         }
       ],
@@ -1853,6 +1933,7 @@
         {
           "figure": 80,
           "src": "/goetia/seals/fig-80.webp",
+          "thumb": "/goetia/seals/thumb/fig-80.webp",
           "pdfPage": 11
         }
       ],

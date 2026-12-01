@@ -12,6 +12,8 @@ test('the Goetia data is pinned to one scan', () => {
   assert.equal(goetia.schema, 'vanta-goetia/v1');
   assert.equal(goetia.source.scan, 'https://archive.org/details/lesserkeyofsolom00dela');
   assert.equal(goetia.source.pdfSha256, '511dd4799d0fcf97198d3f801d35203461abab42d1d1d7251b62bd53ae33873f');
+  // Receipts on /seventy-two link into this exact file with #page=N.
+  assert.equal(goetia.source.pdf, 'https://archive.org/download/lesserkeyofsolom00dela/lesserkeyofsolom00dela.pdf');
 });
 
 test('seventy-two spirits, numbered in order, with distinct names', () => {
@@ -62,7 +64,9 @@ test('eighty seal figures: one or two per spirit, each figure once, each file pr
   assert.deepEqual(twoSeals, ['Paimon', 'Beleth', 'Lerajé', 'Bathim', 'Buné', 'Vepar', 'Vual', 'Seere']);
   for (const seal of spirits.flatMap((s) => s.seals)) {
     assert.ok([8, 9, 10, 11].includes(seal.pdfPage));
-    assert.ok(fs.statSync(path.join(__dirname, '..', 'public', seal.src)).size > 0, seal.src);
+    for (const file of [seal.src, seal.thumb]) {
+      assert.ok(fs.statSync(path.join(__dirname, '..', 'public', file)).size > 0, file);
+    }
   }
 });
 
