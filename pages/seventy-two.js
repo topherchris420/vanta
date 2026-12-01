@@ -4,7 +4,7 @@ import goetia from "../data/goetia/spirits.json";
 import instrument from "../lib/studio/seventyTwo";
 import styles from "../styles/SeventyTwo.module.css";
 
-const { frequency, voice, circlePlan, rankPlan, planEnd, tint, angle, nearest } = instrument;
+const { createResumeGate, frequency, voice, circlePlan, rankPlan, planEnd, tint, angle, nearest } = instrument;
 const { spirits, ranks, source } = goetia;
 
 const SINGULAR = { king: "King", duke: "Duke", prince: "Prince", marquis: "Marquis", president: "President", earl: "Earl", knight: "Knight" };
@@ -23,6 +23,8 @@ export default function SeventyTwo() {
   const [playing, setPlaying] = useState(null);
   const [volume, setVolume] = useState(40);
   const audio = useRef({ context: null, master: null, touch: null, bus: null, timers: [] });
+  const resumeGate = useRef(null);
+  if (!resumeGate.current) resumeGate.current = createResumeGate();
   const buttons = useRef([]);
   const ring = useRef(null);
   const heading = useRef(null);
@@ -31,6 +33,7 @@ export default function SeventyTwo() {
   const seal = spirit.seals[Math.min(sealIndex, spirit.seals.length - 1)];
 
   function release() {
+    resumeGate.current.cancel();
     const a = audio.current;
     a.timers.forEach(clearTimeout);
     a.timers = [];
@@ -58,12 +61,13 @@ export default function SeventyTwo() {
   }
 
   useEffect(() => {
-    const hide = () => {
-      if (!document.hidden) return;
-      stop();
-      audio.current.context?.suspend().catch(() => {});
+    const leave = () => {
+      close();
+      setPlaying(null);
     };
-    const leave = () => stop();
+    const hide = () => {
+      if (document.hidden) leave();
+    };
     document.addEventListener("visibilitychange", hide);
     window.addEventListener("pagehide", leave);
     return () => {
@@ -134,63 +138,80 @@ export default function SeventyTwo() {
     }
   }
 
+  function resume(context, start) {
+    return resumeGate.current.run(
+      context,
+      () => audio.current.context === context && !document.hidden,
+      start,
+      () => {
+        close();
+        setPlaying(null);
+        setSound("blocked");
+      },
+    );
+  }
+
   function sounding(index) {
-    const { context, touch } = audio.current;
-    if (!context || context.state === "closed" || !touch) return;
-    context.resume().catch(() => {});
-    strike(touch, spirits[index], spirits[index].n, context.currentTime + 0.01);
+    if (document.hidden) return;
+    const context = open();
+    if (!context) return;
+    return resume(context, () =>
+      strike(audio.current.touch, spirits[index], spirits[index].n, context.currentTime + 0.01));
   }
 
   function select(index, { focus = false } = {}) {
-    if (playing) stop();
+    stop();
     setSelected(index);
     setSealIndex(0);
     if (sound === "on") sounding(index);
     if (focus) buttons.current[index]?.focus();
   }
 
-  async function toggleSound() {
+  function toggleSound() {
     if (sound === "on") {
-      stop();
       close();
+      setPlaying(null);
       setSound("off");
       return;
     }
-    if (!open()) return;
+    if (document.hidden || !open()) return;
     setSound("on");
-    await audio.current.context.resume().catch(() => {});
-    sounding(selected); // switching on answers with the selected seal, never silence
+    sounding(selected);
   }
 
-  async function play() {
+  function play() {
     if (playing) {
       stop();
       return;
     }
+    if (document.hidden) return;
     const context = open();
     if (!context) return;
-    setSound("on");
-    await context.resume().catch(() => {});
     release();
-    const plan = rank ? rankPlan(spirits, rank) : circlePlan(spirits);
-    const bus = context.createGain();
-    bus.gain.value = 0.55;
-    bus.connect(audio.current.master);
-    audio.current.bus = bus;
-    const lead = 0.08;
-    const start = context.currentTime + lead;
-    for (const event of plan) strike(bus, spirits[event.index], event.step, start + event.t);
-    const timers = plan.map((event) => setTimeout(() => {
-      setSelected(event.index);
-      setSealIndex(0);
-    }, (lead + event.t) * 1000));
-    timers.push(setTimeout(() => {
-      audio.current.bus = null;
-      audio.current.timers = [];
-      setPlaying(null);
-    }, (lead + planEnd(plan, spirits)) * 1000));
-    audio.current.timers = timers;
-    setPlaying(rank ?? "circle");
+    setSound("on");
+    return resume(context, () => {
+      const plan = rank ? rankPlan(spirits, rank) : circlePlan(spirits);
+      const bus = context.createGain();
+      bus.gain.value = 0.55;
+      bus.connect(audio.current.master);
+      audio.current.bus = bus;
+      const lead = 0.08;
+      const start = context.currentTime + lead;
+      for (const event of plan) strike(bus, spirits[event.index], event.step, start + event.t);
+      const timers = plan.map((event) => setTimeout(() => {
+        setSelected(event.index);
+        setSealIndex(0);
+      }, (lead + event.t) * 1000));
+      timers.push(setTimeout(() => {
+        if (audio.current.bus !== bus) return;
+        bus.disconnect();
+        audio.current.bus = null;
+        audio.current.timers = [];
+        setPlaying(null);
+      }, (lead + planEnd(plan, spirits) + 0.03) * 1000));
+      audio.current.timers = timers;
+      setPlaying(rank ?? "circle");
+    });
   }
 
   function pick(event) {
@@ -215,7 +236,7 @@ export default function SeventyTwo() {
   }
 
   function chooseRank(id) {
-    if (playing) stop();
+    stop();
     setRank((current) => (current === id ? null : id));
   }
 
@@ -227,6 +248,8 @@ export default function SeventyTwo() {
   const playLabel = playing ? "Stop" : rank ? `Play the ${members[rank]} ${PLURAL[rank]}` : "Play all 72";
   const status = sound === "unavailable"
     ? "Web Audio isn't available in this browser. The seals and their entries still work."
+    : sound === "blocked"
+      ? "Sound couldn’t start. Try turning it on again, or explore the seals silently."
     : playing === "circle"
       ? "Playing all 72 clockwise from the top, then the first again an octave up. About 30 seconds."
       : playing

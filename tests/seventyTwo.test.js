@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 const goetia = require("../data/goetia/spirits.json");
 const {
-  STEPS, BAR_RATIOS, METALS, INTERVAL,
+  createResumeGate, STEPS, BAR_RATIOS, METALS, INTERVAL,
   frequency, voice, length, circlePlan, rankPlan, planEnd, tint, angle, nearest,
 } = require("../lib/studio/seventyTwo");
 
@@ -85,4 +85,50 @@ test("positions run clockwise from the top, five degrees apart", () => {
 test("a single strike is short enough to arpeggiate", () => {
   assert.ok(length(voice(["lead"], 50)) < 0.6);
   assert.ok(length(voice(["silver"], 4)) < 4.5);
+});
+
+
+test("a pending audio resume cannot start or report an error after cancellation", async () => {
+  const gate = createResumeGate();
+  let finish, fail;
+  const context = { state: "running", resume: () => new Promise((resolve, reject) => {
+    finish = resolve;
+    fail = reject;
+  }) };
+  const unexpected = () => assert.fail("cancelled request should do nothing");
+  const pending = gate.run(context, () => true, unexpected, unexpected);
+  gate.cancel();
+  finish();
+  await pending;
+
+  const rejected = gate.run(context, () => true, unexpected, unexpected);
+  gate.cancel();
+  fail(new Error("The context was closed"));
+  await rejected;
+});
+
+test("only a current, visible audio request can start; a current failure is reported", async () => {
+  const gate = createResumeGate();
+  let finish, visible = true, started = 0, errors = 0;
+  const context = { state: "running", resume: () => new Promise(resolve => { finish = resolve; }) };
+  const run = () => gate.run(context, () => visible, () => { started++; }, () => { errors++; });
+  const hidden = run();
+  visible = false;
+  finish();
+  await hidden;
+  assert.equal(started, 0);
+  visible = true;
+  const old = run();
+  const finishOld = finish;
+  const latest = run();
+  finishOld();
+  finish();
+  await Promise.all([old, latest]);
+  assert.equal(started, 1);
+  context.state = "suspended";
+  const blocked = run();
+  finish();
+  await blocked;
+  assert.equal(started, 1);
+  assert.equal(errors, 1);
 });
