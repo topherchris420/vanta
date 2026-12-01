@@ -1,5 +1,6 @@
 import { useState } from "react";
 import compassModel from "../../../lib/studio/compassStudy";
+import listeningNote from "../../../lib/studio/listeningNote";
 import styles from "../../../styles/Studio.module.css";
 import { ExternalLink } from "../Prose";
 
@@ -20,6 +21,37 @@ const NOTES = [
     body: "The figure holds when the marks can be retraced. Listening asks more: keep the observation, then find a second explanation for it. In DRR, two signals can seem to lead one another because both answer to something you haven’t measured.",
   },
 ];
+
+function LooseLeaf({ onPlate }) {
+  const [decoded, setDecoded] = useState(false);
+  const { LISTENING_LINES, LISTENING_INITIALS } = listeningNote;
+  return (
+    <details className={styles.looseLeaf}>
+      <summary>Unfold a loose leaf</summary>
+      <p className={styles.eyebrow}>An undated note</p>
+      <ol className={styles.listeningLines} aria-label="Six lines of the note" data-decoded={decoded}>
+        {LISTENING_LINES.map((line) => (
+          <li key={line}><span>{line[0]}</span>{line.slice(1)}</li>
+        ))}
+      </ol>
+      <p className={styles.marginClue}>In pencil: six beginnings.</p>
+      <div className={styles.buttonRow}>
+        <button type="button" aria-expanded={decoded} aria-controls="loose-leaf-reading" onClick={() => setDecoded((value) => !value)}>
+          {decoded ? "Fold the clue back" : "Read the margin"}
+        </button>
+      </div>
+      <div id="loose-leaf-reading" hidden={!decoded}>
+        <p className={styles.marginClue}>
+          {LISTENING_INITIALS.join(" · ")} spells <strong>{LISTENING_INITIALS.join("")}</strong>.
+          The first letter of each line points to the resonance plate.
+        </p>
+        <div className={styles.buttonRow}>
+          <button type="button" onClick={onPlate}>Follow the note to the plate</button>
+        </div>
+      </div>
+    </details>
+  );
+}
 
 export default function CompassStudy({ actions, state }) {
   const [turns, setTurns] = useState(0);
@@ -82,6 +114,7 @@ export default function CompassStudy({ actions, state }) {
             Room tone
             {!state.soundEnabled && <span className={styles.hint}>Switch sound on first.</span>}
           </label>
+          <LooseLeaf onPlate={() => actions.find("chladni")} />
         </details>
       )}
       <p className={styles.footnote}><ExternalLink href="https://www.claymath.org/library/historical/euclid/book04.html">Euclid, Elements IV.15</ExternalLink></p>

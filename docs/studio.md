@@ -436,3 +436,17 @@ claim. Across the whole static export, the total gzip-compressed JavaScript
 chunks grew by 6,985 bytes; this is not a per-route transfer measurement.
 The microphone reads at most every 150 ms, with a change threshold before it
 updates the scene, and the small SVG contour is recomputed only on mode change.
+
+### The loose leaf
+
+Once the compass closes, lift the blotter and unfold the loose leaf. It is an
+original note you can read without solving anything. The pencil clue points to
+a second reading; **Read the margin** explains the rule and highlights the
+actual letters, and the note can point you to the existing resonance plate.
+The ordinary Sound leaf and Workbench index lead to the plate without the
+puzzle. Unfolding or reading does not enable audio or the microphone.
+
+The paper uses an acrostic inspired by the layered reading of Johannes
+Trithemius's [1608 `Steganographia` edition](https://search.rsl.ru/ru/record/01003402176).
+It is original text, not a transcription or a reconstruction of one of his
+ciphers. See [Reeds's historical cryptanalysis](https://www.tandfonline.com/doi/abs/10.1080/0161-119891886948).

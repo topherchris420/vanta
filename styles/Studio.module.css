@@ -2555,3 +2555,35 @@
 .blotter summary:focus-visible { outline: 2px solid #f2dbad; outline-offset: 2px; }
 .manuscriptNote { font: 1.05rem/1.53 Georgia, serif; }
 .blotter a { color: #f2dbad; }
+
+.looseLeaf {
+  margin: 0.85rem 0 0;
+  padding: 0.65rem;
+  border: 1px solid #aa8b5d;
+  background: #ebd7aa;
+  color: #32281d;
+}
+.looseLeaf summary:focus-visible { outline-color: #584328; }
+.looseLeaf .eyebrow { color: #574127; }
+.looseLeaf button {
+  min-height: 2.75rem;
+  color: #32281d;
+  background: #f8ecd1;
+  border-color: #745936;
+}
+.looseLeaf button:hover { color: #241b10; background: #fff3d8; }
+.looseLeaf button:focus-visible { outline: 2px solid #584328; outline-offset: 2px; }
+.listeningLines {
+  margin: 0.6rem 0;
+  padding: 0;
+  list-style: none;
+  font: 1rem/1.5 Georgia, serif;
+}
+.listeningLines li + li { margin-top: 0.12rem; }
+.listeningLines[data-decoded="true"] li > span {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  color: #6b2a24;
+}
+.marginClue { font: italic 0.94rem/1.45 Georgia, serif; }
