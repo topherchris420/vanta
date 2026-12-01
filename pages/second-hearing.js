@@ -1,5 +1,5 @@
-import Head from "next/head";
 import { useEffect, useRef, useState } from "react";
+import ExperimentHead from "../components/ExperimentHead";
 import study from "../lib/studio/secondHearing";
 import styles from "../styles/SecondHearing.module.css";
 
@@ -90,11 +90,7 @@ export default function SecondHearing() {
   }
 
   return <>
-    <Head>
-      <title>The Second Hearing | Vanta</title>
-      <link rel="canonical" href="https://mitpress.vercel.app/second-hearing" />
-      <meta name="description" content="A seven-second listening piece about how a question shapes what you notice." />
-    </Head>
+    <ExperimentHead href="/second-hearing" />
     <main className={styles.page}>
       <nav aria-label="Experiment navigation"><a href="/#experiments">← Open experiments</a><a href="/studio">Studio</a></nav>
       <header className={styles.header}>

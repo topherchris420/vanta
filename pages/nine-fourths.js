@@ -1,5 +1,5 @@
-import Head from "next/head";
 import { useEffect, useMemo, useRef, useState } from "react";
+import ExperimentHead from "../components/ExperimentHead";
 import math from "../lib/studio/nineFourths";
 
 const { multiply, seededMatrices, rowNotes, processFrames, processNotes } = math;
@@ -148,7 +148,7 @@ export default function NineFourths() {
   }
   function seek(next){stop();setCursor(next);}
   return <>
-    <Head><title>The Geometry of Computation | Vanta</title><meta name="description" content="Explore matrix multiplication, tensor contraction and the sound of an exact product."/></Head>
+    <ExperimentHead href="/nine-fourths" />
     <main className="nine">
       <nav aria-label="Experiment navigation"><a href="/#experiments">← All experiments</a><a href="/studio">Studio</a><a href="/research">Research atlas ↗</a></nav>
       <header><p className="eyebrow">VERS3DYNAMICS / COMPUTATION EXPERIMENT 02</p>

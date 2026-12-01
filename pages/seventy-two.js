@@ -1,5 +1,5 @@
-import Head from "next/head";
 import { useEffect, useRef, useState } from "react";
+import ExperimentHead from "../components/ExperimentHead";
 import goetia from "../data/goetia/spirits.json";
 import instrument from "../lib/studio/seventyTwo";
 import styles from "../styles/SeventyTwo.module.css";
@@ -259,11 +259,7 @@ export default function SeventyTwo() {
           : "Silent until you turn sound on. Select a seal to read its entry.";
 
   return <>
-    <Head>
-      <title>Seventy-Two | Vanta</title>
-      <link rel="canonical" href="https://mitpress.vercel.app/seventy-two" />
-      <meta name="description" content="Hear the seventy-two spirits of the Goetia as seventy-two steps of one octave, each seal struck in the metal the book gives its rank." />
-    </Head>
+    <ExperimentHead href="/seventy-two" />
     <main className={styles.page}>
       <nav aria-label="Experiment navigation"><a href="/#experiments">← Open experiments</a><a href="/studio">Studio</a></nav>
       <header className={styles.header}>

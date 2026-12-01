@@ -1,6 +1,6 @@
-import Head from "next/head";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import ExperimentHead from "../../components/ExperimentHead";
 import study from "../../data/research/tuningStudy.json";
 import audio from "../../lib/research/tuningAudio";
 import styles from "../../styles/ListeningControl.module.css";
@@ -70,8 +70,7 @@ export default function ListeningToControl() {
     return () => URL.revokeObjectURL(url);
   }, [run]);
   return <>
-    <Head><title>Listening to Control | Vanta</title>
-      <meta name="description" content="Hear three scripted Pine Gap simulation policies tune the same terminal." /></Head>
+    <ExperimentHead href="/research/listening-to-control" />
     <main className={styles.study}>
       <nav aria-label="Experiment navigation"><Link href="/#experiments">← All experiments</Link><span> / </span><Link href="/research">Research atlas</Link></nav>
       <header className={styles.header}>

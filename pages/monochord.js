@@ -1,5 +1,5 @@
-import Head from "next/head";
 import { useEffect, useRef, useState } from "react";
+import ExperimentHead from "../components/ExperimentHead";
 import monochord from "../lib/studio/monochord";
 import styles from "../styles/Monochord.module.css";
 
@@ -109,11 +109,7 @@ export default function Monochord() {
   }
 
   return <>
-    <Head>
-      <title>The Monochord | Vanta</title>
-      <link rel="canonical" href="https://mitpress.vercel.app/monochord" />
-      <meta name="description" content="Pluck one virtual string. Hear the octave, fifth and fourth, then change the colors without changing the pitch." />
-    </Head>
+    <ExperimentHead href="/monochord" />
     <main className={styles.page}>
       <nav aria-label="Experiment navigation"><a href="/#experiments">← Open experiments</a><a href="/studio">Studio</a></nav>
       <header className={styles.header}>

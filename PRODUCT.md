@@ -178,6 +178,8 @@ home page and the atlas stand alone, and the studio links back to both.
 
 The site is a static export (`output: "export"`): `next build` writes `out/` (including `studio.html`, whose catalog and notes are read at build time by `getStaticProps`), which Vercel and static hosts (dappling.network) serve. Nothing may require a server: no API routes, `getServerSideProps`, rewrites, or image optimisation. Hosts build on Node 22.
 
+Every page names its canonical address and unfolds into a share card (its own title and description over `og-vanta.jpg`). The open experiments take their title, description and shelf line from `data/experiments.js`, and `public/sitemap.xml` lists every page. A page is either a core page (`/`, `/studio`, `/research`) or on that shelf; the tests refuse one that is neither, or missing from the sitemap.
+
 ## Maintenance
 
 ```bash
