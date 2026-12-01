@@ -175,6 +175,24 @@ async function rate(page) {
     await snapshot(page, "workbench-compass");
     console.log("captured compass finish");
     await compass.getByText("Lift the blotter").click();
+    const foldedNote = compass.getByText("Unfold a loose leaf");
+    await foldedNote.press("Enter");
+    const decodedWord = compass.locator("#loose-leaf-reading");
+    assert.equal(await decodedWord.isVisible(), false);
+    const decode = compass.getByRole("button", { name: "Read the margin" });
+    await decode.press("Enter");
+    await decodedWord.waitFor();
+    assert.match(await decodedWord.innerText(), /L · I · S · T · E · N spells LISTEN/);
+    assert.equal(await compass.locator('[data-decoded="true"] li > span').allTextContents().then((values) => values.join("")), "LISTEN");
+    assert.equal(await page.evaluate(() => window.workbenchAudit.contexts), 0, "decoding stays silent");
+    await compass.getByRole("button", { name: "Follow the note to the plate" }).press("Enter");
+    await panel(page, "Resonance plate").waitFor();
+    assert.equal(await page.evaluate(() => window.workbenchAudit.contexts), 0, "following the note stays silent");
+    await close(page);
+    await fromIndex(page, "Open the compass study", true);
+    for (let i = 0; i < 6; i++) await step.press("Enter");
+    await compass.getByText("Lift the blotter").click();
+    console.log("ok optional note: keyboard reveal and no audio side effects");
     await compass.getByRole("button", { name: "Sound", exact: true }).click();
     assert.equal(await compass.getByRole("link", { name: "Play the Monochord" }).getAttribute("href"), "/monochord");
 
