@@ -72,6 +72,11 @@ const collaborationHeadline = "Make something that resonates.";
 
 const experiments = [
   {
+    href: "/monochord",
+    title: "The Monochord",
+    action: "Hear what happens when you shorten a string, then give the notes new colors.",
+  },
+  {
     href: "/second-hearing",
     title: "The Second Hearing",
     action: "Listen twice and compare what caught your attention.",
