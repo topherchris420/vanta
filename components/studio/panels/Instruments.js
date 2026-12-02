@@ -272,6 +272,12 @@ export function PlatePanel({ plate, setPlate, soundEnabled, onScatter, onSample,
           </>
         )}
       </p>
+      <p className={styles.footnote}>
+        <ExternalLink href="https://dynamic-resonance-rooting.vercel.app/two-signals.html">
+          Two signals move together. What would tell you why?
+        </ExternalLink>
+        {" "}A short DRR experiment with simulated traces, not your microphone.
+      </p>
     </div>
   );
 }
