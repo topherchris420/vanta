@@ -11,6 +11,12 @@
 
 const experiments = [
   {
+    href: "/umbra",
+    title: "UMBRA: A Dialogue with the Unbecoming",
+    action: "Leave a page unfinished and see what changes at the studio window.",
+    description: "A short, silent encounter in Christopher Woodyard’s studio about unfinished work and the first light of morning.",
+  },
+  {
     href: "/monochord",
     title: "The Monochord",
     action: "Hear what happens when you shorten a string, then give the notes new colors.",
