@@ -126,3 +126,16 @@ test('DRR exposes the current manuscript and reconstruction without rewriting th
   assert.match(work.detail, /not equivalence/);
   assert.match(work.detail, /3\/3 external claims not supported/);
 });
+
+test('the DRR portfolio and atlas point to the same published December studies', () => {
+  const work = practice.works.find((entry) => entry.id === 'drr');
+  const sourceUrls = work.evidence.map((entry) => entry.href);
+  for (const id of ['study-drr-phase-replication', 'study-drr-null-calibration']) {
+    const study = byId.get(id);
+    assert.ok(sourceUrls.includes(study.url), id);
+    assert.deepEqual(graph.nodes.find((node) => node.id === id).document, study);
+  }
+  const report = byId.get('study-drr-phase-replication');
+  const dispatch = practice.dispatch.find((entry) => entry.work === 'drr');
+  assert.equal(work.evidence.find((entry) => entry.label === dispatch.receipt).href, report.url);
+});
