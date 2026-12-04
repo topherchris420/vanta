@@ -8,7 +8,7 @@
 .page nav { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
 .page a { color: var(--signal-soft); text-underline-offset: .23em; }
 .page nav a { display: inline-flex; align-items: center; min-height: 44px; }
-.page :is(a, button, summary, textarea):focus-visible { outline: 2px solid #e9bf82; outline-offset: 4px; }
+.page :is(a, button, textarea):focus-visible { outline: 2px solid #e9bf82; outline-offset: 4px; }
 .header { margin-block: clamp(1.5rem, 6vw, 4rem) clamp(1.5rem, 4vw, 2.7rem); }
 .header h1 { font-size: clamp(2.5rem, 8vw, 6rem); letter-spacing: -.06em; margin: 0; line-height: .98; }
 .header > p:last-child { font-size: clamp(1.05rem, 2.4vw, 1.4rem); margin: .65rem 0 0; }
@@ -41,8 +41,20 @@
 .card .next:not(:disabled) { background: var(--signal-soft); border-color: var(--signal-soft); color: #122318; font-weight: 600; }
 .play audio { display: block; width: 100%; height: 44px; margin: .55rem 0; }
 .play audio[hidden] { display: none; }
-.card details { margin: .3rem 0 .8rem; }
-.card summary { color: var(--signal-soft); cursor: pointer; padding-block: .6rem; min-height: 44px; }
+.modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin-bottom: .8rem; }
+.card .modes button[aria-pressed="true"] { border-color: #e9bf82; box-shadow: inset 0 -3px #e9bf82; font-weight: 600; }
+.play, .score { margin-bottom: 1rem; }
+.score { background: #eaddbe; color: #30251c; padding: .85rem; }
+.score h3 { margin: 0; font-size: 1.12rem; }
+.card .score p { color: #463a2d; margin-bottom: .75rem; }
+.notesOnPaper { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); list-style: none; gap: .35rem; margin: 0 0 .85rem; padding: 0; }
+.notesOnPaper li { border-top: 2px solid #85576a; min-width: 0; padding: .3rem .15rem; text-align: center; }
+.notesOnPaper strong, .notesOnPaper span { display: block; }
+.notesOnPaper span { font: .74rem/1.4 var(--font-mono); white-space: nowrap; }
+.score button:focus-visible { outline-color: #563048; }
+@media (max-width: 425px) {
+  .notesOnPaper { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .card label { display: block; margin-bottom: .3rem; }
 .card label span { color: var(--muted-bright); font-size: .88rem; }
 .card textarea {

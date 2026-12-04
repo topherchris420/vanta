@@ -29,6 +29,7 @@ function Print({ step }) {
 export default function SecondHearing() {
   const [step, setStep] = useState(0);
   const [notes, setNotes] = useState(["", ""]);
+  const [mode, setMode] = useState(null);
   const [ready, setReady] = useState(false);
   const [audioOpened, setAudioOpened] = useState(false);
   const [error, setError] = useState(false);
@@ -75,16 +76,29 @@ export default function SecondHearing() {
     }
   }
 
-  function changeStep(next) {
+  function stopPlayback() {
     playAttempt.current++;
     if (audio.current) {
       audio.current.pause();
       audio.current.currentTime = 0;
     }
-    setReady(false);
     setAudioOpened(false);
     setError(false);
-    if (next === 0) setNotes(["", ""]);
+  }
+
+  function chooseMode(next) {
+    if (next === mode) return;
+    stopPlayback();
+    setMode(next);
+  }
+
+  function changeStep(next) {
+    stopPlayback();
+    setReady(false);
+    if (next === 0) {
+      setNotes(["", ""]);
+      setMode(null);
+    }
     moveFocus.current = true;
     setStep(next);
   }
@@ -104,20 +118,30 @@ export default function SecondHearing() {
           <span>{["01 / FIRST PASS", "02 / SECOND PASS", "03 / OVERPRINT"][step]}</span>
         </div>
         <section className={styles.card} aria-labelledby="hearing-stage">
-          <h2 id="hearing-stage" ref={heading} tabIndex={-1}>{passes[step]?.title ?? "The recording never changed."}</h2>
+          <h2 id="hearing-stage" ref={heading} tabIndex={-1}>{passes[step]?.title ?? "The phrase never changed."}</h2>
           {step < 2 ? <>
             <p>{passes[step].prompt}</p>
-            <div className={styles.play}>
+            <div className={styles.modes} role="group" aria-label="Ways to experience the piece">
+              <button type="button" aria-pressed={mode === "sound"} onClick={() => chooseMode("sound")}>Listen to the recording</button>
+              <button type="button" aria-pressed={mode === "score"} onClick={() => chooseMode("score")}>Read the written score</button>
+            </div>
+            {mode === "sound" && <div className={styles.play}>
               <button type="button" onClick={play}>{audioOpened ? "Replay from the start" : "Play 7-second recording"}</button>
               <audio ref={audio} controls hidden={!audioOpened} preload="none" aria-label="Listening piece playback"
                 onEnded={() => setReady(true)} />
-            </div>
-            {error && <p role="status">Audio couldn’t start. Try again, or use the written score below.</p>}
-            <details key={step}>
-              <summary>Read the score without sound</summary>
-              <p>A low D hums underneath six soft notes: {study.SCORE.map(note => note.pitch).join(", ")}. The first three enter close together, followed by a gap. E and B♭ arrive, then the last D fades into the low tone.</p>
+              {error && <p role="status">Audio couldn’t start. Try again or choose the written score.</p>}
+            </div>}
+            {mode === "score" && <div className={styles.score}>
+              <h3>Six notes over a low D</h3>
+              <p>Follow the notes in order. Notice the longer wait before the fourth note and how the last D returns to the first pitch. The low D continues underneath and fades at the end.</p>
+              <ol className={styles.notesOnPaper} role="list" aria-label="Notes in time order">
+                {study.SCORE.map(({ pitch, time }) => <li key={time}>
+                  <strong>{pitch === "B♭4" ? <abbr title="B flat 4">B♭4</abbr> : pitch}</strong>
+                  <span>{time.toFixed(2)} s</span>
+                </li>)}
+              </ol>
               <button type="button" onClick={() => setReady(true)}>Use the written score for this pass</button>
-            </details>
+            </div>}
             <label htmlFor="hearing-notes">What stood out? <span>(optional)</span></label>
             <textarea id="hearing-notes" rows={2} maxLength={280} value={notes[step]}
               placeholder="A note, a pause, a feeling…"
@@ -126,12 +150,12 @@ export default function SecondHearing() {
                 setNotes(previous => previous.map((note, index) => index === step ? value : note));
               }} />
             <p className={styles.privacy}>Notes stay on this page. They aren’t sent or saved.</p>
-            <p className={styles.privacy} role="status">{ready ? "Ready to continue." : "Finish the recording or use the written score to continue."}</p>
+            <p className={styles.privacy} role="status">{ready ? "Ready to continue." : mode === "sound" ? "Finish the recording to continue." : mode === "score" ? "Use the written score to continue." : "Choose sound or the written score to begin."}</p>
             <button type="button" className={styles.next} disabled={!ready} onClick={() => changeStep(step + 1)}>
               {step === 0 ? "Go to the second pass" : "See what changed"}
             </button>
           </> : <>
-            <p>Both passes used the same seven-second recording. Only the question changed. You might have noticed something different, or heard it the same way both times.</p>
+            <p>Both passes used the same six-note phrase. Neither the recording nor the written score changed. The question did. You might have noticed something different, or found the same thing twice.</p>
             {notes.some(Boolean) && <dl className={styles.notes}>
               <dt>First pass</dt><dd>{notes[0] || "No note"}</dd>
               <dt>Second pass</dt><dd>{notes[1] || "No note"}</dd>
