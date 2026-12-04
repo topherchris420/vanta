@@ -102,6 +102,14 @@ export default function ObjectPanel({ object, zone, practice, content, state, ac
     case "world":
       body = <WorldPanel {...props} />;
       break;
+    case "window-study":
+      body = (
+        <>
+          <p>The lamp is still on. Someone has left a page on the desk.</p>
+          <a href="/umbra">Stay until first light</a>
+        </>
+      );
+      break;
     case "book":
       body = <BookPanel {...props} />;
       break;
