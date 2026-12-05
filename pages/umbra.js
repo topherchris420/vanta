@@ -23,14 +23,37 @@ function WindowPrint() {
           <circle cx="1" cy="2" r=".62" fill="#1e1820" opacity=".34" />
         </pattern>
         <clipPath id="umbra-glass"><path d="M479 354V118a98 98 0 0 1 196 0v236Z" /></clipPath>
+        {/* The same hair contour, round frames, and short chin line reappear
+            in two views. These are ink shapes, not an embedded photograph. */}
+        <g id="umbra-hair">
+          <path d="M9 54C3 53 2 48 6 45C0 44 1 38 5 37C0 32 3 28 8 27
+            C2 23 8 18 14 20C12 15 19 13 25 15C26 10 32 10 34 12
+            C32 7 37 3 39 2C45 4 48 10 50 14C55 9 62 11 64 16
+            C71 16 75 21 73 25C80 26 83 31 79 35C85 37 83 42 78 44
+            C82 48 77 53 73 52L68 45C61 35 56 32 48 32C37 31 29 36 25 43
+            L22 52C18 56 15 52 9 54Z" fill="currentColor" />
+          <path d="M48 16Q62 1 72 11Q76 15 77 20" fill="none" stroke="currentColor"
+            strokeWidth="3.8" strokeLinecap="round" />
+        </g>
         <g id="umbra-profile">
-          {/* An ink-cut profile after Chrisw's studio avatar: hair and round frames,
-              not a new face or a replacement for the existing model. */}
-          <path d="M14 56 14 43 7 36 12 32 3 24 12 23 8 12l10 5 3-10 7 7 6-12
-            4 12 9-8 1 9 10-5-2 8 10-2-4 8 8 4-5 10 1 11 7 13-8 3-1 12
-            -10 5-1 13-27 1 3-19-11-10Z" fill="currentColor" />
-          <path d="M38 48q10-4 18 0m-11-1c-1 13 13 15 16 5l1-4m-11 11 9 1"
-            fill="none" stroke="#dcac7c" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M18 40Q18 29 40 28Q62 28 65 45l1 9 10 13-9 4
+            -3 12q-4 5-13 6l-1 14H24l5-18Q16 76 18 40Z"
+            fill="currentColor" stroke="#896452" strokeWidth="1.3" />
+          <use href="#umbra-hair" transform="translate(-2 0) scale(.89 1)" />
+          <path d="M38 47l13 2m-1 0q8-4 17 0m-17 0q-2 16 9 16q9 0 9-15"
+            fill="none" stroke="#e2b781" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M55 75q4-2 8-1m-17 8q7 3 13-1"
+            fill="none" stroke="#b28265" strokeWidth="1.4" strokeLinecap="round" />
+        </g>
+        <g id="umbra-three-quarter">
+          <path d="M20 42Q22 30 46 29Q67 28 73 44l-1 23Q70 81 58 89l-1 14H29
+            l4-16Q20 77 19 62Z" fill="#513743" stroke="#936c59" strokeWidth="1.2" />
+          <use href="#umbra-hair" />
+          <path d="M42 49q6-3 13 1m-25 5-10-3m7-2q8-4 16 0-1 14-8 14-8 0-8-14Z
+            m28 0q9-4 17 0-1 14-9 14-8 0-8-14Z"
+            fill="none" stroke="#e2b781" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M45 76q7-3 13 0m-15 7q6 3 13 0" fill="none" stroke="#c58e70"
+            strokeWidth="1.4" strokeLinecap="round" />
         </g>
       </defs>
       <rect width="720" height="515" fill="#392c31" />
@@ -86,7 +109,7 @@ function WindowPrint() {
         <path d="M536 397h102v10H536z M547 405h7v54h-7zm77 0h7v54h-7z" fill="#755247" />
         <g color="#292432">
           <path d="M553 397q-13-52 16-56l20 9-1 35 18 17-14 13-45-13z" fill="currentColor" />
-          <use href="#umbra-profile" transform="translate(549 287) scale(.64)" />
+          <use href="#umbra-three-quarter" transform="translate(542 285) scale(.69)" />
         </g>
         <g color="#422c37">
           <path d="M608 402q-5-49 19-55l22 10-3 28 18 18-13 12-44-11z" fill="currentColor" />
