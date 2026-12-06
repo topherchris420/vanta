@@ -1,15 +1,21 @@
-import ExperimentHead from "../components/ExperimentHead";
+import Head from "next/head";
+import ShareTags from "../components/ShareTags";
 import styles from "../styles/Umbra.module.css";
 
+const title = "UMBRA: A Dialogue with the Unbecoming";
 const plateSizes = "(max-width: 680px) 92vw, (max-width: 1216px) 55vw, 665px";
 
 export default function Umbra() {
   return <>
-    <ExperimentHead href="/umbra" />
+    <Head>
+      <title>{`${title} | Vanta`}</title>
+      <meta name="robots" content="noindex" />
+    </Head>
+    <ShareTags path="/umbra" title={title}
+      description="A short, silent encounter in Christopher Woodyard’s studio about unfinished work and the first light of morning." />
     <main className={styles.page}>
       <nav aria-label="Artwork navigation">
         <a href="/studio">← Return to the studio</a>
-        <a href="/#experiments">Open experiments</a>
       </nav>
       <header className={styles.header}>
         <p className={styles.kicker}>DEUS SIVE NATURA / A WINDOW STUDY</p>

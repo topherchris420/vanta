@@ -13,7 +13,7 @@ export default function StudioIndex({ content, practice, onOpen, open, fallback,
       indexRef.current?.focus({ preventScroll: true });
     }
   }, [open, fallback]);
-  const objectsIn = (zoneId) => layout.objects.filter((object) => object.room === zoneId);
+  const objectsIn = (zoneId) => layout.objects.filter((object) => object.room === zoneId && !object.unlisted);
   return (
     <section
       id="studio-index"
@@ -29,7 +29,7 @@ export default function StudioIndex({ content, practice, onOpen, open, fallback,
       <div className={styles.indexHead}>
         <h2 id="studio-index-title">Studio index</h2>
         <p>
-          Every room and everything in it. {fallback ? "" : "Choosing an object walks you to it in the studio."}
+          Explore the studio room by room. {fallback ? "" : "Choosing an object walks you to it in the studio."}
         </p>
         {!fallback && onClose && (
           <button type="button" className={styles.close} onClick={onClose} aria-label="Close the index">

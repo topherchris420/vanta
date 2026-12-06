@@ -65,6 +65,9 @@ export function ArchivePanel({ content, practice, state, actions }) {
         A visualisation of the archive as an idea, not a simulation of a real black hole. The atlas behind
         it is a local catalog for discovery, not verification.
       </p>
+      <button type="button" className={styles.textButton} onClick={() => actions.open("north-window")}>
+        A light in the north window
+      </button>
     </div>
   );
 }

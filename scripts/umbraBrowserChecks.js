@@ -56,11 +56,13 @@ async function run() {
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(`${base}/umbra`, { waitUntil: "domcontentloaded" });
     assert.equal(await page.title(), "UMBRA: A Dialogue with the Unbecoming | Vanta");
+    assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex");
     const reveal = page.getByText("Leave a page unfinished", { exact: true });
     await reveal.waitFor();
     await visiblePlate(page, /^By lamplight/);
     assert.ok(!(await page.getByText("No one reaches for the page.").isVisible()));
-    for (let step = 0; step < 3; step++) await page.keyboard.press("Tab");
+    await page.getByRole("link", { name: /Return to the studio/ }).focus();
+    await page.keyboard.press("Tab");
     assert.equal(await page.evaluate(() => document.activeElement?.tagName), "SUMMARY");
     await page.keyboard.press("Enter");
     await page.getByText("02 / First light", { exact: true }).waitFor();
@@ -95,8 +97,10 @@ async function run() {
       listing.waitFor({ timeout: 60000 }).then(() => "listing"),
     ]);
     if (visible === "index" && !(await listing.isVisible())) await index.click();
-    const windowStudy = page.getByRole("button", { name: "Look through the north window" });
-    await windowStudy.click();
+    const roomIndex = page.locator("#studio-index");
+    assert.equal(await roomIndex.getByRole("button", { name: /north window/i }).count(), 0);
+    await roomIndex.getByRole("button", { name: "Approach the Event Horizon Archive" }).press("Enter");
+    await page.getByRole("button", { name: "A light in the north window" }).press("Enter");
     await page.getByRole("heading", { name: "The north window" }).waitFor();
     await page.getByRole("link", { name: "Stay until first light" }).click();
     await page.waitForURL("**/umbra");
