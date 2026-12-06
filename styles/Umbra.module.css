@@ -48,17 +48,15 @@
 .reveal summary:hover { background: #513937; }
 .after { padding: .85rem 0 .3rem 1rem; margin-top: 1rem; border-left: 2px solid #b78167; }
 .plate { grid-area: plate; min-width: 0; margin: 0; border: 1px solid #967059; background: #26202a; }
-.print { display: block; width: 100%; height: auto; }
+.plate img { display: block; width: 100%; height: auto; }
 .plate figcaption { color: #e7c6aa; padding: .65rem 1rem; font: 600 .72rem/1.4 var(--font-mono); letter-spacing: .12em; }
-.closeLabel { display: none; }
-.dawn, .byWindow { visibility: hidden; }
+.closeLabel, .plate .firstLight { display: none; }
 .reveal[open] .closeLabel, .reveal[open] ~ .plate .closeLabel { display: inline; }
-.reveal[open] .openLabel, .reveal[open] ~ .plate .openLabel { display: none; }
-.reveal[open] ~ .plate :is(.atDesk, .lamp, .moon, .manuscripts) { visibility: hidden; }
-.reveal[open] ~ .plate :is(.dawn, .byWindow) { visibility: visible; }
+.reveal[open] .openLabel, .reveal[open] ~ .plate :is(.openLabel, .lamplight) { display: none; }
+.reveal[open] ~ .plate .firstLight { display: block; }
 @media (prefers-reduced-motion: no-preference) {
-  .reveal[open] ~ .plate .dawn { animation: firstLight 850ms ease-out both; }
-  @keyframes firstLight { from { opacity: .15; } }
+  .reveal[open] ~ .plate .firstLight { animation: firstLight 650ms ease-out both; }
+  @keyframes firstLight { from { opacity: .35; } }
 }
 .footer { margin-top: 1.4rem; color: #dfc3b3; font-size: .9rem; }
 @media (max-width: 680px) {
