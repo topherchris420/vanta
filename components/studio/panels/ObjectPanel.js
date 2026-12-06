@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import styles from "../../../styles/Studio.module.css";
 import CompassStudy from "./CompassStudy";
+import OutOfFrame from "./OutOfFrame";
 import { PlatePanel, RecordPanel, ScopePanel, SynthPanel } from "./Instruments";
 import {
   ArchivePanel,
@@ -101,6 +102,9 @@ export default function ObjectPanel({ object, zone, practice, content, state, ac
       break;
     case "world":
       body = <WorldPanel {...props} />;
+      break;
+    case "desk-photograph":
+      body = <OutOfFrame key={object.id} object={object} />;
       break;
     case "window-study":
       body = (

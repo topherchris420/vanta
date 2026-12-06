@@ -1,0 +1,50 @@
+.study {
+  display: grid;
+  gap: 0.9rem;
+}
+.study p,
+.figure {
+  margin: 0;
+}
+.figure {
+  min-width: 0;
+}
+.drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1px;
+  box-sizing: border-box;
+}
+.figure[data-view="print"] .drawing {
+  border: clamp(6px, 2vw, 12px) solid #e6d7bb;
+  border-bottom-width: clamp(10px, 3vw, 19px);
+  filter: grayscale(0.87) sepia(0.19);
+}
+.figure[data-view="desk"] .drawing {
+  border: 1px solid #96775c;
+}
+.figure figcaption {
+  margin-top: 0.65rem;
+  color: #d8cdbb;
+  line-height: 1.55;
+}
+.study button {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  background: #242522;
+  border: 1px solid #9a856c;
+  color: #f6e9ca;
+  border-radius: 3px;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.study button:hover {
+  background: #37342c;
+}
+.study button:focus-visible {
+  outline: 2px solid #f0cd91;
+  outline-offset: 3px;
+}

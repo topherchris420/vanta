@@ -205,3 +205,12 @@ test("views resolve to a heading and tilt, and turns take the short way round", 
   assert.equal(nav.easeInOutCubic(1), 1);
   assert.ok(nav.glideDuration(0.2) >= 0.7 && nav.glideDuration(60) <= 3.4);
 });
+
+test("the desk photograph sits by the workstation without entering the guided tour", () => {
+  const photo = layout.objects.find(({ id }) => id === "desk-photograph");
+  assert.equal(photo.kind, "desk-photograph");
+  assert.equal(photo.room, "hall");
+  assert.equal(photo.verb, "Pick up the photograph");
+  assert.ok(layout.objects.some(({ room, kind }) => room === photo.room && kind === "computer"));
+  assert.ok(!layoutModel.buildTour(layout, practice).some((stop) => JSON.stringify(stop).includes(photo.id)));
+});
