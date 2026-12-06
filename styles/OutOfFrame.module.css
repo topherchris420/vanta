@@ -48,3 +48,73 @@
   outline: 2px solid #f0cd91;
   outline-offset: 3px;
 }
+
+.study h3 {
+  margin: 0;
+}
+.captionPrint {
+  margin: 0;
+  min-width: 0;
+}
+.captionPrint .drawing {
+  border: 7px solid #ddcdb1;
+  border-bottom-width: 11px;
+  filter: grayscale(0.75) sepia(0.22);
+}
+.captionPrint figcaption,
+.captionNote {
+  color: #d8cdbb;
+  font-size: 0.88rem;
+}
+.captionPrint figcaption {
+  margin-top: 0.45rem;
+}
+.captionSlips {
+  display: grid;
+  gap: 0.45rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+.captionSlips p {
+  background: #e9dbbf;
+  border-left: 2px solid #b2986e;
+  color: #352923;
+  font: italic 1rem/1.42 Georgia, serif;
+  padding: 0.6rem;
+}
+.captionSlips p + p {
+  background: #e3d0ad;
+}
+.captionReverse:not([hidden]) {
+  display: grid;
+  gap: 0.55rem;
+  border-left: 1px solid #a68d69;
+  padding-left: 0.7rem;
+}
+.captionReverse label {
+  font-weight: 600;
+}
+.captionReverse textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem;
+  resize: vertical;
+  background: #ece1c9;
+  color: #352923;
+  border: 1px solid #a68d69;
+  border-radius: 3px;
+  font: 1rem/1.45 Georgia, serif;
+}
+.captionReverse summary {
+  min-height: 44px;
+  width: fit-content;
+  line-height: 44px;
+  cursor: pointer;
+}
+.captionReverse a {
+  color: #f6e9ca;
+}
+.captionReverse :is(summary, textarea, a):focus-visible {
+  outline: 2px solid #f0cd91;
+  outline-offset: 3px;
+}
