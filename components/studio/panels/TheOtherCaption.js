@@ -36,9 +36,10 @@ export default function TheOtherCaption({ picture, onBack }) {
           rows={3}
           maxLength={240}
           autoComplete="off"
+          spellCheck={false}
           aria-describedby="visitor-caption-note"
         />
-        <p id="visitor-caption-note" className={styles.captionNote}>Only here. Nothing is saved or sent.</p>
+        <p id="visitor-caption-note" className={styles.captionNote}>Vanta doesn’t save or send your caption.</p>
         <details>
           <summary>Artist’s note</summary>
           <p>
