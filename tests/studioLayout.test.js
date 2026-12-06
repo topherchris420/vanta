@@ -228,3 +228,15 @@ test("Second Draft is a separate, reachable Hall desk discovery outside the tour
       `the desk targets do not overlap: ${object.id}`);
   }
 });
+
+test("the Italian figure occupies its own Hall desk target outside the guided tour", () => {
+  const slate = layout.objects.find(({ id }) => id === "italian-figure");
+  assert.equal(slate.room, "hall");
+  assert.equal(slate.verb, "Look at the slate figure");
+  assert.ok(!layoutModel.buildTour(layout, practice).some((stop) => JSON.stringify(stop).includes(slate.id)));
+  assert.ok(slate.hit.c[0] + slate.hit.s[0] / 2 < 1.15, "the target fits on the desk");
+  for (const id of ["desk-photograph", "second-draft", "computer"]) {
+    const { hit } = layout.objects.find((object) => object.id === id);
+    assert.ok(Math.abs(slate.hit.c[0] - hit.c[0]) > (slate.hit.s[0] + hit.s[0]) / 2, id);
+  }
+});
