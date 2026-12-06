@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import TheOtherCaption from "./TheOtherCaption";
 import styles from "../../../styles/OutOfFrame.module.css";
 
 // Both views are the same drawing. The print changes the boundaries,
@@ -68,7 +69,35 @@ function Desk({ wide }) {
 
 export default function OutOfFrame({ object }) {
   const [wide, setWide] = useState(false);
+  const [companion, setCompanion] = useState(false);
+  const [discovered, setDiscovered] = useState(false);
+  const companionButton = useRef(null);
+  const restoreFocus = useRef(false);
   const pictureId = object.id + "-picture";
+
+  useEffect(() => {
+    if (!companion && restoreFocus.current) {
+      companionButton.current?.focus();
+      restoreFocus.current = false;
+    }
+  }, [companion]);
+
+  if (companion) {
+    return (
+      <TheOtherCaption
+        picture={<Desk wide />}
+        onBack={() => {
+          restoreFocus.current = true;
+          setCompanion(false);
+        }}
+      />
+    );
+  }
+
+  function movePrint() {
+    if (!wide) setDiscovered(true);
+    setWide((value) => !value);
+  }
   return (
     <div className={styles.study}>
       <p>A little print, left beside the keyboard.</p>
@@ -80,9 +109,14 @@ export default function OutOfFrame({ object }) {
             : "In the print: a closed notebook and a pen, lined up in the light."}
         </figcaption>
       </figure>
-      <button type="button" aria-controls={pictureId} onClick={() => setWide((value) => !value)}>
+      <button type="button" aria-controls={pictureId} onClick={movePrint}>
         {wide ? "Pick it up again" : "Set the photograph down"}
       </button>
+      {discovered && (
+        <button ref={companionButton} type="button" onClick={() => setCompanion(true)}>
+          Read the captions beside the print
+        </button>
+      )}
     </div>
   );
 }
