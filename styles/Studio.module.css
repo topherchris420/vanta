@@ -2376,6 +2376,10 @@
     animation-name: sheet;
   }
 
+  .panel[data-kind="tracing-paper"] {
+    max-height: min(68vh, 38rem);
+  }
+
   @keyframes sheet {
     from {
       opacity: 0;
