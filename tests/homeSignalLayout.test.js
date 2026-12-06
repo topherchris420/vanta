@@ -118,7 +118,7 @@ test(
       text.replaceAll("&", "&amp;").replaceAll("'", "&#x27;").replaceAll('"', "&quot;");
     const { experiments } = require("../data/experiments");
     const shelf = html.match(/<nav[^>]*aria-label="Interactive experiments"[\s\S]*?<\/nav>/)?.[0] ?? "";
-    assert.doesNotMatch(html, /href="\/umbra"/);
+    assert.doesNotMatch(html, /href="\/(?:altma|umbra)"/);
     for (const { href, title, action } of experiments) {
       assert.ok(shelf.includes(`href="${href}"`), `experiment shelf reaches ${href}`);
       assert.ok(shelf.includes(`<strong>${escaped(title)}</strong>`), `experiment shelf names ${title}`);

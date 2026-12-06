@@ -106,7 +106,7 @@ export default function ObjectPanel({ object, zone, practice, content, state, ac
       body = (
         <>
           <p>The lamp is still on. Someone has left a page on the desk.</p>
-          <a href="/umbra">Stay until first light</a>
+          <a href="/altma">Stay until first light</a>
         </>
       );
       break;

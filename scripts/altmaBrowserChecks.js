@@ -1,5 +1,5 @@
 /**
- * Run against a production export: node scripts/umbraBrowserChecks.js <base-url>
+ * Run against a production export: node scripts/altmaBrowserChecks.js <base-url>
  * Requires playwright-core (or playwright) and a local Chromium.
  * Set CHROMIUM_PATH to use an installed binary. With VANTA_EXPORT_DIR set,
  * serve the built files via browser interception instead of a running server.
@@ -54,9 +54,11 @@ async function run() {
     const page = await desktop.newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto(`${base}/umbra`, { waitUntil: "domcontentloaded" });
-    assert.equal(await page.title(), "UMBRA: A Dialogue with the Unbecoming | Vanta");
+    await page.goto(`${base}/altma`, { waitUntil: "domcontentloaded" });
+    assert.equal(await page.title(), "Altma: A Dialogue with the Unbecoming | Vanta");
     assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex");
+    await page.getByRole("heading", { level: 1, name: "Altma A Dialogue with the Unbecoming", exact: true }).waitFor();
+    assert.equal(new URL(await page.locator('link[rel="canonical"]').getAttribute("href")).pathname, "/altma");
     const reveal = page.getByText("Leave a page unfinished", { exact: true });
     await reveal.waitFor();
     await visiblePlate(page, /^By lamplight/);
@@ -76,7 +78,8 @@ async function run() {
     const mobile = await browser.newContext({ viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true, javaScriptEnabled: false });
     await wireExport(mobile);
     const phone = await mobile.newPage();
-    await phone.goto(`${base}/umbra`, { waitUntil: "domcontentloaded" });
+    await phone.goto(`${base}/umbra`, { waitUntil: "commit" });
+    await phone.waitForURL("**/altma");
     await visiblePlate(phone, /^By lamplight/);
     await phone.getByText("Leave a page unfinished", { exact: true }).tap();
     await phone.getByText("02 / First light", { exact: true }).waitFor();
@@ -103,7 +106,7 @@ async function run() {
     await page.getByRole("button", { name: "A light in the north window" }).press("Enter");
     await page.getByRole("heading", { name: "The north window" }).waitFor();
     await page.getByRole("link", { name: "Stay until first light" }).click();
-    await page.waitForURL("**/umbra");
+    await page.waitForURL("**/altma");
     assert.deepEqual(errors, []);
     console.log("Keyboard and reduced motion, script-free phone touch, and studio-window handoff passed.");
   } finally {
