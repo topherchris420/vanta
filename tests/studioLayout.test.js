@@ -214,3 +214,17 @@ test("the desk photograph sits by the workstation without entering the guided to
   assert.ok(layout.objects.some(({ room, kind }) => room === photo.room && kind === "computer"));
   assert.ok(!layoutModel.buildTour(layout, practice).some((stop) => JSON.stringify(stop).includes(photo.id)));
 });
+
+test("Second Draft is a separate, reachable Hall desk discovery outside the tour", () => {
+  const tracing = layout.objects.find(({ id }) => id === "second-draft");
+  const photograph = layout.objects.find(({ id }) => id === "desk-photograph");
+  const computer = layout.objects.find(({ id }) => id === "computer");
+  assert.equal(tracing.kind, "tracing-paper");
+  assert.equal(tracing.room, computer.room);
+  assert.equal(tracing.verb, "Look at the tracing paper");
+  assert.ok(!layoutModel.buildTour(layout, practice).some((stop) => JSON.stringify(stop).includes(tracing.id)));
+  for (const object of [photograph, computer]) {
+    assert.ok(Math.abs(tracing.hit.c[0] - object.hit.c[0]) > (tracing.hit.s[0] + object.hit.s[0]) / 2,
+      `the desk targets do not overlap: ${object.id}`);
+  }
+});
