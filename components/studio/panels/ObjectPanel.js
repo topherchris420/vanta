@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import styles from "../../../styles/Studio.module.css";
 import CompassStudy from "./CompassStudy";
 import OutOfFrame from "./OutOfFrame";
+import ItalianFigure from "./ItalianFigure";
 import SecondDraft from "./SecondDraft";
 import { PlatePanel, RecordPanel, ScopePanel, SynthPanel } from "./Instruments";
 import {
@@ -106,6 +107,9 @@ export default function ObjectPanel({ object, zone, practice, content, state, ac
       break;
     case "desk-photograph":
       body = <OutOfFrame key={object.id} object={object} />;
+      break;
+    case "italian-figure":
+      body = <ItalianFigure key={object.id} />;
       break;
     case "tracing-paper":
       body = <SecondDraft key={object.id} object={object} />;
