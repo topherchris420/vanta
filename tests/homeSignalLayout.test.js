@@ -119,6 +119,10 @@ test(
     const { experiments, seriesAt } = require("../data/experiments");
     const shelf = html.match(/<nav[^>]*aria-label="Interactive experiments"[\s\S]*?<\/nav>/)?.[0] ?? "";
     assert.doesNotMatch(html, /href="\/(?:altma|umbra)"/);
+    experiments.forEach(({ href }, index) => {
+      const plate = String(index + 1).padStart(2, "0");
+      assert.match(shelf, new RegExp(`href="${href}"[^>]*>\\s*<i aria-hidden="true">${plate}</i>`), `the shelf numbers ${href} as plate ${plate}`);
+    });
     for (const { href, title, action } of experiments) {
       assert.ok(shelf.includes(`href="${href}"`), `experiment shelf reaches ${href}`);
       assert.ok(shelf.includes(`<strong>${escaped(title)}</strong>`), `experiment shelf names ${title}`);

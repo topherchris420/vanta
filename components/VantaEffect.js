@@ -411,7 +411,7 @@ const VantaEffect = ({ className, ...props }) => {
 
   return (
     <>
-      <div ref={containerRef} className={className} {...props} />
+      <div ref={containerRef} className={className} aria-hidden="true" {...props} />
 
       {/* Accessible Keyboard Portal Gateway */}
       <button

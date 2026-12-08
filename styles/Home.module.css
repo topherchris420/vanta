@@ -1093,6 +1093,32 @@
   color: var(--signal);
 }
 
+/* The open experiments are a numbered series; each plate carries the same
+   number in its own bar (ExperimentNav). */
+.experimentSeries a {
+  grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+}
+
+.experimentSeries a i {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: baseline;
+  padding-top: 0.2em;
+  color: var(--amber);
+  font: 600 0.7rem / 1 var(--font-mono);
+  font-style: normal;
+  letter-spacing: 0.08em;
+}
+
+.experimentSeries a strong,
+.experimentSeries a span:first-of-type {
+  grid-column: 2;
+}
+
+.experimentSeries a span:last-of-type {
+  grid-column: 3;
+}
+
 .projectChannel {
   min-height: 72vh;
   display: grid;

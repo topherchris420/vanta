@@ -222,7 +222,7 @@ export default function NineFourths() {
       .nine button,.nine select{padding:8px 12px;min-height:44px}.nine button{cursor:pointer}.nine button:hover:not(:disabled){border-color:var(--signal)}.nine :focus-visible{outline:2px solid var(--signal);outline-offset:2px}
       .nine .matrices{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;margin:24px 0}
       .nine .matrix{min-width:0}.nine .matrix h2{font-weight:500;font-size:19px}.nine .cells{display:grid;gap:3px}
-      .nine .cells input,.nine .cells button{box-sizing:border-box;width:100%;min-width:0;padding:5px 0;text-align:center;font-size:clamp(10px,1.2vw,14px);font-variant-numeric:tabular-nums;appearance:textfield}
+      .nine .cells input,.nine .cells button{box-sizing:border-box;width:100%;min-width:0;min-height:36px;padding:5px 0;text-align:center;font-size:clamp(10px,1.2vw,14px);font-variant-numeric:tabular-nums;appearance:textfield}
       .nine input::-webkit-inner-spin-button,.nine input::-webkit-outer-spin-button{appearance:none;margin:0}
       .nine .cells button[aria-pressed=true]{border-color:var(--signal)}
       .nine .operator{color:var(--signal);font-size:26px}

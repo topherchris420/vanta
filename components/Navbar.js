@@ -71,13 +71,16 @@ const Navbar = () => {
       <a
         href={destination("#top")}
         className={styles.brand}
-        aria-label="Christopher Woodyard, back to top"
       >
+        {/* Only one form of the name is displayed at a time, so the link is
+            announced with the words a visitor can see (and say to voice
+            control), followed by where it goes. */}
         <HorizonMark className={styles.brandLogo} />
         <span className={styles.brandFull}>Christopher Woodyard</span>
-        <span className={styles.brandShort} aria-hidden="true">
+        <span className={styles.brandShort}>
           C<span className={styles.brandMark}>.</span> Woodyard
         </span>
+        <span className={styles.visuallyHidden}>, back to top</span>
       </a>
       <nav className={styles.navLinks} aria-label="Primary">
         {navLinks.map((link) => {
