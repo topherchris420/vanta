@@ -116,26 +116,30 @@ test('DRR exposes the current manuscript and reconstruction without rewriting th
   assert.match(current.abstract, /12 registered findings/);
   assert.match(current.abstract, /does not establish equivalence/);
   assert.match(current.abstract, /three preregistered external claims were not supported/i);
-  assert.match(software.abstract, /not yet part of the main analysis API/);
+  assert.match(software.abstract, /spectral-excess experiment has a separate reconstruction/);
   assert.ok(graph.edges.some((edge) => edge.source === current.id &&
     edge.target === software.id && edge.verified && edge.basis));
   const work = practice.works.find((entry) => entry.id === 'drr');
   assert.ok(work.evidence.some((entry) => entry.href === current.url));
   assert.ok(work.evidence.some((entry) => entry.href.includes('/v3_reconstruction/README.md')));
   assert.ok(work.evidence.some((entry) => entry.href.includes('/v3_reconstruction/protocol.json')));
-  assert.match(work.detail, /not equivalence/);
-  assert.match(work.detail, /3\/3 external claims not supported/);
 });
 
 test('the DRR portfolio and atlas point to the same published December studies', () => {
   const work = practice.works.find((entry) => entry.id === 'drr');
   const sourceUrls = work.evidence.map((entry) => entry.href);
-  for (const id of ['study-drr-phase-replication', 'study-drr-null-calibration']) {
+  for (const id of [
+    'study-drr-phase-replication',
+    'study-drr-null-calibration',
+    'study-drr-hydraulic-holdout',
+    'study-drr-hydraulic-controls',
+    'study-drr-whitened-rooting',
+  ]) {
     const study = byId.get(id);
     assert.ok(sourceUrls.includes(study.url), id);
     assert.deepEqual(graph.nodes.find((node) => node.id === id).document, study);
   }
-  const report = byId.get('study-drr-phase-replication');
+  const report = byId.get('study-drr-whitened-rooting');
   const dispatch = practice.dispatch.find((entry) => entry.work === 'drr');
   assert.equal(work.evidence.find((entry) => entry.label === dispatch.receipt).href, report.url);
 });

@@ -17,6 +17,7 @@ const GH = "https://github.com/topherchris420";
 const rainObservatory = "https://lop-nur-twin.vercel.app/research-intelligence/";
 const DRR_V3 = `${GH}/dynamic-resonance-rooting/blob/1b1ab6b7372d3457c5a2760789f60d2def3dc49d/paper/drr-v3/main.pdf`;
 const DRR_DECEMBER = `${GH}/dynamic-resonance-rooting/blob/11294d8f839320626e6d0663f84a219aec5f610e`;
+const DRR_DEC_8 = `${GH}/dynamic-resonance-rooting/blob/983f30b6d7bf1ca70a286ca83bcb868fef29e074`;
 
 const channels = [
   {
@@ -212,14 +213,17 @@ const works = [
     channel: "instruments",
     title: "Dynamic Resonance Rooting",
     year: "2025–26",
-    question:
-      "Can we distinguish rhythm and direction from the patterns memory creates?",
-    body: "DRR measures which rhythms persist in a signal and whether changes in one signal tend to precede changes in another. In an AI-led replication on 96 fresh simulated pairs with a hidden delay, cross-correlation recovered the delay and its direction 93 times. DRR’s transfer-entropy method recovered both 16 times under the same calibration rule. On a separate Bitcoin and Ethereum holdout, adding DRR to ridge regression reduced mean squared forecast error by about 0.08%, below the registered 1% requirement.",
-    detail: "November reconstruction · 12/12 registered findings held · 123 rate comparisons: no significant differences after correction (not equivalence) · 3/3 external claims not supported",
+    question: "When a signal echoes its own past, can you still tell which sensor moved first?",
+    body: "DRR measures persistent rhythms and tests which signal leads. In the Long memory lab, two methods see the same simulated sensor traces. Lagged correlation is the default. Whitened correlation first filters out the part of each target that its own past predicts, applying the same filter to the source. Switch between the graphs to see when the methods disagree about the direction of a link.",
+    detail: "DRR-WR-001 · Strong simulated memory (AR coefficient 0.95) · Exact two-sample delay recovered in 200/200 trials with whitened correlation and 39/200 with lagged correlation. At the weakest coupling tested, the gain was inconclusive.",
     detailKind: "trace",
     status: ["Open source", "Preprint"],
     evidence: [
-      { label: "Open the browser lab", href: "https://dynamic-resonance-rooting.vercel.app/#lab" },
+      { label: "Try the Long memory lab", href: "https://dynamic-resonance-rooting.vercel.app/?rhythm=0&statistic=whitened#lab" },
+      { label: "Find the delay in a private CSV", href: "https://dynamic-resonance-rooting.vercel.app/assets/web-demo/csv-lab.html#first-experiment" },
+      { label: "Read the whitened correlation study", href: `${DRR_DEC_8}/docs/whitened-rooting.md` },
+      { label: "Inspect the hydraulic holdout", href: `${DRR_DEC_8}/experiments/hydraulic_holdout/REPORT.md` },
+      { label: "Compare the stable-cycle controls", href: `${DRR_DEC_8}/experiments/hydraulic_depth_controls/README.md` },
       { label: "Read the AI-led replication", href: `${DRR_DECEMBER}/docs/phase-linkage-comparison.md#ai-led-computational-replication` },
       { label: "Inspect the financial holdout", href: `${DRR_DECEMBER}/results/expected/financial_holdout/report.md` },
       { label: "Check the false-alarm rates", href: `${DRR_DECEMBER}/docs/null-calibration-study.md` },
@@ -402,7 +406,7 @@ const now = {
 // work itself so the dispatch and the work catalogue cannot disagree.
 // Standalone links can feature work outside the five studio collections.
 const dispatch = [
-  { work: "drr", receipt: "Read the AI-led replication", note: "Which method found the hidden delay? Compare the two scores and replay the AI-led study." },
+  { work: "drr", receipt: "Read the whitened correlation study", note: "Can a sensor’s own memory make a delay point backwards? See how often each method recovered the planted delay." },
   { work: "coherence-depth", receipt: "Read the corrected manuscript", note: "Read the correction, then reproduce the finite filtering result." },
   { work: "pine-gap", receipt: "Play Christopher’s San Fierro story", note: "Follow Christopher’s case in the browser and carry the findings into Pine Gap." },
   { work: "lop-nur", title: "ECHO’s Evidence Gallery", receipt: "Open the ECHO exhibition", note: "Trace the simulated fly’s collision repair from the map to the evidence." },
