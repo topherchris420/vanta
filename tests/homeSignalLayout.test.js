@@ -344,6 +344,11 @@ test(
       assert.ok(handoff.includes(`href="${place.next.href}"`), `${href} hands on to ${place.next.href}`);
       assert.ok(handoff.includes(escaped(place.next.action)), `${href} says what to do next`);
       assert.equal((handoff.match(/aria-current="page"/g) ?? []).length, 1, `${href} marks itself once in the series`);
+      // The series loops, but only true neighbours are marked as such.
+      const last = place.number === place.total;
+      assert.equal(handoff.includes('rel="next"'), !last, `${href} marks next only when one follows`);
+      assert.equal(handoff.includes('rel="prev"'), place.number > 1, `${href} marks prev only when one precedes`);
+      if (last) assert.ok(handoff.includes("Begin again"), `${href} returns to the first plate`);
       for (const other of experiments) assert.ok(other.href === href || handoff.includes(`href="${other.href}"`), `${href} reaches ${other.href}`);
     }
   }

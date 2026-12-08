@@ -35,39 +35,41 @@ export function ExperimentNav({ href }) {
 }
 
 export function ExperimentNext({ href }) {
-  const { number, total, next, previous, wraps } = shelf.seriesAt(href);
-  const nextNumber = wraps ? 1 : number + 1;
+  const { number, total, next, previous } = shelf.seriesAt(href);
+  // The series loops, but only true neighbours are marked next and prev.
+  const first = number === 1;
+  const last = number === total;
   return (
     <>
-    <nav className={styles.handoff} aria-label="Continue the series">
-      <a className={styles.next} href={next.href} rel={wraps ? undefined : "next"}>
-        <span className={styles.label}>
-          {wraps ? "Begin again" : "Next experiment"}
-          <span aria-hidden="true">{` · ${two(nextNumber)} / ${two(total)}`}</span>
-        </span>
-        <span className={styles.title}>
-          {next.title}
-          <span className={styles.arrow} aria-hidden="true">→</span>
-        </span>
-        <span className={styles.action}>{next.action}</span>
-      </a>
-      <ol className={styles.contents} aria-label="All open experiments">
-        {shelf.experiments.map((entry, index) => (
-          <li key={entry.href}>
-            {entry.href === href ? (
-              <span aria-current="page">
-                <b aria-hidden="true">{two(index + 1)}</b> {entry.title}
-              </span>
-            ) : (
-              <a href={entry.href} rel={entry === previous ? "prev" : undefined}>
-                <b aria-hidden="true">{two(index + 1)}</b> {entry.title}
-              </a>
-            )}
-          </li>
-        ))}
-      </ol>
-    </nav>
-    <p className={styles.colophon}>Vanta / an instrument for noticing.</p>
+      <nav className={styles.handoff} aria-label="Continue the series">
+        <a className={styles.next} href={next.href} rel={last ? undefined : "next"}>
+          <span className={styles.label}>
+            {last ? "Begin again" : "Next experiment"}
+            <span aria-hidden="true">{` · ${two(last ? 1 : number + 1)} / ${two(total)}`}</span>
+          </span>
+          <span className={styles.title}>
+            {next.title}
+            <span className={styles.arrow} aria-hidden="true">→</span>
+          </span>
+          <span className={styles.action}>{next.action}</span>
+        </a>
+        <ol className={styles.contents} aria-label="All open experiments">
+          {shelf.experiments.map((entry, index) => (
+            <li key={entry.href}>
+              {entry.href === href ? (
+                <span aria-current="page">
+                  <b aria-hidden="true">{two(index + 1)}</b> {entry.title}
+                </span>
+              ) : (
+                <a href={entry.href} rel={entry === previous && !first ? "prev" : undefined}>
+                  <b aria-hidden="true">{two(index + 1)}</b> {entry.title}
+                </a>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <p className={styles.colophon}>Vanta / an instrument for noticing.</p>
     </>
   );
 }

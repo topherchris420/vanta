@@ -66,7 +66,6 @@ test("the open experiments read as one series that returns to its start", () => 
     assert.equal(place.total, total);
     assert.equal(place.next, experiments[(index + 1) % total], `${href} hands on to the next plate`);
     assert.equal(place.previous, experiments[(index - 1 + total) % total], `${href} remembers the plate before it`);
-    assert.equal(place.wraps, index === total - 1, `only the last plate begins again`);
   });
   assert.throws(() => seriesAt("/not-an-experiment"), /data\/experiments\.js/);
 });

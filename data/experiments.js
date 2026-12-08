@@ -78,7 +78,6 @@ function seriesAt(href) {
     total,
     previous: experiments[(index - 1 + total) % total],
     next: experiments[(index + 1) % total],
-    wraps: index === total - 1,
   };
 }
 
