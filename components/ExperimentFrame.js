@@ -49,6 +49,8 @@ export function ExperimentNext({ href }) {
           </span>
           <span className={styles.title}>
             {next.title}
+            {/* A no-break space keeps the arrow on the title's last line. */}
+            {"\u00a0"}
             <span className={styles.arrow} aria-hidden="true">→</span>
           </span>
           <span className={styles.action}>{next.action}</span>

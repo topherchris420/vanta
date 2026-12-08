@@ -93,6 +93,7 @@
 .handoff .next {
   display: grid;
   gap: 0.7rem;
+  container-type: inline-size;
   color: var(--paper);
   text-decoration: none;
 }
@@ -106,20 +107,22 @@
 
 .handoff .title {
   font: 700 clamp(1.9rem, 5.2vw, 3.6rem) / 0.98 var(--font-display);
+  /* Sized to its own column, which is narrower on some plates than others. */
+  font-size: clamp(1.75rem, 10.5cqi, 3.6rem);
   letter-spacing: -0.05em;
   text-wrap: balance;
 }
 
 .handoff .arrow {
-  display: inline-block;
-  margin-left: 0.3em;
+  position: relative;
+  left: 0;
   color: var(--signal);
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: left 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .handoff .next:hover .arrow,
 .handoff .next:focus-visible .arrow {
-  transform: translateX(0.18em);
+  left: 0.18em;
 }
 
 .handoff .action {
