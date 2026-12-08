@@ -507,14 +507,15 @@ export default function Home() {
                 ))}
               </nav>
             </section>
-            <div id="experiments" className={styles.experimentShelf}>
+            <div id="experiments" className={`${styles.experimentShelf} ${styles.experimentSeries}`}>
               <div>
                 <p className={styles.instrumentLabel}>Open experiments</p>
                 <h3>Try it yourself.</h3>
               </div>
               <nav aria-label="Interactive experiments">
-                {shelf.experiments.map(({ href, title, action }) => (
+                {shelf.experiments.map(({ href, title, action }, index) => (
                   <a key={href} href={href}>
+                    <i aria-hidden="true">{String(index + 1).padStart(2, "0")}</i>
                     <strong>{title}</strong>
                     <span>{action}</span>
                     <span aria-hidden="true">↗︎</span>

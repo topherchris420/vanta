@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import ExperimentHead from "../components/ExperimentHead";
+import { ExperimentNav, ExperimentNext } from "../components/ExperimentFrame";
 import monochord from "../lib/studio/monochord";
 import styles from "../styles/Monochord.module.css";
 
@@ -111,7 +112,7 @@ export default function Monochord() {
   return <>
     <ExperimentHead href="/monochord" />
     <main className={styles.page}>
-      <nav aria-label="Experiment navigation"><a href="/#experiments">← Open experiments</a><a href="/studio">Studio</a></nav>
+      <ExperimentNav href="/monochord" />
       <header className={styles.header}>
         <p className={styles.kicker}>VERS3DYNAMICS / A LISTENING INSTRUMENT</p>
         <h1>The Monochord</h1>
@@ -168,6 +169,7 @@ export default function Monochord() {
         <p><strong>The interpretation:</strong> Manly Palmer Hall’s 1928 chapter <a href={hallChapter}>“The Pythagorean Theory of Music and Color”</a> supplies the color analogy, not a physical conversion from sound to light.</p>
         <p>Compare with <a href="/seventy-two">Seventy-Two</a>, which divides an octave into 72 equal steps instead of choosing intervals from simple ratios.</p>
       </footer>
+      <ExperimentNext href="/monochord" />
     </main>
   </>;
 }

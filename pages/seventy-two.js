@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import ExperimentHead from "../components/ExperimentHead";
+import { ExperimentNav, ExperimentNext } from "../components/ExperimentFrame";
 import goetia from "../data/goetia/spirits.json";
 import instrument from "../lib/studio/seventyTwo";
 import styles from "../styles/SeventyTwo.module.css";
@@ -261,7 +262,7 @@ export default function SeventyTwo() {
   return <>
     <ExperimentHead href="/seventy-two" />
     <main className={styles.page}>
-      <nav aria-label="Experiment navigation"><a href="/#experiments">← Open experiments</a><a href="/studio">Studio</a></nav>
+      <ExperimentNav href="/seventy-two" />
       <header className={styles.header}>
         <p className={styles.kicker}>VERS3DYNAMICS / A LISTENING INSTRUMENT</p>
         <h1>Seventy‑Two</h1>
@@ -378,7 +379,7 @@ export default function SeventyTwo() {
         </table>
       </details>
 
-      <footer className={styles.footer}>VANTA / an instrument for noticing.</footer>
+      <ExperimentNext href="/seventy-two" />
     </main>
   </>;
 }

@@ -116,9 +116,13 @@ test(
     // React escapes these in rendered text and attributes alike.
     const escaped = (text) =>
       text.replaceAll("&", "&amp;").replaceAll("'", "&#x27;").replaceAll('"', "&quot;");
-    const { experiments } = require("../data/experiments");
+    const { experiments, seriesAt } = require("../data/experiments");
     const shelf = html.match(/<nav[^>]*aria-label="Interactive experiments"[\s\S]*?<\/nav>/)?.[0] ?? "";
     assert.doesNotMatch(html, /href="\/(?:altma|umbra)"/);
+    experiments.forEach(({ href }, index) => {
+      const plate = String(index + 1).padStart(2, "0");
+      assert.match(shelf, new RegExp(`href="${href}"[^>]*>\\s*<i aria-hidden="true">${plate}</i>`), `the shelf numbers ${href} as plate ${plate}`);
+    });
     for (const { href, title, action } of experiments) {
       assert.ok(shelf.includes(`href="${href}"`), `experiment shelf reaches ${href}`);
       assert.ok(shelf.includes(`<strong>${escaped(title)}</strong>`), `experiment shelf names ${title}`);
@@ -332,6 +336,20 @@ test(
       assert.match(page, /<title[^>]*>([^<]*)<\/title>/, `${href} has a title`);
       assert.equal(page.match(/<title[^>]*>([^<]*)<\/title>/)[1], `${escaped(title)} | Vanta`, `${href} is titled ${title}`);
       assertShareable(page, href, title, description);
+      const place = seriesAt(href);
+      const bar = page.match(/<nav[^>]*aria-label="Experiment navigation"[\s\S]*?<\/nav>/)?.[0] ?? "";
+      assert.ok(bar.includes('href="/#experiments"'), `${href} leads back to the shelf`);
+      assert.ok(bar.includes(`Experiment ${place.number} of ${place.total}`), `${href} names its place in the series`);
+      const handoff = page.match(/<nav[^>]*aria-label="Continue the series"[\s\S]*?<\/nav>/)?.[0] ?? "";
+      assert.ok(handoff.includes(`href="${place.next.href}"`), `${href} hands on to ${place.next.href}`);
+      assert.ok(handoff.includes(escaped(place.next.action)), `${href} says what to do next`);
+      assert.equal((handoff.match(/aria-current="page"/g) ?? []).length, 1, `${href} marks itself once in the series`);
+      // The series loops, but only true neighbours are marked as such.
+      const last = place.number === place.total;
+      assert.equal(handoff.includes('rel="next"'), !last, `${href} marks next only when one follows`);
+      assert.equal(handoff.includes('rel="prev"'), place.number > 1, `${href} marks prev only when one precedes`);
+      if (last) assert.ok(handoff.includes("Begin again"), `${href} returns to the first plate`);
+      for (const other of experiments) assert.ok(other.href === href || handoff.includes(`href="${other.href}"`), `${href} reaches ${other.href}`);
     }
   }
 );

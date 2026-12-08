@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
-const { experiments, experimentAt } = require("../data/experiments");
+const { experiments, experimentAt, seriesAt } = require("../data/experiments");
 
 const ROOT = path.resolve(__dirname, "..");
 const SITE = "https://mitpress.vercel.app";
@@ -55,5 +55,27 @@ test("experiment pages read their head from the shelf instead of restating it", 
     const source = fs.readFileSync(path.join(ROOT, "pages", `${href}.js`), "utf8");
     assert.ok(source.includes(`<ExperimentHead href="${href}" />`), `${href} renders its own shelf entry`);
     assert.doesNotMatch(source, /<title>|name="description"|rel="canonical"|og:/, `${href} restates head tags`);
+  }
+});
+
+test("the open experiments read as one series that returns to its start", () => {
+  const total = experiments.length;
+  experiments.forEach(({ href }, index) => {
+    const place = seriesAt(href);
+    assert.equal(place.number, index + 1, `${href} is plate ${index + 1}`);
+    assert.equal(place.total, total);
+    assert.equal(place.next, experiments[(index + 1) % total], `${href} hands on to the next plate`);
+    assert.equal(place.previous, experiments[(index - 1 + total) % total], `${href} remembers the plate before it`);
+  });
+  assert.throws(() => seriesAt("/not-an-experiment"), /data\/experiments\.js/);
+});
+
+test("every experiment page opens and closes with the series frame", () => {
+  for (const { href } of experiments) {
+    const source = fs.readFileSync(path.join(ROOT, "pages", `${href}.js`), "utf8");
+    assert.ok(source.includes(`<ExperimentNav href="${href}" />`), `${href} opens with the series bar`);
+    assert.ok(source.includes(`<ExperimentNext href="${href}" />`), `${href} hands on to the next plate`);
+    assert.equal((source.match(/aria-label="Experiment navigation"/g) ?? []).length, 0, `${href} keeps no navigation of its own`);
+    assert.doesNotMatch(source, /EXPERIMENT \d|INSTRUMENT \d/, `${href} leaves numbering to the series`);
   }
 });

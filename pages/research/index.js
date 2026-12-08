@@ -188,7 +188,7 @@ export default function ResearchExplorer() {
       </a>
       <header className={styles.header}>
         <div className={styles.headerLeft}>
-          <Link href="/" className={styles.brand} aria-label="Back to home">
+          <Link href="/" className={styles.brand} aria-label="Christopher Woodyard, home">
             <HorizonMark className={styles.brandLogo} />
             Christopher Woodyard
           </Link>
@@ -202,7 +202,7 @@ export default function ResearchExplorer() {
           ← Portfolio
         </Link>
       </header>
-      <div className={styles.workbenchBar}>
+      <section className={styles.workbenchBar} aria-label="Catalog tools">
         <div className={styles.catalogIdentity}>
           <span className={styles.statusDot} />
           {documents.length} records <span aria-hidden="true">/</span>{" "}
@@ -232,7 +232,7 @@ export default function ResearchExplorer() {
             Export list ↓
           </button>
         </div>
-      </div>
+      </section>
       <div className={styles.sessionFeedback}>
         <span role="status" aria-live="polite">
           {notice || "Search locally. Follow a connection. Keep what matters."}

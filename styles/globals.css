@@ -17,6 +17,10 @@
   /* Published each frame by ScrollProgress; every scroll-driven surface reads
      this instead of measuring the document for itself. */
   --scroll-progress: 0;
+  /* The whole site is dark, so native parts (audio players, select menus,
+     scrollbars, checkboxes, autofill) are drawn dark as well. Paper-coloured
+     plates that hold a field set its colours themselves. */
+  color-scheme: dark;
 }
 
 html {

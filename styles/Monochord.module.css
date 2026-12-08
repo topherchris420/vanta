@@ -1,7 +1,5 @@
 .page { width: min(100%, 73rem); margin-inline: auto; padding: clamp(1rem, 4vw, 3.5rem); line-height: 1.55; }
-.page nav { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
 .page a { color: var(--signal-soft); text-underline-offset: .24em; }
-.page nav a { display: inline-flex; align-items: center; min-height: 44px; }
 .page :is(a, button, input):focus-visible { outline: 2px solid #f4cd91; outline-offset: 4px; }
 .header { margin-block: clamp(1.4rem, 6vw, 4rem) clamp(1.4rem, 4vw, 2.5rem); }
 .header h1 { font-size: clamp(2.35rem, 8.2vw, 6.4rem); letter-spacing: -.066em; line-height: .98; margin: 0; }

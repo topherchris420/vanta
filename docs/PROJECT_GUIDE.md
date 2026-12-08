@@ -144,13 +144,14 @@ The Node test suite covers the practice model (every claim has a receipt, status
 | Design and behaviour contracts | `PRODUCT.md` |
 | Seventy-Two, and the Goetia and Liber florum data | `pages/seventy-two.js`, `lib/studio/seventyTwo.js`, `data/goetia/`, `data/liberFlorum/`, [goetia.md](goetia.md) |
 | Open experiments shelf, page titles and share cards | `data/experiments.js`, `components/ExperimentHead.js`, `components/ShareTags.js` |
+| Open experiments series frame (bar and hand-off) | `components/ExperimentFrame.js`, `styles/ExperimentFrame.module.css` |
 
 ## Updating the work
 
 - Add or change a work in `data/practice.js`. It needs at least one evidence link and one to three statuses; `npm test` refuses anything else.
 - Change `now` by hand when attention moves.
 - Artifacts live in `public/work/`. Use real material only, and only images whose source says Christopher made them.
-- A new experiment page gets an entry in `data/experiments.js` (its shelf line and a description short enough for a search result), renders `<ExperimentHead href="/its-path" />`, and gets a line in `public/sitemap.xml`. `npm test` refuses a page that is missing from either list.
+- A new experiment page gets an entry in `data/experiments.js` (its shelf line and a description short enough for a search result), renders `<ExperimentHead href="/its-path" />`, opens with `<ExperimentNav href="/its-path" />` and closes with `<ExperimentNext href="/its-path" />`, and gets a line in `public/sitemap.xml`. Its place in the series is its place in the list. `npm test` refuses a page that is missing from either list or from the frame.
 
 ## Catalog maintenance
 

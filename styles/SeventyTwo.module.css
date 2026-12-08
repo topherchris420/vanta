@@ -5,9 +5,7 @@
   line-height: 1.55;
 }
 
-.page nav { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
 .page a { color: var(--signal-soft); text-underline-offset: .23em; }
-.page nav a { display: inline-flex; align-items: center; min-height: 44px; }
 .page :is(a, button, summary, input):focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 
 .header { margin-block: clamp(1.5rem, 6vw, 4rem) clamp(1.25rem, 3vw, 2rem); max-width: 48rem; }
@@ -168,7 +166,6 @@
 .index tr[aria-current="true"] td { background: var(--surface-raised); }
 .page .index td button { border: 0; background: none; padding: .4rem 0; color: var(--signal-soft); text-decoration: underline; text-underline-offset: .2em; }
 
-.footer { margin-top: 2.5rem; border-top: 1px solid var(--line); padding-top: 1.5rem; font-size: .85rem; color: var(--muted); }
 
 @media (max-width: 860px) {
   .stage { grid-template-columns: minmax(0, 1fr); }

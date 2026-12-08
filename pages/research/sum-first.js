@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import ExperimentHead from "../../components/ExperimentHead";
+import { ExperimentNav, ExperimentNext } from "../../components/ExperimentFrame";
 import sums from "../../lib/sumFirst";
 import styles from "../../styles/SumFirst.module.css";
-import HorizonMark from "../../components/HorizonMark";
 
 const { chartLayout, compareSums, MAX_TERMS, SCALES } = sums;
 const sampleTerms = [...new Set(Array.from({ length: 281 }, (_, i) =>
@@ -98,10 +97,7 @@ export default function SumFirst() {
       <ExperimentHead href="/research/sum-first" />
       <a href="#sum-first" className={styles.skip}>Skip to experiment</a>
       <header className={styles.top}>
-        <Link href="/research" className={styles.brand}>
-          <HorizonMark className={styles.mark} /> Vanta / Research atlas
-        </Link>
-        <Link href="/#experiments" className={styles.brand}>← All experiments</Link>
+        <ExperimentNav href="/research/sum-first" />
       </header>
       <main className={styles.main} id="sum-first">
         <div className={styles.intro}>
@@ -149,6 +145,7 @@ export default function SumFirst() {
             <p>Source: Venkatesa Chandrasekaran, <a href="https://arxiv.org/html/2611.34924v1#S4.SS4">§4.4, equations (4.33)–(4.34)</a>. This is a numerical reproduction of one calculation from a preprint, not a gravity simulation or a test of its broader theory.</p>
           </div>
         </section>
+        <ExperimentNext href="/research/sum-first" />
       </main>
     </div>
   );

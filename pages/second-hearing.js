@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import ExperimentHead from "../components/ExperimentHead";
+import { ExperimentNav, ExperimentNext } from "../components/ExperimentFrame";
 import study from "../lib/studio/secondHearing";
 import styles from "../styles/SecondHearing.module.css";
 
@@ -106,7 +107,7 @@ export default function SecondHearing() {
   return <>
     <ExperimentHead href="/second-hearing" />
     <main className={styles.page}>
-      <nav aria-label="Experiment navigation"><a href="/#experiments">← Open experiments</a><a href="/studio">Studio</a></nav>
+      <ExperimentNav href="/second-hearing" />
       <header className={styles.header}>
         <p className={styles.kicker}>VERS3DYNAMICS / A LISTENING PIECE</p>
         <h1>The Second Hearing</h1>
@@ -169,6 +170,7 @@ export default function SecondHearing() {
         <p>In the early 1300s, John of Morigny wrote about misreading some of his own visions. This piece borrows a question from that account: what changes when you revisit an experience with a different kind of attention? It’s a reflection, not a test of perception or a recreation of his practice.</p>
         <a href="https://esoteric.msu.edu/VolumeIII/pdf-folder/MorignyIntro.pdf#page=2">Read the editors’ introduction to John’s account (PDF)</a>
       </footer>
+      <ExperimentNext href="/second-hearing" />
     </main>
   </>;
 }
