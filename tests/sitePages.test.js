@@ -6,9 +6,8 @@ const { experiments, experimentAt } = require("../data/experiments");
 
 const ROOT = path.resolve(__dirname, "..");
 const SITE = "https://mitpress.vercel.app";
-// The pages that are not experiments. A new page is one of these or goes on
-// the shelf; either way it has to be added on purpose.
 const CORE = ["/", "/studio", "/research"];
+const UNLISTED = ["/altma", "/umbra"];
 
 // Every page file the static export writes, as the address a visitor types.
 function routes(dir = path.join(ROOT, "pages"), base = "") {
@@ -25,16 +24,16 @@ function routes(dir = path.join(ROOT, "pages"), base = "") {
 
 const sorted = (list) => [...list].sort();
 
-test("every page is a core page or an experiment on the shelf", () => {
-  assert.deepEqual(sorted(routes()), sorted([...CORE, ...experiments.map(({ href }) => href)]));
+test("every page is a core page, an open experiment or an unlisted route", () => {
+  assert.deepEqual(sorted(routes()), sorted([...CORE, ...UNLISTED, ...experiments.map(({ href }) => href)]));
 });
 
-test("the sitemap lists every page once, and nothing else", () => {
+test("the sitemap lists each public entry point once and omits unlisted routes", () => {
   const xml = fs.readFileSync(path.join(ROOT, "public/sitemap.xml"), "utf8");
   const listed = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, loc]) => loc);
   assert.equal(new Set(listed).size, listed.length, "no page is listed twice");
   listed.forEach((loc) => assert.ok(loc.startsWith(`${SITE}/`), `${loc} is on the canonical host`));
-  assert.deepEqual(sorted(listed.map((loc) => loc.slice(SITE.length))), sorted(routes()));
+  assert.deepEqual(sorted(listed.map((loc) => loc.slice(SITE.length))), sorted(routes().filter((href) => !UNLISTED.includes(href))));
   const robots = fs.readFileSync(path.join(ROOT, "public/robots.txt"), "utf8");
   assert.match(robots, new RegExp(`^Sitemap: ${SITE}/sitemap\\.xml$`, "m"));
 });

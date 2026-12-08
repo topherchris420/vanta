@@ -2,20 +2,13 @@
 //
 // The home page shelf lists them from here, and each page takes its title,
 // description and share card from here, so a page can't be added in one
-// place and forgotten in another. tests/sitePages.test.js checks that every
-// page is either one of these or a core page, and that the sitemap lists it.
+// place and forgotten in another. The sitemap includes all open experiments.
 //
 // - `action` is the shelf line: what you can do there, in a sentence.
 // - `description` is what search results and link previews show. It has to
 //   fit a search snippet (160 characters).
 
 const experiments = [
-  {
-    href: "/umbra",
-    title: "UMBRA: A Dialogue with the Unbecoming",
-    action: "Leave a page unfinished and see what changes at the studio window.",
-    description: "A short, silent encounter in Christopher Woodyard’s studio about unfinished work and the first light of morning.",
-  },
   {
     href: "/monochord",
     title: "The Monochord",
