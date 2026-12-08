@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import ExperimentHead from "../../components/ExperimentHead";
+import { ExperimentNav, ExperimentNext } from "../../components/ExperimentFrame";
 import study from "../../data/research/tuningStudy.json";
 import audio from "../../lib/research/tuningAudio";
 import styles from "../../styles/ListeningControl.module.css";
@@ -72,9 +72,9 @@ export default function ListeningToControl() {
   return <>
     <ExperimentHead href="/research/listening-to-control" />
     <main className={styles.study}>
-      <nav aria-label="Experiment navigation"><Link href="/#experiments">← All experiments</Link><span> / </span><Link href="/research">Research atlas</Link></nav>
+      <ExperimentNav href="/research/listening-to-control" />
       <header className={styles.header}>
-        <p className={styles.eyebrow}>VERS3DYNAMICS / REPLAY INSTRUMENT 01</p>
+        <p className={styles.eyebrow}>VERS3DYNAMICS / A REPLAY INSTRUMENT</p>
         <h1>Listening to Control</h1>
         <p>What does overshooting sound like? Compare three scripted policies as they tune the same terminal in Pine Gap’s After Hours simulation.</p>
       </header>
@@ -107,6 +107,7 @@ export default function ListeningToControl() {
       <footer className={styles.small}>
         <p>One paired illustration, not a listening study or evidence about human performance. The <a href={`${source}/report.md`}>source experiment</a> has ten seeds per condition. The <a href={`${source}/result.json`}>pinned manifest</a> lists the trace hashes.</p>
       </footer>
+      <ExperimentNext href="/research/listening-to-control" />
     </main>
   </>;
 }

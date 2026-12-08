@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import ExperimentHead from "../components/ExperimentHead";
+import { ExperimentNav, ExperimentNext } from "../components/ExperimentFrame";
 import math from "../lib/studio/riemann";
 
 const { ZEROS, coefficients, trace, pulseSchedule, primeScanPlan, chartLayout } = math;
@@ -114,9 +115,9 @@ export default function RiemannInstrument() {
   return <>
     <ExperimentHead href="/riemann" />
     <main className="riemann">
-      <nav aria-label="Experiment navigation"><a href="/#experiments">← All experiments</a><a href="/studio">Studio</a><a href="/research">Research atlas ↗</a></nav>
+      <ExperimentNav href="/riemann" />
       <header>
-        <p className="eyebrow">VERS3DYNAMICS / LISTENING EXPERIMENT 01</p>
+        <p className="eyebrow">VERS3DYNAMICS / A LISTENING EXPERIMENT</p>
         <h1>The music{" "}<br/>of the primes.</h1>
         <p className="lede">A staircase made of prime powers. A spectrum made of zeta zeros. Listen to the waves that connect them.</p>
         <p className="muted">Mathematical sonification · 64 zero ordinates · no microphone or external services</p>
@@ -164,23 +165,22 @@ export default function RiemannInstrument() {
         <p>The explicit formula and the numerically computed low zeros used here predate both releases. The instrument plays a finite sum of known zeros. It does not verify the proof, imply a physical sound emitted by primes, or establish the existence of a physical spectral operator.</p>
         <p><a href="https://math.ucr.edu/home/baez/mathematical/riemann_explicit_formula/explicit_formulas.html">Riemann's explicit formulas</a> · <a href="https://mpmath.org/doc/current/functions/zeta.html">Numerical zero computation</a> · <a href="https://github.com/topherchris420/vanta">Source code</a></p>
       </section>
-      <footer>VANTA / an instrument for noticing.</footer>
+      <ExperimentNext href="/riemann" />
     </main>
     <style jsx>{`
       .riemann{max-width:1120px;margin:auto;padding:32px clamp(16px,5vw,64px) 64px}
-      nav,.sectionhead,.transport,.legend{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-      nav{justify-content:space-between;color:var(--muted);font-size:14px}
+      .sectionhead,.transport,.legend{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
       header{padding:64px 0 40px}
       .eyebrow{font:12px var(--font-mono);letter-spacing:.13em;color:var(--signal)}
       h1{font-size:clamp(48px,9vw,112px);line-height:.92;letter-spacing:-.065em;margin:24px 0}
       h2{font-size:clamp(23px,4vw,34px);letter-spacing:-.04em;margin:8px 0 16px}
       .lede{max-width:620px;font-size:clamp(19px,3vw,27px);line-height:1.45;color:var(--muted-bright)}
       .muted{color:var(--muted);font-size:14px;line-height:1.6}
-      .instrument{padding:clamp(16px,3vw,32px);border:1px solid var(--line);background:var(--surface);margin-bottom:20px;border-radius:12px}
+      .instrument{padding:clamp(16px,3vw,32px);border:1px solid var(--line);background:var(--surface);margin-bottom:20px}
       .sectionhead{justify-content:space-between}
       .number{font-size:32px;font-family:var(--font-mono);color:var(--signal)}
       .number small{font-size:12px;color:var(--muted)}
-      .chart{background:var(--ink);border:1px solid var(--line);padding:8px;border-radius:6px}
+      .chart{background:var(--ink);border:1px solid var(--line);padding:8px}
        .plot{width:100%;min-width:0} svg{width:100%;display:block} svg text{font:12px var(--font-mono);fill:var(--muted)}
       .legend{font-size:12px;color:var(--muted);padding:8px}
       .legend span:before{content:"";display:inline-block;width:16px;height:2px;background:var(--muted);vertical-align:middle;margin-right:6px}
@@ -189,7 +189,7 @@ export default function RiemannInstrument() {
       label{display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--muted)}
       label strong{font:16px var(--font-mono);color:var(--paper)}
       input{width:100%;accent-color:var(--signal);min-height:36px}
-      select,button{background:var(--surface-raised);color:var(--paper);border:1px solid var(--line);border-radius:5px;padding:12px;font:inherit;min-height:44px}
+      select,button{background:var(--surface-raised);color:var(--paper);border:1px solid var(--line);padding:12px;font:inherit;min-height:44px;border-radius:2px}
       button{cursor:pointer} button:hover:not(:disabled),button[aria-pressed=true]{border-color:var(--signal);color:var(--signal)}
       button:disabled{opacity:.45;cursor:default}
       .transport button:first-child{background:var(--signal);color:var(--ink);font-weight:600}
@@ -202,7 +202,6 @@ export default function RiemannInstrument() {
       .readout{font:13px var(--font-mono);color:var(--signal);overflow-wrap:anywhere}
       .notes{max-width:760px;padding:24px 0;line-height:1.75;color:var(--muted-bright)}
       .formula{font-family:var(--font-mono);color:var(--signal);overflow-wrap:anywhere;padding:16px;background:var(--surface)}
-      footer{border-top:1px solid var(--line);padding-top:24px;font-size:13px;color:var(--muted)}
     `}</style>
   </>;
 }

@@ -67,4 +67,19 @@ function experimentAt(href) {
   return entry;
 }
 
-module.exports = { experiments, experimentAt };
+// The shelf is also a series, read in this order: from one string to the
+// primes, to the arithmetic of a product, to the traces control leaves. Each
+// page names its place and hands on to the next; the last returns to the first.
+function seriesAt(href) {
+  const index = experiments.indexOf(experimentAt(href));
+  const total = experiments.length;
+  return {
+    number: index + 1,
+    total,
+    previous: experiments[(index - 1 + total) % total],
+    next: experiments[(index + 1) % total],
+    wraps: index === total - 1,
+  };
+}
+
+module.exports = { experiments, experimentAt, seriesAt };

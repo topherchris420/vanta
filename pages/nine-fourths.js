@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import ExperimentHead from "../components/ExperimentHead";
+import { ExperimentNav, ExperimentNext } from "../components/ExperimentFrame";
 import math from "../lib/studio/nineFourths";
 
 const { multiply, seededMatrices, rowNotes, processFrames, processNotes } = math;
-const colors = { multiply: "#9ae6ce", add: "#a8aff0", subtract: "#f5a16b" };
+const colors = { multiply: "#89f2c2", add: "#a8aff0", subtract: "#e7b85e" };
 const symbols = { multiply: "×", add: "+", subtract: "−" };
 
 function MatrixCell({ value, label, onEdit }) {
@@ -150,8 +151,8 @@ export default function NineFourths() {
   return <>
     <ExperimentHead href="/nine-fourths" />
     <main className="nine">
-      <nav aria-label="Experiment navigation"><a href="/#experiments">← All experiments</a><a href="/studio">Studio</a><a href="/research">Research atlas ↗</a></nav>
-      <header><p className="eyebrow">VERS3DYNAMICS / COMPUTATION EXPERIMENT 02</p>
+      <ExperimentNav href="/nine-fourths" />
+      <header><p className="eyebrow">VERS3DYNAMICS / A COMPUTATION EXPERIMENT</p>
         <h1>The geometry{" "}<br/>of computation.</h1>
         <p className="lede">Two matrices. One answer. Different paths to get there.</p>
         <p className="muted">An exact integer instrument inspired by the November 2026 matrix multiplication paper. No claim of a practical nine-fourths implementation.</p>
@@ -205,36 +206,36 @@ export default function NineFourths() {
         <p>Tensor-network research studies how shared indices and contraction structure determine computational work. Here the output-row melody is identical for either algorithm, but the process sonification exposes the different arithmetic traces. The sound mapping is an artistic convention, not a physical acoustic property of computation.</p>
         <p><a href="https://github.com/topherchris420/rain-atlas">R.A.I.N. ATLAS</a> · <a href="https://github.com/topherchris420/dynamic-resonance-rooting">DRR</a></p>
       </section>
+      <ExperimentNext href="/nine-fourths" />
     </main>
     <style jsx global>{`
-      body{margin:0;background:#111715;color:#e7eee8;font-family:system-ui,sans-serif}
-      .nine{max-width:1120px;margin:auto;padding:24px clamp(16px,5vw,60px) 70px;line-height:1.5}
-      .nine input[aria-invalid="true"]{outline:2px solid #f5a16b;outline-offset:-2px}
-      .nine nav,.nine .controls{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-      .nine a{color:#9ae6ce}.nine header{padding:clamp(30px,7vw,80px) 0 26px}
-      .nine h1{font-size:clamp(44px,9vw,100px);letter-spacing:-.07em;line-height:.93;font-weight:500;margin:18px 0}
-      .nine .eyebrow{font-size:11px;letter-spacing:.17em;color:#9ae6ce}
-      .nine .lede{font-size:clamp(18px,3vw,28px)}.nine .muted{color:#aebfb6;font-size:14px}
-      .nine .panel{border-top:1px solid #3c4b44;padding:24px 0 30px}
-      .nine .controls{justify-content:flex-start}.nine label{display:block;font-size:12px;color:#aebfb6;margin-bottom:5px}
-      .nine button,.nine select,.nine input{font:inherit;color:inherit;background:#1b2621;border:1px solid #53675c;border-radius:4px}
-      .nine button,.nine select{padding:8px 12px}.nine button{cursor:pointer}.nine :focus-visible{outline:2px solid #9ae6ce;outline-offset:2px}
+      .nine{max-width:1120px;margin:auto;padding:32px clamp(16px,5vw,64px) 64px;line-height:1.5;color:var(--paper)}
+      .nine input[aria-invalid="true"]{outline:2px solid var(--amber);outline-offset:-2px}
+      .nine .controls{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+      .nine a{color:var(--signal-soft)}.nine header{padding:64px 0 40px}
+      .nine h1{font-size:clamp(48px,9vw,112px);letter-spacing:-.065em;line-height:.92;margin:24px 0}
+      .nine .eyebrow{font:12px var(--font-mono);letter-spacing:.13em;color:var(--signal)}
+      .nine .lede{max-width:620px;font-size:clamp(19px,3vw,27px);line-height:1.45;color:var(--muted-bright)}.nine .muted{color:var(--muted);font-size:14px}
+      .nine .panel{border-top:1px solid var(--line);padding:24px 0 30px}
+      .nine .controls{justify-content:flex-start}.nine label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+      .nine button,.nine select,.nine input{font:inherit;color:inherit;background:var(--surface-raised);border:1px solid rgba(242,251,247,.28);border-radius:2px}
+      .nine button,.nine select{padding:8px 12px;min-height:44px}.nine button{cursor:pointer}.nine button:hover:not(:disabled){border-color:var(--signal)}.nine :focus-visible{outline:2px solid var(--signal);outline-offset:2px}
       .nine .matrices{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;margin:24px 0}
       .nine .matrix{min-width:0}.nine .matrix h2{font-weight:500;font-size:19px}.nine .cells{display:grid;gap:3px}
       .nine .cells input,.nine .cells button{box-sizing:border-box;width:100%;min-width:0;padding:5px 0;text-align:center;font-size:clamp(10px,1.2vw,14px);font-variant-numeric:tabular-nums;appearance:textfield}
       .nine input::-webkit-inner-spin-button,.nine input::-webkit-outer-spin-button{appearance:none;margin:0}
-      .nine .cells button[aria-pressed=true]{border-color:#9ae6ce}
-      .nine .operator{color:#9ae6ce;font-size:26px}
+      .nine .cells button[aria-pressed=true]{border-color:var(--signal)}
+      .nine .operator{color:var(--signal);font-size:26px}
       .nine .metrics{display:grid;grid-template-columns:1fr 1fr;gap:24px}.nine .metrics h3{text-transform:capitalize;font-weight:500}
       .nine .metrics strong{font-size:clamp(32px,6vw,64px);font-weight:500;font-variant-numeric:tabular-nums}
-      .nine .track{height:6px;background:#273b31}.nine .track span{display:block;height:100%;background:#9ae6ce}
+      .nine .track{height:6px;background:var(--surface-raised)}.nine .track span{display:block;height:100%;background:var(--signal)}
       .nine .legend{display:flex;gap:18px;flex-wrap:wrap;margin:18px 0}.nine .legend span{display:flex;gap:7px;align-items:center}.nine .legend i{display:block;width:10px;height:10px;border-radius:2px}
-      .nine .process button[aria-pressed=true]{border-color:#9ae6ce;background:#254438}.nine button:disabled{opacity:.45;cursor:default}
-      .nine .traces{display:grid;gap:16px;margin:28px 0}.nine .tracehead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;text-transform:capitalize;font-size:13px}.nine .tracehead span{color:#aebfb6;text-transform:none}
-      .nine .timeline{display:flex;height:58px;margin-top:7px;background:#19241f;overflow:hidden}
-      .nine .timeline>span{display:flex;flex-direction:column-reverse;box-sizing:border-box;border-right:1px solid #111715;position:relative;min-width:0}
-      .nine .timeline>span.current{outline:2px solid #fff;outline-offset:-2px;z-index:1}.nine .timeline i{display:block;width:100%}
-      .nine .inspector{border:1px solid #3c4b44;padding:18px;margin-top:18px}.nine .inspector input{width:100%;accent-color:#9ae6ce}.nine .inspector .controls{margin-top:12px}.nine .equation{font-size:clamp(23px,5vw,44px);font-variant-numeric:tabular-nums;margin-top:18px;overflow-wrap:anywhere}
+      .nine .process button[aria-pressed=true]{border-color:var(--signal);background:rgba(137,242,194,.12);color:var(--signal-soft)}.nine button:disabled{opacity:.45;cursor:default}
+      .nine .traces{display:grid;gap:16px;margin:28px 0}.nine .tracehead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;text-transform:capitalize;font-size:13px}.nine .tracehead span{color:var(--muted);text-transform:none}
+      .nine .timeline{display:flex;height:58px;margin-top:7px;background:var(--surface);overflow:hidden}
+      .nine .timeline>span{display:flex;flex-direction:column-reverse;box-sizing:border-box;border-right:1px solid var(--ink);position:relative;min-width:0}
+      .nine .timeline>span.current{outline:2px solid var(--paper);outline-offset:-2px;z-index:1}.nine .timeline i{display:block;width:100%}
+      .nine .inspector{border:1px solid var(--line);background:var(--surface);padding:18px;margin-top:18px}.nine .inspector input{width:100%;accent-color:var(--signal)}.nine .inspector .controls{margin-top:12px}.nine .equation{font-size:clamp(23px,5vw,44px);font-variant-numeric:tabular-nums;margin-top:18px;overflow-wrap:anywhere}
       @media(max-width:760px){.nine .matrices{grid-template-columns:1fr;gap:6px}.nine .operator{text-align:center}.nine .cells input,.nine .cells button{font-size:14px}.nine .metrics{gap:12px}}
     `}</style>
   </>;

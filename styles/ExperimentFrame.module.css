@@ -1,0 +1,209 @@
+/* The frame every open experiment shares: one bar on top, one hand-off at the
+   end. Selectors use two classes so a page's own `.page a` or `.page nav`
+   rules can't restyle the frame; colours come from the site tokens, so the
+   series reads as one set whatever each plate does in between. */
+
+.bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--line);
+  font: 600 0.68rem / 1.2 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.bar .shelf,
+.bar .elsewhere a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: inherit;
+  color: var(--muted-bright);
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.bar .shelf {
+  gap: 0.7rem;
+  justify-self: start;
+  color: var(--paper);
+}
+
+.bar .mark {
+  width: 1.85rem;
+  height: 1.2rem;
+  flex: none;
+}
+
+.bar .place {
+  margin: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bar .place b {
+  color: var(--amber);
+  font-weight: 600;
+}
+
+.bar .elsewhere {
+  display: inline-flex;
+  justify-self: end;
+  gap: 1.4rem;
+}
+
+.bar .shelf:hover,
+.bar .elsewhere a:hover,
+.handoff .contents a:hover {
+  color: var(--signal);
+}
+
+.bar .shelf:focus-visible,
+.bar .elsewhere a:focus-visible,
+.handoff .next:focus-visible,
+.handoff .contents a:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 4px;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* The hand-off: the next plate large, the whole series small beside it. */
+.handoff {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(15rem, 1fr);
+  align-items: start;
+  gap: 2rem clamp(2rem, 6vw, 5rem);
+  margin-top: clamp(3.5rem, 9vw, 6.5rem);
+  padding-top: clamp(1.75rem, 4vw, 2.5rem);
+  border-top: 1px solid var(--line);
+}
+
+.handoff .next {
+  display: grid;
+  gap: 0.7rem;
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.handoff .label {
+  color: var(--amber);
+  font: 600 0.7rem / 1.3 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.handoff .title {
+  font: 700 clamp(1.9rem, 5.2vw, 3.6rem) / 0.98 var(--font-display);
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+.handoff .arrow {
+  display: inline-block;
+  margin-left: 0.3em;
+  color: var(--signal);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.handoff .next:hover .arrow,
+.handoff .next:focus-visible .arrow {
+  transform: translateX(0.18em);
+}
+
+.handoff .action {
+  max-width: 34rem;
+  color: var(--muted-bright);
+  font: 400 1rem / 1.55 var(--font-body);
+}
+
+.handoff .contents {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+  font: 500 0.78rem / 1.3 var(--font-mono);
+}
+
+.handoff .contents li {
+  border-bottom: 1px solid var(--line);
+}
+
+.handoff .contents :is(a, span) {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 2.6rem;
+  color: var(--muted);
+  font: inherit;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.handoff .contents b {
+  color: var(--muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.handoff .contents [aria-current="page"] {
+  color: var(--paper);
+}
+
+.handoff .contents [aria-current="page"] b {
+  color: var(--amber);
+  opacity: 1;
+}
+
+@media (max-width: 720px) {
+  .bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .bar .elsewhere {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .handoff {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .bar .place,
+  .handoff .contents :is(a, span),
+  .handoff .contents b {
+    color: var(--paper);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar .shelf,
+  .bar .elsewhere a,
+  .handoff .arrow,
+  .handoff .contents :is(a, span) {
+    transition: none;
+  }
+}
+
+.colophon {
+  margin: clamp(2.5rem, 6vw, 4rem) 0 0;
+  color: var(--muted);
+  font: 600 0.68rem / 1.4 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}

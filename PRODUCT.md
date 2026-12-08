@@ -180,6 +180,8 @@ The site is a static export (`output: "export"`): `next build` writes `out/` (in
 
 Every page names its canonical address and unfolds into a share card (its own title and description over `og-vanta.jpg`). The open experiments take their title, description and shelf line from `data/experiments.js`, and `public/sitemap.xml` lists every page. A page is either a core page (`/`, `/studio`, `/research`) or on that shelf; the tests refuse one that is neither, or missing from the sitemap.
 
+The shelf is also a series, read in its listed order. Every experiment opens with the same bar (`ExperimentNav`: back to the shelf, its place as `04 / 07`, Studio and the atlas) and closes with the same hand-off (`ExperimentNext`: the next plate's title and shelf line, then all seven with the current one marked). The last plate begins again at the first. Both read their place from `seriesAt`, so reordering the shelf renumbers every page; no page carries a number or a navigation bar of its own. The frame uses plain links so each experiment still begins silent, and it sits in the site tokens whatever palette the plate uses in between.
+
 ## Maintenance
 
 ```bash
