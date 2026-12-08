@@ -205,3 +205,38 @@ test("views resolve to a heading and tilt, and turns take the short way round", 
   assert.equal(nav.easeInOutCubic(1), 1);
   assert.ok(nav.glideDuration(0.2) >= 0.7 && nav.glideDuration(60) <= 3.4);
 });
+
+test("the desk photograph sits by the workstation without entering the guided tour", () => {
+  const photo = layout.objects.find(({ id }) => id === "desk-photograph");
+  assert.equal(photo.kind, "desk-photograph");
+  assert.equal(photo.room, "hall");
+  assert.equal(photo.verb, "Pick up the photograph");
+  assert.ok(layout.objects.some(({ room, kind }) => room === photo.room && kind === "computer"));
+  assert.ok(!layoutModel.buildTour(layout, practice).some((stop) => JSON.stringify(stop).includes(photo.id)));
+});
+
+test("Second Draft is a separate, reachable Hall desk discovery outside the tour", () => {
+  const tracing = layout.objects.find(({ id }) => id === "second-draft");
+  const photograph = layout.objects.find(({ id }) => id === "desk-photograph");
+  const computer = layout.objects.find(({ id }) => id === "computer");
+  assert.equal(tracing.kind, "tracing-paper");
+  assert.equal(tracing.room, computer.room);
+  assert.equal(tracing.verb, "Look at the tracing paper");
+  assert.ok(!layoutModel.buildTour(layout, practice).some((stop) => JSON.stringify(stop).includes(tracing.id)));
+  for (const object of [photograph, computer]) {
+    assert.ok(Math.abs(tracing.hit.c[0] - object.hit.c[0]) > (tracing.hit.s[0] + object.hit.s[0]) / 2,
+      `the desk targets do not overlap: ${object.id}`);
+  }
+});
+
+test("the Italian figure occupies its own Hall desk target outside the guided tour", () => {
+  const slate = layout.objects.find(({ id }) => id === "italian-figure");
+  assert.equal(slate.room, "hall");
+  assert.equal(slate.verb, "Look at the slate figure");
+  assert.ok(!layoutModel.buildTour(layout, practice).some((stop) => JSON.stringify(stop).includes(slate.id)));
+  assert.ok(slate.hit.c[0] + slate.hit.s[0] / 2 < 1.15, "the target fits on the desk");
+  for (const id of ["desk-photograph", "second-draft", "computer"]) {
+    const { hit } = layout.objects.find((object) => object.id === id);
+    assert.ok(Math.abs(slate.hit.c[0] - hit.c[0]) > (slate.hit.s[0] + hit.s[0]) / 2, id);
+  }
+});

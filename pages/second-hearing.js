@@ -144,12 +144,13 @@ export default function SecondHearing() {
             </div>}
             <label htmlFor="hearing-notes">What stood out? <span>(optional)</span></label>
             <textarea id="hearing-notes" rows={2} maxLength={280} value={notes[step]}
+              autoComplete="off" spellCheck={false} aria-describedby="hearing-notes-privacy"
               placeholder="A note, a pause, a feeling…"
               onChange={event => {
                 const value = event.target.value;
                 setNotes(previous => previous.map((note, index) => index === step ? value : note));
               }} />
-            <p className={styles.privacy}>Notes stay on this page. They aren’t sent or saved.</p>
+            <p id="hearing-notes-privacy" className={styles.privacy}>Vanta doesn’t save or send your notes.</p>
             <p className={styles.privacy} role="status">{ready ? "Ready to continue." : mode === "sound" ? "Finish the recording to continue." : mode === "score" ? "Use the written score to continue." : "Choose sound or the written score to begin."}</p>
             <button type="button" className={styles.next} disabled={!ready} onClick={() => changeStep(step + 1)}>
               {step === 0 ? "Go to the second pass" : "See what changed"}
