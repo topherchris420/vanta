@@ -569,7 +569,7 @@ export default function Home() {
             <div className={styles.gatewayStats}><span><strong>{curatedKnowledge.documents.length}</strong> indexed records</span><span><strong>{String(disciplineCount).padStart(2, "0")}</strong> disciplines</span></div>
             <nav aria-label="Research starting points">
               <a href="/research?q=Dynamic+Location+Theory"><span>01 / Location</span><strong>A theory, and the clocks that bound it</strong><span aria-hidden="true">→</span></a>
-              <a href="/research?q=Dynamic+Resonance+Rooting"><span>02 / Rhythm &amp; lag</span><strong>Can two methods recover a hidden delay?</strong><span aria-hidden="true">→</span></a>
+              <a href="/research?q=DRR-WR-001"><span>02 / Rhythm &amp; lag</span><strong>Which sensor moved first?</strong><span aria-hidden="true">→</span></a>
               <a href="/research?q=Oversight"><span>03 / Oversight</span><strong>Who checks the record</strong><span aria-hidden="true">→</span></a>
             </nav>
             <p>A local catalog for discovery, not verification. Follow the original source before citing.</p>

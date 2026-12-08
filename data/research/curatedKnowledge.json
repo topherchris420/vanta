@@ -382,8 +382,8 @@
     {
       "id": "app-drr-framework",
       "title": "Dynamic Resonance Rooting (software)",
-      "abstract": "Open-source Python tools for measuring persistent frequencies and directed lags. Across 1,096 held-out Bitcoin and Ethereum entry dates, adding DRR features to ridge regression reduced mean squared forecast error by about 0.08%. The registered minimum was 1% against every baseline. All three external claims (NOAA wind disruptions, cryptocurrency returns and lead–lag breakdown) missed their registered criteria. The repository includes the forecasts, trading ledger and replay instructions. The November reconstruction operators are not yet part of the main analysis API.",
-      "date": "2026-12-04",
+      "abstract": "DRR measures rhythms and lead–lag associations in regularly sampled signals. The live browser lab compares default lagged correlation and optional whitened correlation on each simulated window. The private CSV lab runs a guided example or a local recording in the browser. Python and the command-line tool also offer whitened correlation. On 1,096 held-out Bitcoin and Ethereum entry dates, adding DRR features to ridge regression reduced mean squared forecast error by about 0.08%, below the registered 1% minimum. The November manuscript’s spectral-excess experiment has a separate reconstruction and replay.",
+      "date": "2026-12-08",
       "authors": [
         "Christopher Woodyard"
       ],
@@ -1264,6 +1264,102 @@
           "basis": "The study measures false alarms in the Quant Lab rotation test and compares alternative inference methods."
         }
       ]
+    },
+    {
+      "id": "study-drr-hydraulic-holdout",
+      "title": "Dynamic Resonance Rooting on a hydraulic test rig",
+      "abstract": "The registered UCI valve benchmark held out 497 cycles across 28 operating configurations. Adding DRR to conventional features raised macro-F1 from 0.7974 to 0.8972. The paired configuration-bootstrap 95% interval for the gain was +0.0309 to +0.1835. All potentially transient cycles had the optimal valve setting. The finding applies to this rig.",
+      "date": "2026-12-04",
+      "authors": [
+        "Vers3Dynamics"
+      ],
+      "source": "GitHub / Vers3Dynamics",
+      "url": "https://github.com/topherchris420/dynamic-resonance-rooting/blob/983f30b6d7bf1ca70a286ca83bcb868fef29e074/experiments/hydraulic_holdout/REPORT.md",
+      "tags": [
+        "Complex Systems & Signals",
+        "Dynamic Resonance Rooting"
+      ],
+      "entities": [
+        "Dynamic Resonance Rooting",
+        "Resonance Depth",
+        "Preregistration"
+      ],
+      "practice": [
+        "drr"
+      ],
+      "relations": [
+        {
+          "target": "app-drr-framework",
+          "type": "USES",
+          "basis": "The benchmark compares valve classifiers trained with and without features from the DRR framework."
+        }
+      ]
+    },
+    {
+      "id": "study-drr-hydraulic-controls",
+      "title": "How much of the valve result can spectral features explain?",
+      "abstract": "A retrospective refit on stable cycles from the hydraulic rig raised macro-F1 from 0.7945 to 0.9117 when DRR features were added. On those same 280 held-out stable cycles, 70 selected spectral features scored 0.9892 and 70 resonance-depth features scored 0.9713 with the same Extra Trees split budget. Independent validation on fresh acquisitions remains open.",
+      "date": "2026-12-05",
+      "authors": [
+        "Vers3Dynamics"
+      ],
+      "source": "GitHub / Vers3Dynamics",
+      "url": "https://github.com/topherchris420/dynamic-resonance-rooting/blob/983f30b6d7bf1ca70a286ca83bcb868fef29e074/experiments/hydraulic_depth_controls/README.md",
+      "tags": [
+        "Complex Systems & Signals",
+        "Dynamic Resonance Rooting"
+      ],
+      "entities": [
+        "Dynamic Resonance Rooting",
+        "Resonance Depth",
+        "Feature Selection"
+      ],
+      "practice": [
+        "drr"
+      ],
+      "relations": [
+        {
+          "target": "app-drr-framework",
+          "type": "USES",
+          "basis": "The control study reuses DRR depth descriptors and compares them with matched conventional feature pools."
+        },
+        {
+          "target": "study-drr-hydraulic-holdout",
+          "type": "BUILDS_ON",
+          "basis": "The controls reuse stable cycles from the registered hydraulic holdout and preserve its configuration assignments."
+        }
+      ]
+    },
+    {
+      "id": "study-drr-whitened-rooting",
+      "title": "DRR-WR-001: Which signal leads when both have memory?",
+      "abstract": "A preregistered paired simulation compared default lagged correlation with target-whitened correlation. With AR(1) memory of 0.95, whitened correlation recovered the exact planted delay in 200/200 trials and lagged correlation in 39/200. The reverse edge appeared in 0 and 24 trials, respectively. Six of seven hypotheses met their criteria. The gain at coupling 0.10 was inconclusive, and whitened correlation still raised false alarms on 27/400 independent random walks. These scores describe simulated signals with known delays.",
+      "date": "2026-12-08",
+      "authors": [
+        "Vers3Dynamics"
+      ],
+      "source": "GitHub / Vers3Dynamics",
+      "url": "https://github.com/topherchris420/dynamic-resonance-rooting/blob/983f30b6d7bf1ca70a286ca83bcb868fef29e074/docs/whitened-rooting.md",
+      "tags": [
+        "Complex Systems & Signals",
+        "Dynamic Resonance Rooting"
+      ],
+      "entities": [
+        "Dynamic Resonance Rooting",
+        "Prewhitening",
+        "Lead–Lag Analysis",
+        "Surrogate Testing"
+      ],
+      "practice": [
+        "drr"
+      ],
+      "relations": [
+        {
+          "target": "app-drr-framework",
+          "type": "USES",
+          "basis": "Both statistics use the DRR engine on the same simulated channels with the same surrogate seed in each trial."
+        }
+      ]
     }
   ],
   "graph": {
@@ -1972,7 +2068,7 @@
         "id": "concept-resonance-depth",
         "label": "Resonance Depth",
         "type": "Concept",
-        "val": 13,
+        "val": 19,
         "group": "Complex Systems & Signals",
         "provenance": "Local Index",
         "x": 174.88,
@@ -1983,7 +2079,7 @@
         "id": "concept-lead-lag-analysis",
         "label": "Lead–Lag Analysis",
         "type": "Concept",
-        "val": 19,
+        "val": 22,
         "group": "Complex Systems & Signals",
         "provenance": "Local Index",
         "x": 90.65,
@@ -2163,8 +2259,8 @@
         "document": {
           "id": "app-drr-framework",
           "title": "Dynamic Resonance Rooting (software)",
-          "abstract": "Open-source Python tools for measuring persistent frequencies and directed lags. Across 1,096 held-out Bitcoin and Ethereum entry dates, adding DRR features to ridge regression reduced mean squared forecast error by about 0.08%. The registered minimum was 1% against every baseline. All three external claims (NOAA wind disruptions, cryptocurrency returns and lead–lag breakdown) missed their registered criteria. The repository includes the forecasts, trading ledger and replay instructions. The November reconstruction operators are not yet part of the main analysis API.",
-          "date": "2026-12-04",
+          "abstract": "DRR measures rhythms and lead–lag associations in regularly sampled signals. The live browser lab compares default lagged correlation and optional whitened correlation on each simulated window. The private CSV lab runs a guided example or a local recording in the browser. Python and the command-line tool also offer whitened correlation. On 1,096 held-out Bitcoin and Ethereum entry dates, adding DRR features to ridge regression reduced mean squared forecast error by about 0.08%, below the registered 1% minimum. The November manuscript’s spectral-excess experiment has a separate reconstruction and replay.",
+          "date": "2026-12-08",
           "authors": [
             "Christopher Woodyard"
           ],
@@ -2200,7 +2296,7 @@
         "id": "concept-surrogate-testing",
         "label": "Surrogate Testing",
         "type": "Concept",
-        "val": 16,
+        "val": 19,
         "group": "Complex Systems & Signals",
         "provenance": "Local Index",
         "x": 254.22,
@@ -2211,7 +2307,7 @@
         "id": "concept-preregistration",
         "label": "Preregistration",
         "type": "Concept",
-        "val": 16,
+        "val": 19,
         "group": "Complex Systems & Signals",
         "provenance": "Local Index",
         "x": 169.99,
@@ -4823,7 +4919,7 @@
         "id": "concept-prewhitening",
         "label": "Prewhitening",
         "type": "Concept",
-        "val": 10,
+        "val": 13,
         "group": "Complex Systems & Signals",
         "provenance": "Local Index",
         "x": 195.64,
@@ -5029,6 +5125,146 @@
         "x": 124.63,
         "y": -210.5,
         "z": -68
+      },
+      {
+        "id": "study-drr-hydraulic-holdout",
+        "label": "Dynamic Resonance Rooting on a hydraulic test rig",
+        "type": "Paper",
+        "val": 26,
+        "group": "Complex Systems & Signals",
+        "provenance": "Source Verified",
+        "document": {
+          "id": "study-drr-hydraulic-holdout",
+          "title": "Dynamic Resonance Rooting on a hydraulic test rig",
+          "abstract": "The registered UCI valve benchmark held out 497 cycles across 28 operating configurations. Adding DRR to conventional features raised macro-F1 from 0.7974 to 0.8972. The paired configuration-bootstrap 95% interval for the gain was +0.0309 to +0.1835. All potentially transient cycles had the optimal valve setting. The finding applies to this rig.",
+          "date": "2026-12-04",
+          "authors": [
+            "Vers3Dynamics"
+          ],
+          "source": "GitHub / Vers3Dynamics",
+          "url": "https://github.com/topherchris420/dynamic-resonance-rooting/blob/983f30b6d7bf1ca70a286ca83bcb868fef29e074/experiments/hydraulic_holdout/REPORT.md",
+          "tags": [
+            "Complex Systems & Signals",
+            "Dynamic Resonance Rooting"
+          ],
+          "entities": [
+            "Dynamic Resonance Rooting",
+            "Resonance Depth",
+            "Preregistration"
+          ],
+          "practice": [
+            "drr"
+          ],
+          "relations": [
+            {
+              "target": "app-drr-framework",
+              "type": "USES",
+              "basis": "The benchmark compares valve classifiers trained with and without features from the DRR framework."
+            }
+          ]
+        },
+        "x": 57.63,
+        "y": -185.73,
+        "z": -372.5
+      },
+      {
+        "id": "study-drr-hydraulic-controls",
+        "label": "How much of the valve result can spectral features explain?",
+        "type": "Paper",
+        "val": 26,
+        "group": "Complex Systems & Signals",
+        "provenance": "Source Verified",
+        "document": {
+          "id": "study-drr-hydraulic-controls",
+          "title": "How much of the valve result can spectral features explain?",
+          "abstract": "A retrospective refit on stable cycles from the hydraulic rig raised macro-F1 from 0.7945 to 0.9117 when DRR features were added. On those same 280 held-out stable cycles, 70 selected spectral features scored 0.9892 and 70 resonance-depth features scored 0.9713 with the same Extra Trees split budget. Independent validation on fresh acquisitions remains open.",
+          "date": "2026-12-05",
+          "authors": [
+            "Vers3Dynamics"
+          ],
+          "source": "GitHub / Vers3Dynamics",
+          "url": "https://github.com/topherchris420/dynamic-resonance-rooting/blob/983f30b6d7bf1ca70a286ca83bcb868fef29e074/experiments/hydraulic_depth_controls/README.md",
+          "tags": [
+            "Complex Systems & Signals",
+            "Dynamic Resonance Rooting"
+          ],
+          "entities": [
+            "Dynamic Resonance Rooting",
+            "Resonance Depth",
+            "Feature Selection"
+          ],
+          "practice": [
+            "drr"
+          ],
+          "relations": [
+            {
+              "target": "app-drr-framework",
+              "type": "USES",
+              "basis": "The control study reuses DRR depth descriptors and compares them with matched conventional feature pools."
+            },
+            {
+              "target": "study-drr-hydraulic-holdout",
+              "type": "BUILDS_ON",
+              "basis": "The controls reuse stable cycles from the registered hydraulic holdout and preserve its configuration assignments."
+            }
+          ]
+        },
+        "x": 156.66,
+        "y": -200.01,
+        "z": -371.33
+      },
+      {
+        "id": "concept-feature-selection",
+        "label": "Feature Selection",
+        "type": "Concept",
+        "val": 10,
+        "group": "Complex Systems & Signals",
+        "provenance": "Local Index",
+        "x": 172.18,
+        "y": -308.91,
+        "z": -295.33
+      },
+      {
+        "id": "study-drr-whitened-rooting",
+        "label": "DRR-WR-001: Which signal leads when both have memory?",
+        "type": "Paper",
+        "val": 28,
+        "group": "Complex Systems & Signals",
+        "provenance": "Source Verified",
+        "document": {
+          "id": "study-drr-whitened-rooting",
+          "title": "DRR-WR-001: Which signal leads when both have memory?",
+          "abstract": "A preregistered paired simulation compared default lagged correlation with target-whitened correlation. With AR(1) memory of 0.95, whitened correlation recovered the exact planted delay in 200/200 trials and lagged correlation in 39/200. The reverse edge appeared in 0 and 24 trials, respectively. Six of seven hypotheses met their criteria. The gain at coupling 0.10 was inconclusive, and whitened correlation still raised false alarms on 27/400 independent random walks. These scores describe simulated signals with known delays.",
+          "date": "2026-12-08",
+          "authors": [
+            "Vers3Dynamics"
+          ],
+          "source": "GitHub / Vers3Dynamics",
+          "url": "https://github.com/topherchris420/dynamic-resonance-rooting/blob/983f30b6d7bf1ca70a286ca83bcb868fef29e074/docs/whitened-rooting.md",
+          "tags": [
+            "Complex Systems & Signals",
+            "Dynamic Resonance Rooting"
+          ],
+          "entities": [
+            "Dynamic Resonance Rooting",
+            "Prewhitening",
+            "Lead–Lag Analysis",
+            "Surrogate Testing"
+          ],
+          "practice": [
+            "drr"
+          ],
+          "relations": [
+            {
+              "target": "app-drr-framework",
+              "type": "USES",
+              "basis": "Both statistics use the DRR engine on the same simulated channels with the same surrogate seed in each trial."
+            }
+          ]
+        },
+        "x": 150.58,
+        "y": -213.11,
+        "z": -307.17
       }
     ],
     "edges": [
@@ -6902,6 +7138,97 @@
         "verified": true
       },
       {
+        "source": "study-drr-hydraulic-holdout",
+        "target": "author-vers3dynamics",
+        "relationship": "USES",
+        "weight": 0.8,
+        "verified": true
+      },
+      {
+        "source": "study-drr-hydraulic-holdout",
+        "target": "concept-dynamic-resonance-rooting",
+        "relationship": "BUILDS_ON",
+        "weight": 0.7,
+        "verified": true
+      },
+      {
+        "source": "study-drr-hydraulic-holdout",
+        "target": "concept-resonance-depth",
+        "relationship": "BUILDS_ON",
+        "weight": 0.7,
+        "verified": true
+      },
+      {
+        "source": "study-drr-hydraulic-holdout",
+        "target": "concept-preregistration",
+        "relationship": "BUILDS_ON",
+        "weight": 0.7,
+        "verified": true
+      },
+      {
+        "source": "study-drr-hydraulic-controls",
+        "target": "author-vers3dynamics",
+        "relationship": "USES",
+        "weight": 0.8,
+        "verified": true
+      },
+      {
+        "source": "study-drr-hydraulic-controls",
+        "target": "concept-dynamic-resonance-rooting",
+        "relationship": "BUILDS_ON",
+        "weight": 0.7,
+        "verified": true
+      },
+      {
+        "source": "study-drr-hydraulic-controls",
+        "target": "concept-resonance-depth",
+        "relationship": "BUILDS_ON",
+        "weight": 0.7,
+        "verified": true
+      },
+      {
+        "source": "study-drr-hydraulic-controls",
+        "target": "concept-feature-selection",
+        "relationship": "BUILDS_ON",
+        "weight": 0.7,
+        "verified": true
+      },
+      {
+        "source": "study-drr-whitened-rooting",
+        "target": "author-vers3dynamics",
+        "relationship": "USES",
+        "weight": 0.8,
+        "verified": true
+      },
+      {
+        "source": "study-drr-whitened-rooting",
+        "target": "concept-dynamic-resonance-rooting",
+        "relationship": "BUILDS_ON",
+        "weight": 0.7,
+        "verified": true
+      },
+      {
+        "source": "study-drr-whitened-rooting",
+        "target": "concept-prewhitening",
+        "relationship": "BUILDS_ON",
+        "weight": 0.7,
+        "verified": true
+      },
+      {
+        "source": "study-drr-whitened-rooting",
+        "target": "concept-lead-lag-analysis",
+        "relationship": "BUILDS_ON",
+        "weight": 0.7,
+        "verified": true
+      },
+      {
+        "source": "study-drr-whitened-rooting",
+        "target": "concept-surrogate-testing",
+        "relationship": "BUILDS_ON",
+        "weight": 0.7,
+        "verified": true
+      },
+      {
         "source": "zenodo-temporal-relocalization",
         "target": "zenodo-location-dynamic-variable",
         "relationship": "EXTENDS",
@@ -7036,6 +7363,38 @@
         "weight": 0.95,
         "verified": true,
         "basis": "The study measures false alarms in the Quant Lab rotation test and compares alternative inference methods."
+      },
+      {
+        "source": "study-drr-hydraulic-holdout",
+        "target": "app-drr-framework",
+        "relationship": "USES",
+        "weight": 0.95,
+        "verified": true,
+        "basis": "The benchmark compares valve classifiers trained with and without features from the DRR framework."
+      },
+      {
+        "source": "study-drr-hydraulic-controls",
+        "target": "app-drr-framework",
+        "relationship": "USES",
+        "weight": 0.95,
+        "verified": true,
+        "basis": "The control study reuses DRR depth descriptors and compares them with matched conventional feature pools."
+      },
+      {
+        "source": "study-drr-hydraulic-controls",
+        "target": "study-drr-hydraulic-holdout",
+        "relationship": "BUILDS_ON",
+        "weight": 0.95,
+        "verified": true,
+        "basis": "The controls reuse stable cycles from the registered hydraulic holdout and preserve its configuration assignments."
+      },
+      {
+        "source": "study-drr-whitened-rooting",
+        "target": "app-drr-framework",
+        "relationship": "USES",
+        "weight": 0.95,
+        "verified": true,
+        "basis": "Both statistics use the DRR engine on the same simulated channels with the same surrogate seed in each trial."
       },
       {
         "source": "zenodo-location-dynamic-variable",
@@ -7234,6 +7593,27 @@
         "verified": false
       },
       {
+        "source": "study-drr-hydraulic-holdout",
+        "target": "zenodo-resonant-friction",
+        "relationship": "BUILDS_ON",
+        "weight": 0.85,
+        "verified": false
+      },
+      {
+        "source": "study-drr-hydraulic-controls",
+        "target": "zenodo-resonant-friction",
+        "relationship": "BUILDS_ON",
+        "weight": 0.85,
+        "verified": false
+      },
+      {
+        "source": "study-drr-whitened-rooting",
+        "target": "zenodo-resonant-friction",
+        "relationship": "BUILDS_ON",
+        "weight": 0.85,
+        "verified": false
+      },
+      {
         "source": "paper-drr-calibrated-2026",
         "target": "zenodo-ions-x",
         "relationship": "CITES",
@@ -7269,6 +7649,27 @@
         "verified": false
       },
       {
+        "source": "study-drr-hydraulic-holdout",
+        "target": "osf-drr",
+        "relationship": "BUILDS_ON",
+        "weight": 0.95,
+        "verified": false
+      },
+      {
+        "source": "study-drr-hydraulic-controls",
+        "target": "osf-drr",
+        "relationship": "BUILDS_ON",
+        "weight": 0.95,
+        "verified": false
+      },
+      {
+        "source": "study-drr-whitened-rooting",
+        "target": "osf-drr",
+        "relationship": "BUILDS_ON",
+        "weight": 0.95,
+        "verified": false
+      },
+      {
         "source": "app-drr-framework",
         "target": "paper-resonant-intelligence",
         "relationship": "BUILDS_ON",
@@ -7298,6 +7699,27 @@
       },
       {
         "source": "study-drr-null-calibration",
+        "target": "paper-resonant-intelligence",
+        "relationship": "BUILDS_ON",
+        "weight": 0.85,
+        "verified": false
+      },
+      {
+        "source": "study-drr-hydraulic-holdout",
+        "target": "paper-resonant-intelligence",
+        "relationship": "BUILDS_ON",
+        "weight": 0.85,
+        "verified": false
+      },
+      {
+        "source": "study-drr-hydraulic-controls",
+        "target": "paper-resonant-intelligence",
+        "relationship": "BUILDS_ON",
+        "weight": 0.85,
+        "verified": false
+      },
+      {
+        "source": "study-drr-whitened-rooting",
         "target": "paper-resonant-intelligence",
         "relationship": "BUILDS_ON",
         "weight": 0.85,
@@ -7955,8 +8377,85 @@
         "verified": false
       },
       {
+        "source": "study-drr-hydraulic-holdout",
+        "target": "paper-drr-calibrated-2026",
+        "relationship": "BUILDS_ON",
+        "weight": 1,
+        "verified": false
+      },
+      {
+        "source": "study-drr-hydraulic-controls",
+        "target": "paper-drr-calibrated-2026",
+        "relationship": "BUILDS_ON",
+        "weight": 0.95,
+        "verified": false
+      },
+      {
+        "source": "study-drr-whitened-rooting",
+        "target": "paper-drr-calibrated-2026",
+        "relationship": "BUILDS_ON",
+        "weight": 1,
+        "verified": false
+      },
+      {
         "source": "study-drr-null-calibration",
         "target": "study-drr-phase-replication",
+        "relationship": "BUILDS_ON",
+        "weight": 0.85,
+        "verified": false
+      },
+      {
+        "source": "study-drr-hydraulic-holdout",
+        "target": "study-drr-phase-replication",
+        "relationship": "BUILDS_ON",
+        "weight": 0.85,
+        "verified": false
+      },
+      {
+        "source": "study-drr-hydraulic-controls",
+        "target": "study-drr-phase-replication",
+        "relationship": "BUILDS_ON",
+        "weight": 0.85,
+        "verified": false
+      },
+      {
+        "source": "study-drr-whitened-rooting",
+        "target": "study-drr-phase-replication",
+        "relationship": "BUILDS_ON",
+        "weight": 0.95,
+        "verified": false
+      },
+      {
+        "source": "study-drr-hydraulic-holdout",
+        "target": "study-drr-null-calibration",
+        "relationship": "BUILDS_ON",
+        "weight": 0.95,
+        "verified": false
+      },
+      {
+        "source": "study-drr-hydraulic-controls",
+        "target": "study-drr-null-calibration",
+        "relationship": "BUILDS_ON",
+        "weight": 0.85,
+        "verified": false
+      },
+      {
+        "source": "study-drr-whitened-rooting",
+        "target": "study-drr-null-calibration",
+        "relationship": "BUILDS_ON",
+        "weight": 0.95,
+        "verified": false
+      },
+      {
+        "source": "study-drr-whitened-rooting",
+        "target": "study-drr-hydraulic-holdout",
+        "relationship": "BUILDS_ON",
+        "weight": 0.85,
+        "verified": false
+      },
+      {
+        "source": "study-drr-whitened-rooting",
+        "target": "study-drr-hydraulic-controls",
         "relationship": "BUILDS_ON",
         "weight": 0.85,
         "verified": false

@@ -85,7 +85,7 @@ place, and `npm test` says so.
 | Room | Channel | What you can do |
 | --- | --- | --- |
 | The Library | Writing, C4 | Read Life of a Line (title page and a pointer to the paperback), the location papers, the research notebook (`docs/MATH_RESEARCH.md`), Resonant Intelligence, and every preprint the atlas credits to Christopher. Switch on the lamp. |
-| The Workbench | Instruments, E4 | Drive the signal generator and watch the oscilloscope, in time or X–Y mode. Drive the resonance plate and watch the sand find its nodal lines. Strike the tuning fork. Read CIRCLE's polygraph, DRR's failed benchmark and the R.A.I.N. Lab card. |
+| The Workbench | Instruments, E4 | Drive the signal generator and watch the oscilloscope, in time or X–Y mode. Drive the resonance plate and watch the sand find its nodal lines. Strike the tuning fork. Read CIRCLE's polygraph, DRR’s comparison of lagged and whitened correlation and the R.A.I.N. Lab card. |
 | The Simulation Room | Worlds, G4 | Inspect the Pine Gap, Lop Nur and Mannahatta dioramas and launch the live sites. Look at the one real Pine Gap frame, labelled as a still. Pick up the person's controller. |
 | The Gallery | Art, C5 | Look closely at the three works in the Art channel, under track lights, with their captions and associated works. Read the Rooms, Cymatics and Signal Lab cards. |
 | The Recording Studio | Music, G3 | Play the two-octave synthesizer, with its five channel keys marked. Put on Green Machine. Patch the loose cable. |
