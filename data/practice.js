@@ -17,6 +17,7 @@ const GH = "https://github.com/topherchris420";
 const rainObservatory = "https://lop-nur-twin.vercel.app/research-intelligence/";
 const DRR_V3 = `${GH}/dynamic-resonance-rooting/blob/1b1ab6b7372d3457c5a2760789f60d2def3dc49d/paper/drr-v3/main.pdf`;
 const DRR_DECEMBER = `${GH}/dynamic-resonance-rooting/blob/11294d8f839320626e6d0663f84a219aec5f610e`;
+const DRR_DEC_9 = `${GH}/dynamic-resonance-rooting/blob/f2e84a719b15824346cf3deada0dd25fdc239a29`;
 const DRR_DEC_8 = `${GH}/dynamic-resonance-rooting/blob/983f30b6d7bf1ca70a286ca83bcb868fef29e074`;
 
 const channels = [
@@ -222,6 +223,8 @@ const works = [
       { label: "Try the Long memory lab", href: "https://dynamic-resonance-rooting.vercel.app/?rhythm=0&statistic=whitened#lab" },
       { label: "Find the delay in a private CSV", href: "https://dynamic-resonance-rooting.vercel.app/assets/web-demo/csv-lab.html#first-experiment" },
       { label: "Read the whitened correlation study", href: `${DRR_DEC_8}/docs/whitened-rooting.md` },
+      { label: "Read the alpha validation and forecast protocol", href: `${DRR_DEC_9}/experiments/alpha_validation/README.md` },
+      { label: "Inspect the circular-surrogate speedup", href: `${DRR_DEC_9}/docs/circular-surrogates.md` },
       { label: "Inspect the hydraulic holdout", href: `${DRR_DEC_8}/experiments/hydraulic_holdout/REPORT.md` },
       { label: "Compare the stable-cycle controls", href: `${DRR_DEC_8}/experiments/hydraulic_depth_controls/README.md` },
       { label: "Read the AI-led replication", href: `${DRR_DECEMBER}/docs/phase-linkage-comparison.md#ai-led-computational-replication` },
@@ -285,6 +288,7 @@ const works = [
     evidence: [
       { label: "Open the twin", href: "https://lop-nur-twin.vercel.app/" },
       { label: "Read the evidence without 3D", href: "https://lop-nur-twin.vercel.app/analysis" },
+      { label: "Try Read & Respond", href: "https://lop-nur-twin.vercel.app/read-respond" },
       { label: "Open the ECHO exhibition", href: "https://rainlabteam.vercel.app/life" },
       { label: "Repository", href: `${GH}/lop-nur-twin` },
     ],
@@ -409,7 +413,8 @@ const dispatch = [
   { work: "drr", receipt: "Read the whitened correlation study", note: "Can a sensor’s own memory make a delay point backwards? See how often each method recovered the planted delay." },
   { work: "coherence-depth", receipt: "Read the corrected manuscript", note: "Read the correction, then reproduce the finite filtering result." },
   { work: "pine-gap", receipt: "Play Christopher’s San Fierro story", note: "Follow Christopher’s case in the browser and carry the findings into Pine Gap." },
-  { work: "lop-nur", title: "ECHO’s Evidence Gallery", receipt: "Open the ECHO exhibition", note: "Trace the simulated fly’s collision repair from the map to the evidence." },
+  { work: "lop-nur", title: "Read & Respond", receipt: "Try Read & Respond", note: "Replay a simulated fly’s escape with and without a virtual pulse, then download both traces to check offline." },
+  { title: "DRR: The next forecast", href: `${DRR_DEC_9}/experiments/alpha_validation/README.md`, note: "The historical replay fell short. A separate prospective record starts with a timestamped January 2027 forecast." },
   {
     title: "HumanTouch",
     href: "https://huggingface.co/spaces/ciaochris/HumanTouch",
