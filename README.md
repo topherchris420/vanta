@@ -12,6 +12,14 @@ If something catches your interest, I'd love to hear about it. You can find me o
 
 *Five notes. One chord.*
 
+## What Sound Leaves Behind
+
+An admission ticket unfolds into a paper theater. At the piano, I play five notes and wait to hear what the canary will do.
+
+[![Watch What Sound Leaves Behind. Christopher at the paper piano, with a Pordenone postcard on the studio wall.](public/films/what-sound-leaves-behind.jpg)](https://mitpress.vercel.app/films/what-sound-leaves-behind.mp4)
+
+[Watch the 30-second Vers3Dynamics film](https://mitpress.vercel.app/films/what-sound-leaves-behind.mp4) · [Download the MP4](https://github.com/topherchris420/vanta/raw/refs/heads/main/public/films/what-sound-leaves-behind.mp4)
+
 ## From the lab bench
 
 The [recent work shelf](https://mitpress.vercel.app/#lab-dispatch) links directly to the projects. [Read the December 8 DRR whitened correlation study](https://github.com/topherchris420/dynamic-resonance-rooting/blob/983f30b6d7bf1ca70a286ca83bcb868fef29e074/docs/whitened-rooting.md), [read the corrected Coherence Depth manuscript](https://github.com/topherchris420/lop-nur-twin/tree/1cebca3315c9d1c57c62e509c4154e56e8cd3a40/docs/manuscripts/coherence-depth), [play Christopher’s San Fierro story](https://geotwn.vercel.app/?chapter=san-fierro&story=full), [explore ECHO’s evidence gallery](https://rainlabteam.vercel.app/life), or [try HumanTouch](https://huggingface.co/spaces/ciaochris/HumanTouch).
