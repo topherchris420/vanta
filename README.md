@@ -14,9 +14,12 @@ If something catches your interest, I'd love to hear about it. You can find me o
 
 ## What Sound Leaves Behind
 
-An admission ticket unfolds into a paper theater. At the piano, I play five notes and wait to hear what the canary will do.
+Five notes open a paper lab. Sound arranges grains into a pattern, a simulated fruit fly turns from a looming shadow, and Dynamic Resonance Rooting asks which signal moved first. A canary gets the last two notes. I get the last line, on a writer’s proof for HumanTouch.
 
-[![Watch What Sound Leaves Behind. Christopher at the paper piano, with a Pordenone postcard on the studio wall.](public/films/what-sound-leaves-behind.jpg)](https://mitpress.vercel.app/films/what-sound-leaves-behind.mp4)
+<a href="https://mitpress.vercel.app/films/what-sound-leaves-behind.mp4"><picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="public/films/what-sound-leaves-behind.jpg">
+  <img src="public/films/what-sound-leaves-behind.gif" alt="Watch What Sound Leaves Behind. Christopher plays a paper piano beneath a postcard of Pordenone." width="600">
+</picture></a>
 
 [Watch the 30-second Vers3Dynamics film](https://mitpress.vercel.app/films/what-sound-leaves-behind.mp4) · [Download the MP4](https://github.com/topherchris420/vanta/raw/refs/heads/main/public/films/what-sound-leaves-behind.mp4)
 
