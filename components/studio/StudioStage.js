@@ -132,8 +132,14 @@ export default function StudioStage({
       drag.id = null;
       host.releasePointerCapture?.(event.pointerId);
       const quick = performance.now() - drag.time < 600;
-      if (drag.moved < 8 && quick) {
-        const object = studio.pick(toNdc(event).x, toNdc(event).y);
+      if (event.type !== "pointercancel" && drag.moved < 8 && quick) {
+        const { x, y } = toNdc(event);
+        const note = controlsRef.current && studio.pickMobile(x, y);
+        if (note) {
+          call("onMobileNote", note);
+          return;
+        }
+        const object = studio.pick(x, y);
         call("onPick", object);
       }
     };

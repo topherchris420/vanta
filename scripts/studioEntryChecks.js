@@ -54,6 +54,7 @@ const base = (process.argv[2] || "http://localhost:3000").replace(/\/$/, "");
     const root = page.locator("[data-studio-root]");
     assert.equal(await root.getAttribute("data-webgl"), "pending");
     assert.equal(await root.getAttribute("data-phase"), "intro");
+    assert.match(await root.evaluate(el => getComputedStyle(el).backgroundImage), /studio\/opening\.webp/);
     assert.ok(queued.length > 0, "at least one lazy 3D script is deliberately held");
     release();
 

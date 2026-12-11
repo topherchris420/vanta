@@ -6,11 +6,13 @@ import practice from "../data/practice";
 import SearchEngine from "../lib/research/searchEngine";
 import studioContent from "../lib/studio/content";
 import terminalModel from "../lib/studio/terminal";
+import hallNotes from "../lib/studio/hallNotes";
 import quality from "../lib/studio/quality";
 import instruments from "../lib/studio/instruments";
 import { isMobileDevice, prefersReducedMotion, supportsWebGL } from "../lib/runtimeCapabilities";
 import useStudioAudio from "../hooks/useStudioAudio";
 import useRecording from "../hooks/useRecording";
+import StudioLight from "../components/studio/StudioLight";
 import StudioIntro from "../components/studio/StudioIntro";
 import StudioHud from "../components/studio/StudioHud";
 import StudioIndex from "../components/studio/StudioIndex";
@@ -32,6 +34,7 @@ const { TIERS, initialTier } = quality;
 const { CHLADNI_MODES, SYNTH_DEFAULTS, normalizeSynth, midiToFrequency } = instruments;
 
 const FOUND_KEY = "vanta:studio:found:v1";
+const MOBILE_VOICES = hallNotes.voices(practice.channels);
 const PRESS_POSITION = [-3.12, 2, 0.54];
 const description =
   "A walkable studio built from Christopher Woodyard's portfolio: a library, a workbench, a simulation room, a gallery, and a recording studio, one for each of Vanta's five channels.";
@@ -65,6 +68,7 @@ export default function Studio({ documents, notes }) {
   const [webgl, setWebgl] = useState("pending");
   const [apiReady, setApiReady] = useState(false);
   const [tierId, setTierId] = useState(null);
+  const [night, setNight] = useState(false);
   const [avatarView, setAvatarView] = useState(true);
   const [tierChoice, setTierChoice] = useState("auto");
   const [phase, setPhase] = useState("intro");
@@ -201,6 +205,9 @@ export default function Studio({ documents, notes }) {
 
   /* --------------------------------------------- state into the scene */
 
+  useEffect(() => {
+    api()?.setNight(night);
+  }, [night, apiReady, live]);
   useEffect(() => {
     api()?.setChord(chord ? chord.channelIds : null);
   }, [chord, apiReady, live]);
@@ -612,6 +619,19 @@ export default function Studio({ documents, notes }) {
     }
   }, [audio, zone, content, announce, panelId, impression, printChord, recording.playing]);
 
+  const mobileAvailable = live && canWalk && zone?.id === "hall";
+  const playMobile = useCallback((id) => {
+    const voice = MOBILE_VOICES.find(item => item.id === id);
+    if (!mobileAvailable || !voice) return;
+    const scene = apiRef.current;
+    const name = voice.note + " · " + zonesById.get(id).name;
+    audio.releaseStrums();
+    scene.strikeChimes([id]);
+    sound({ id: "mobile", name, channelIds: [id], frequencies: [voice.frequency] },
+      { position: scene.mobilePosition(id) });
+    announce(name + ". " + voice.frequency + " Hz.");
+  }, [mobileAvailable, zonesById, audio, sound, announce]);
+
   const selectOverlay = useCallback((name, open) => {
     setOverlays((current) => {
       const next = { map: false, index: false, help: false, found: false };
@@ -644,6 +664,10 @@ export default function Studio({ documents, notes }) {
         return;
       }
       if (typing || !canWalk) return;
+      if (mobileAvailable && /^[1-5]$/.test(event.key)) {
+        if (!event.repeat) playMobile(MOBILE_VOICES[Number(event.key) - 1].id);
+        return;
+      }
       const onButton = event.target instanceof HTMLElement && /^(BUTTON|A)$/.test(event.target.tagName);
       if ((event.key === "e" || event.key === "E" || (event.key === "Enter" && !onButton)) && target) {
         event.preventDefault();
@@ -654,7 +678,7 @@ export default function Studio({ documents, notes }) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [desktop, overlays, panelId, tourIndex, canWalk, target, live, fallback, closePanel, closeIndex, endTour, openObject, selectOverlay]);
+  }, [desktop, overlays, panelId, tourIndex, canWalk, target, live, fallback, closePanel, closeIndex, endTour, openObject, selectOverlay, mobileAvailable, playMobile]);
 
   const stageEvents = {
     onReady: (scene) => {
@@ -682,6 +706,7 @@ export default function Studio({ documents, notes }) {
       }
     },
     onTarget: setTarget,
+    onMobileNote: playMobile,
     onPick: (object) => {
       if (phase !== "studio" || !object || desktop || overlayOpen) return;
       if (mode === "walk" || mode === "panel" || mode === "tour") openObject(object.id);
@@ -717,6 +742,7 @@ export default function Studio({ documents, notes }) {
     discoveries: found,
   };
 
+  const lightControl = !fallback && <StudioLight night={night} onChange={setNight} />;
   const soundControl = (
     <SoundControl soundEnabled={audio.soundEnabled} soundAvailable={audio.soundAvailable} onToggle={onSoundToggle} />
   );
@@ -726,6 +752,7 @@ export default function Studio({ documents, notes }) {
       className={styles.studio}
       data-studio-root=""
       data-phase={phase}
+      data-night={night}
       data-mode={mode}
       data-webgl={webgl}
       data-panel={panelObject ? "true" : "false"}
@@ -769,6 +796,7 @@ export default function Studio({ documents, notes }) {
           <StudioIntro
             onEnter={enter}
             onTour={startTour}
+            lightControl={lightControl}
             soundControl={soundControl}
             webgl={webgl}
             entering={enterRequested && webgl === "pending"}
@@ -780,8 +808,11 @@ export default function Studio({ documents, notes }) {
             zone={zone}
             chord={chord}
             target={target}
+            mobileVoices={mobileAvailable ? MOBILE_VOICES : null}
+            onMobileNote={playMobile}
             interactLabel={target?.verb}
             onInteract={() => target && openObject(target.id)}
+            lightControl={lightControl}
             soundControl={soundControl}
             discoveries={found}
             totalDiscoveries={layout.discoveries.length}

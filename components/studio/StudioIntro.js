@@ -3,9 +3,10 @@ import HorizonMark from "../HorizonMark";
 
 // The first screen: the room, dimly lit, behind three plain choices. It asks
 // for nothing and plays nothing; it is gone the moment a choice is made.
-export default function StudioIntro({ onEnter, onTour, soundControl, webgl, entering }) {
+export default function StudioIntro({ onEnter, onTour, lightControl, soundControl, webgl, entering }) {
   return (
     <section className={styles.intro} aria-labelledby="studio-title" data-webgl={webgl}>
+      {lightControl}
       <div className={styles.introInner}>
         <p className={styles.introLabel}>
           <HorizonMark className={styles.introMark} />

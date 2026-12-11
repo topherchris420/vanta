@@ -82,6 +82,9 @@ export default function StudioHud({
   target,
   interactLabel,
   onInteract,
+  mobileVoices,
+  onMobileNote,
+  lightControl,
   soundControl,
   discoveries,
   totalDiscoveries,
@@ -131,6 +134,7 @@ export default function StudioHud({
           )}
         </p>
         <div className={styles.hudControls}>
+          {lightControl}
           {soundControl}
           {canMap && (
             <button type="button" className={styles.hudButton} aria-pressed={panels.map} onClick={() => onToggle("map")}>
@@ -152,6 +156,21 @@ export default function StudioHud({
           </button>
         </div>
       </header>
+
+      {mobileVoices && (
+        <div className={styles.mobileKeys} role="group" aria-label="Play the hanging mobile">
+          <span>Play the mobile</span>
+          {mobileVoices.map(({ id, note, frequency }, i) => (
+            <button type="button" key={id} onClick={() => onMobileNote(id)}
+              title={note + " · " + frequency + " Hz · " + (i + 1)}
+              aria-label={"Play " + note + " on the mobile"}
+              aria-keyshortcuts={String(i + 1)}
+              data-lit={chord?.channelIds.includes(id) || false}>
+              {note}
+            </button>
+          ))}
+        </div>
+      )}
 
       {showPrompt && target && (
         <AnchoredPrompt apiRef={apiRef} label={interactLabel} onInteract={onInteract} touch={touch} />
@@ -176,6 +195,7 @@ export default function StudioHud({
             <div><dt>Walk</dt><dd>W A S D or the arrow keys; Shift to hurry. On a phone, the pad.</dd></div>
             <div><dt>Look</dt><dd>Drag anywhere on the room.</dd></div>
             <div><dt>Use</dt><dd>Click or tap what you want, or press E for what is in front of you.</dd></div>
+            <div><dt>Play</dt><dd>In the Hall, tap a hanging shape or press 1 to 5. Watch its note on the monitor. Turn sound on to hear it.</dd></div>
             <div><dt>Leave</dt><dd>Escape, or Back to the studio, always returns you to your feet.</dd></div>
             <div><dt>Lost?</dt><dd>The map sends you to any room; the index lists everything as text.</dd></div>
           </dl>
