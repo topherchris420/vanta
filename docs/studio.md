@@ -7,7 +7,24 @@ are unchanged and work without it. The studio is one more way in.
 
 ![Chrisw reading at the desk beneath the five-piece enamel mobile, with a terrace maple beyond the glass.](screenshots/studio/entrance.webp)
 
-Four brass pivots carry the five enamel shapes above the Hall. Their motion pauses with reduced motion enabled. Potted maples on the north and west terraces frame the lake from the Hall and Library.
+Choose **After dark** at the door or inside the studio. The moon rises over the lake,
+the hills go dark, and the reading lamps pick out the desk and the bookshelves.
+The switch returns you to afternoon light without moving you.
+
+![Moonlight through the north windows, with Chrisw reading at the desk.](screenshots/studio/nocturne.webp)
+
+## Play the Hall
+
+Tap the enamel shapes above the desk, use the five note buttons, or press **1** through
+**5**. Each shape plays one room's pitch, from the Recording Studio's G3 to the
+Gallery's C5. Try **3** and watch the Workbench's E4 travel across the monitor.
+The curve on the oak floor is the same drawing the Chord Press makes for that note.
+
+![E4 on the hanging mobile, the monitor and the Hall floor.](screenshots/studio/mobile-notes.webp)
+
+The studio opens in silence. Turn on **Sound** to hear each note from its position
+above the desk. Reduced motion holds the brass pivots and lake still, switches the
+lighting immediately, and keeps the note and its drawing visible.
 
 ## The audit
 
@@ -89,7 +106,7 @@ place, and `npm test` says so.
 | The Simulation Room | Worlds, G4 | Inspect the Pine Gap, Lop Nur and Mannahatta dioramas and launch the live sites. Look at the one real Pine Gap frame, labelled as a still. Pick up the person's controller. |
 | The Gallery | Art, C5 | Look closely at the three works in the Art channel, under track lights, with their captions and associated works. Read the Rooms, Cymatics and Signal Lab cards. |
 | The Recording Studio | Music, G3 | Play the two-octave synthesizer, with its five channel keys marked. Put on Green Machine. Patch the loose cable. |
-| The Hall | rest | Sit at the computer. Play the Chord Press and take home a print. Read the Now card. |
+| The Hall | rest | Play the hanging mobile. Sit at the computer. Take home a print from the Chord Press. Read the Now card. |
 | Event Horizon Archive | rest | Change its index model, then cross into the atlas. |
 
 Each room's pendant lamp hangs one wavelength of the room's note below the ceiling
@@ -296,6 +313,8 @@ node scripts/studioBrowserChecks.js http://localhost:3000
 node scripts/studioBrowserChecks.js http://localhost:3000 --no-webgl
 node scripts/studioBrowserChecks.js http://localhost:3000 --reduced-motion
 node scripts/studioBrowserChecks.js http://localhost:3000 --mobile
+node scripts/studioEntryChecks.js http://localhost:3000
+node scripts/studioHallChecks.js http://localhost:3000
 ```
 
 The browser checks cover the intro, walking and collision, the prompt, the computer and
@@ -303,6 +322,10 @@ its sandbox, the atlas window, the instruments with and without sound, the conse
 contract, the threads, the chord, the record, the archive, the map, the tour, horizontal
 overflow, and page errors. They run on the Light tier and wait on positions rather than
 timings, because software rendering can manage only a frame or two a second.
+
+The Hall check taps the rendered shapes, plays the keyboard and touch controls,
+checks the oscillator frequency after consent, switches between light settings and
+checks the swing and light print with motion both enabled and reduced.
 
 After changing the walls, worktops or static furniture, run the surface-contact bake
 against an up-to-date build or development server. It reads the actual static triangle
