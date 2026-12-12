@@ -169,6 +169,7 @@ export default function SecondHearing() {
       <footer className={styles.footer}>
         <p>In the early 1300s, John of Morigny wrote about misreading some of his own visions. This piece borrows a question from that account: what changes when you revisit an experience with a different kind of attention? It’s a reflection, not a test of perception or a recreation of his practice.</p>
         <a href="https://esoteric.msu.edu/VolumeIII/pdf-folder/MorignyIntro.pdf#page=2">Read the editors’ introduction to John’s account (PDF)</a>
+        <p>Continue in the Listening Room: <a href="/returning-note">The Returning Note</a>.</p>
       </footer>
       <ExperimentNext href="/second-hearing" />
     </main>
