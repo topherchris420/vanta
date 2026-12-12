@@ -1,0 +1,30 @@
+.page{min-height:100vh;background:#eee9d6;color:#242d24;padding:clamp(20px,5vw,72px);font-family:Georgia,serif;line-height:1.55}
+.nav,.header,.card,.footer{max-width:43rem;margin-inline:auto}
+.nav{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font:0.87rem system-ui,sans-serif}
+.page a{color:#375240;text-decoration:underline;text-underline-offset:.22em}
+.header{padding-block:clamp(2rem,6vw,4rem) 2rem}
+.header h1{font-size:clamp(2.5rem,8vw,5rem);line-height:1.02;font-weight:400;letter-spacing:-.045em;margin:.4rem 0}
+.kicker{font:700 .7rem/1.5 system-ui,sans-serif;letter-spacing:.19em;color:#4d614e}
+.card{position:relative;box-sizing:border-box;padding:clamp(18px,5vw,42px);background:#fbf6e7;border:1px solid #8b9075;border-top:5px solid #899773}
+.card h2{font-size:clamp(1.6rem,4vw,2.7rem);font-weight:400;line-height:1.15;margin:.4rem 0 1rem}
+.controls,.choices{display:flex;flex-wrap:wrap;gap:.65rem}
+.card button,.choices label{border:1px solid #68725e;background:transparent;color:#263a2b;border-radius:2px;padding:.55rem .85rem;min-height:44px;font:inherit;cursor:pointer}
+.card button[aria-pressed=true],.card .primary{background:#344e3c;color:#fff9e9}
+.play,.card audio,.card details{margin-block:1rem}
+.card audio{display:block;width:100%;max-width:24rem}
+.card audio[hidden]{display:none}
+.card fieldset{border:0;min-width:0;margin:1.2rem 0 0;padding:0}
+.card legend{padding:0;margin-bottom:.6rem}
+.choices label{display:inline-flex;align-items:center;gap:.35rem;box-sizing:border-box}
+.choices label:has(input:checked){background:#e3ebd8}
+.strip{margin-block:.75rem;border-inline-start:2px solid #899773;padding-inline-start:.7rem}
+.strip h3{font-size:.9rem;margin:0 0 .25rem}
+.strip ol{display:flex;gap:.55rem;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+.strip li{padding:0 .4rem;background:#eee9d6;font-size:.85rem}
+.responses{margin-block:1.2rem}
+.responses div{border-bottom:1px solid #d2d4c2;padding:.45rem 0}
+.responses dt{font-weight:700}
+.responses dd{margin:0}
+.privacy,.footer{font:0.85rem/1.55 system-ui,sans-serif;color:#4a5345}
+.footer{margin-top:1.7rem}
+.page :focus-visible{outline:2px solid #933f22;outline-offset:3px}

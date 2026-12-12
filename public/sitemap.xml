@@ -26,6 +26,11 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://mitpress.vercel.app/returning-note</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://mitpress.vercel.app/seventy-two</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
