@@ -1,0 +1,48 @@
+.discovery {
+  margin-block: 1.1rem;
+  color: #f1e4c7;
+  background: #211d17;
+  border: 1px solid #84704c;
+  border-radius: 5px;
+  padding: 0 .8rem;
+}
+.discovery summary { cursor: pointer; padding: .75rem 0; min-height: 44px; }
+.discovery summary:focus-visible, .discovery button:focus-visible, .discovery a:focus-visible {
+  outline: 2px solid #ffdd91;
+  outline-offset: 3px;
+}
+.board { display: flex; flex-wrap: wrap; gap: .5rem; }
+.board button {
+  min-height: 44px;
+  padding: .4rem .8rem;
+  background: #382b19;
+  color: #fbebc6;
+  border: 1px solid #bda26a;
+  border-radius: 4px;
+  font: inherit;
+  cursor: pointer;
+}
+.plate { display: block; width: 100%; height: auto; }
+.plate text { fill: #f6e1ae; text-anchor: middle; font: 12px system-ui, sans-serif; }
+.face { fill: #42351f; stroke: #b79a61; stroke-width: 2; }
+.engraving { fill: none; stroke: #a28857; }
+.guide { fill: none; stroke: #c9af78; stroke-dasharray: 2 5; }
+.cable { fill: none; stroke: #181410; stroke-width: 9; stroke-linecap: round; }
+.jack { fill: #322617; stroke: #d5b877; stroke-width: 2; }
+.socket { fill: #14100d; }
+.plug { stroke: #e0bc6b; stroke-width: 5; stroke-linecap: round; }
+.signal {
+  fill: none;
+  stroke: #ffdb83;
+  stroke-width: 3;
+  stroke-linecap: round;
+  animation: wire-answer .82s ease-out both;
+}
+@keyframes wire-answer {
+  from { stroke-dasharray: 0 100; }
+  to { stroke-dasharray: 100 0; }
+}
+@media (prefers-reduced-motion: reduce) { .signal { animation: none; } }
+.note, .reveal p { margin: .7rem 0; line-height: 1.55; }
+.reveal { display: grid; gap: .45rem; margin-bottom: .95rem; }
+.reveal a { color: #ffdf9a; text-decoration: underline; text-underline-offset: .2em; }
