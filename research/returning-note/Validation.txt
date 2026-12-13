@@ -1,0 +1,57 @@
+RN-1 | PRIVATE REVIEW | 2026-12-13 | SYNTHETIC AND SCRIPTED TESTS ONLY
+Python 3.12.16
+v24.24.0
+Chromium 158.0.8127.0
+353656c9ad3e1e92d612b3fc6104338a6277fdaffc310587a14077a15b8092ae  Returning-Note.html
+✔ PR 100 reference PCM, excluding WAV headers (35.220059ms)
+✔ all 12 contours, levels, durations and exact repetition (500.775524ms)
+✔ blocked shuffle preserves exposure and variable assignments (45.98129ms)
+✔ incomplete responses refused and output contains only listed fields (0.358077ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 687.074452
+test_batch_refuses_duplicates (test_analysis.Endpoint.test_batch_refuses_duplicates) ... ok
+test_control_subtraction (test_analysis.Endpoint.test_control_subtraction) ... ok
+test_invalid_documents (test_analysis.Endpoint.test_invalid_documents) ... ok
+test_roundtrip (test_analysis.Endpoint.test_roundtrip) ... ok
+test_seeded_calibration (test_analysis.Endpoint.test_seeded_calibration) ... ok
+test_size_and_assurance (test_analysis.Endpoint.test_size_and_assurance) ... ok
+test_switch_repetition_and_baseline (test_analysis.Endpoint.test_switch_repetition_and_baseline) ... ok
+test_t_reference (test_analysis.Endpoint.test_t_reference) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.516s
+
+OK
+{
+  "version": "RN-1-review",
+  "valid": 1
+}
+PASS full-length Web Audio consent, stop, hiding, page exit, 36 response gates, opt-in, validation, no network/storage
+PASS simulated clock including decline and completion without export
+Listener contrast | two-sided alpha .05 | hypothetical effects
+dz     N80   N90   power at planned N
+0.15    351   469   0.36824
+0.20    199   265   0.58084
+0.25    128   171   0.77185
+0.30     90   119   0.90076
+0.35     67    88   0.96614
+0.40     52    68   0.99105
+0.50     34    44   0.99972
+Minimum N = 119, previous N power = 0.898315
+Usable export probability | attempts for expectation | cap for >=95% attainment | P(hit)
+0.60   199   218   0.95479
+0.70   170   185   0.95951
+0.80   149   159   0.95459
+0.90   133   139   0.96335
+1.00   119   119   1.00000
+SYNTHETIC ONLY | 5000 cohorts per scenario | N=119 | seed 9281
+{"true_mean": 0.0, "estimated_mean": -0.000264, "pooled_sd": 0.357341, "implied_dz": 0.0, "rejection_rate": 0.0462, "mcse": 0.002969, "coverage95": 0.9538, "nct_reference": 0.05}
+{"true_mean": 0.07, "estimated_mean": 0.069866, "pooled_sd": 0.356833, "implied_dz": 0.19617, "rejection_rate": 0.563, "mcse": 0.007015, "coverage95": 0.953, "nct_reference": 0.564592}
+{"true_mean": 0.11, "estimated_mean": 0.109963, "pooled_sd": 0.355971, "implied_dz": 0.309014, "rejection_rate": 0.921, "mcse": 0.003815, "coverage95": 0.954, "nct_reference": 0.916732}
+{"true_mean": -0.11, "estimated_mean": -0.11033, "pooled_sd": 0.355925, "implied_dz": -0.309054, "rejection_rate": 0.9174, "mcse": 0.003893, "coverage95": 0.9554, "nct_reference": 0.916798}

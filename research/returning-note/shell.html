@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@HASH@'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>The Returning Note · Research preview</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f6efdf;--muted:#bccdc5;--gold:#edc684;--line:#40554e;--deep:#0b1e1c}
+body{margin:0;background:radial-gradient(ellipse at 15% 0,#173630,transparent 60%),var(--deep);min-height:100vh;color:var(--ink);font:17px/1.52 system-ui,sans-serif}
+main{width:min(100% - 36px,760px);margin:auto;padding:clamp(20px,4vw,46px) 0}
+header,footer,.actions,.position{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{font-size:14px;color:var(--muted)}
+header{border-bottom:1px solid var(--line);padding-bottom:16px}
+.brand,.kicker{font-weight:600;font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold)}
+.mast{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:26px 0}
+h1,h2{font:normal clamp(35px,7vw,66px)/1.08 Georgia,serif;margin:0;letter-spacing:-.04em}
+em{font-weight:400;color:var(--gold)}
+svg{width:21%;flex-shrink:0}
+article{border:1px solid var(--line);background:#102823;padding:clamp(18px,4vw,38px);border-radius:5px;box-shadow:0 12px 55px #0002}
+h2{font-size:clamp(29px,5vw,40px);margin:12px 0 18px}
+h2:focus{outline:0}
+p{margin:0 0 15px}
+label{display:flex;gap:12px;cursor:pointer;align-items:flex-start;margin:20px 0}
+input{width:21px;height:21px;margin:3px 0 0;flex-shrink:0;accent-color:var(--gold)}
+button{border:1px solid #80958b;background:transparent;color:var(--ink);font:600 16px system-ui;padding:13px 20px;border-radius:4px;min-height:48px;cursor:pointer}
+button.primary{background:var(--gold);color:#122522;border-color:var(--gold)}
+button:hover:enabled{background:var(--ink);color:var(--deep)}
+button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid #a6e8f0;outline-offset:4px}
+.actions{margin-top:24px;justify-content:flex-start}
+.choices button{flex:1}
+small,.soft{font-size:15px;color:var(--muted)}
+footer{padding-top:18px}
+#stop{color:var(--ink);padding:10px 14px;font-size:14px}
+progress{display:block;width:100%;height:5px;accent-color:var(--gold);margin:12px 0 30px}
+@media(max-width:540px){body{font-size:16px}.mast{padding:21px 0}.actions button{flex:1 0 100%}header{gap:6px}h1{font-size:clamp(30px,8vw,42px)}footer{gap:7px}}
+</style>
+</head>
+<body><main>
+<header><span class="brand">Vers3Dynamics &nbsp; / &nbsp; CRRU</span><span>Private review &nbsp; · &nbsp; No enrollment</span></header>
+<div class="mast"><h1>The <em>Returning</em> Note</h1>
+<svg viewBox="-80 -48 160 96" aria-hidden="true" fill="none" stroke="#edc684" stroke-width=".8">@LINES@</svg></div>
+<article id="panel"><noscript>Enable JavaScript locally to review this edition. Nothing has been recorded.</noscript></article>
+<footer><span>Listening Room &nbsp; / &nbsp; RN-1 &nbsp; · &nbsp; Offline</span><button hidden id="stop">Stop and erase</button></footer>
+</main>
+<script>@SCRIPT@</script>
+</body></html>
