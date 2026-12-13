@@ -95,7 +95,7 @@ if (flags.includes("reduced-motion")) flags.push("reduced");
   await page.hover("#interval-provenance button");
   await page.waitForTimeout(300);
   const chordRail = (await rail()).filter((item) => item.chord).map((item) => item.label);
-  assert.deepEqual(chordRail, ["01Writing", "02Instruments", "03Worlds"]);
+  assert.deepEqual(chordRail, ["01 / C4Writing", "02 / E4Instruments", "03 / G4Worlds"]);
   assert.match(await consoleText(), /Provenance.*3 notes/);
   assert.equal((await audio()).contexts, 0);
   console.log("ok thread preview lights chord:", chordRail.join(", "), "|", await consoleText());

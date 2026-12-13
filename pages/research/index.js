@@ -10,6 +10,7 @@ import curatedKnowledgeData from "../../data/research/curatedKnowledge.json";
 import ResearchDetails from "../../components/research/ResearchDetails";
 import ErrorBoundary from "../../components/ErrorBoundary";
 import HorizonMark from "../../components/HorizonMark";
+import OrbitMap from "../../components/research/OrbitMap";
 import ShareTags from "../../components/ShareTags";
 
 const ResearchGraphNoSSR = dynamic(
@@ -46,6 +47,7 @@ export default function ResearchExplorer() {
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
   const [showSaved, setShowSaved] = useState(false);
   const [wideViewport, setWideViewport] = useState(false);
+  const [mapMode, setMapMode] = useState("chart");
   const [notice, setNotice] = useState("");
   const [shareFallback, setShareFallback] = useState("");
   const [hoveredDocId, setHoveredDocId] = useState(null);
@@ -634,11 +636,18 @@ export default function ResearchExplorer() {
           <div className={styles.mapCaption}>
             <span className={styles.eyebrow}>The space between ideas</span>
             <p>
-              Drag to orbit. Scroll to zoom. Select a node to follow its
-              connections.
+              {mapMode === "3d" ? "Drag to orbit, scroll to zoom, or select a node." :
+                "Choose a node to bring its catalog connections into view."}
             </p>
           </div>
-          {graph.nodes.length ? (
+          {graph.nodes.length > 0 && (
+            <div className={styles.mapModes} role="group" aria-label="Map display">
+              <button type="button" aria-pressed={mapMode === "chart"} onClick={() => setMapMode("chart")}>Star chart</button>
+              <button type="button" aria-pressed={mapMode === "3d"} onClick={() => setMapMode("3d")}>3D graph</button>
+            </div>
+          )}
+          {graph.nodes.length ? (mapMode === "chart" ?
+            <OrbitMap graph={graph} selectedId={session.node || null} onSelectNode={inspectNode} /> :
             <ErrorBoundary className={styles.graphContainer}>
               {(wideViewport || session.view === "map") && (
                 <ResearchGraphNoSSR

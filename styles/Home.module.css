@@ -2726,3 +2726,78 @@
   .finderResults span { font-size: .58rem; }
   .finderResults strong { font-size: .95rem; }
 }
+
+/* Visual edition: the instrument opens the page; the studio photo is a second act. */
+.signalHero {
+  --hero-pad-top: clamp(6.5rem, 14svh, 9.4rem);
+  --hero-pad-bottom: clamp(3rem, 7svh, 5.5rem);
+  --hero-type: clamp(3.5rem, 6.5vw, 7rem);
+  grid-template-columns: minmax(0, .89fr) minmax(0, 1.11fr);
+  grid-template-areas: "head stage" "copy stage" "cue stage";
+  grid-template-rows: auto auto 1fr;
+  min-height: min(47rem, 100svh);
+  background: radial-gradient(ellipse at 68% 50%, #111a19, transparent 51%);
+}
+.signalTitle { text-transform: none; line-height: .88; letter-spacing: -.065em; }
+.signalTitle span + span {
+  color: #f4d3a2; -webkit-text-stroke: 0;
+  font-family: Georgia, serif; font-weight: 400; font-style: italic;
+  letter-spacing: -.055em;
+}
+.heroHead { align-self: end; }
+.heroStage { min-height: min(34rem, 65svh); max-height: none; }
+.displayPedestal { border-color: transparent; background: #080e0e; }
+.displayPedestal:is(:hover,:focus-within) { transform: none; border-color: #374741; }
+.displayPedestal::before { display: none; }
+.archiveReticle { position: absolute; inset: 5% 5%; width: 90%; height: 90%; fill: none; stroke: #d3eed76b; pointer-events: none; }
+.displayPedestalCaption { top: 1rem; left: 1.15rem; }
+.displayPedestalHud { left: .85rem; right: .85rem; bottom: .62rem; }
+.displayPedestalSwatch { min-width: 2.75rem; min-height: 2.75rem; }
+.displayPedestalSwatchActive { transform: none; }
+.displayPedestalCanvas[data-webgl="fallback"][data-model="1"] { background-image: url("/event-horizon-1.webp"); }
+.displayPedestalCanvas[data-webgl="fallback"][data-model="2"] { background-image: url("/event-horizon-2.webp"); }
+.displayPedestalCanvas[data-webgl="fallback"][data-model="3"] { background-image: url("/event-horizon-3.webp"); }
+.archiveEntry { position: absolute; z-index: 4; bottom: 1.1rem; right: 1.2rem; color: var(--signal); }
+.editionCue { grid-area: cue; align-self: end; justify-self: start; font: 600 .73rem/1.2 var(--font-mono); letter-spacing: .1em; text-decoration: none; text-transform: uppercase; color: var(--muted); padding-block: .6rem; }
+.editionCue span { margin-left: .65em; color: var(--signal); }
+.editionPractice {
+  display: grid; grid-template-columns: minmax(0,.92fr) minmax(0,1.08fr);
+  grid-template-areas: "about still"; align-items: center;
+  gap: clamp(1.4rem,5vw,6rem); max-width: 112rem; margin: auto;
+  padding: clamp(2rem,7vw,7rem) clamp(1.25rem,6vw,7rem);
+  scroll-margin-top: 8rem;
+}
+.editionPractice .studioPostcard { aspect-ratio: 1.55; align-items: end; min-height: 0; }
+.editionPractice .studioPostcardStill { background-position: center; }
+.editionPractice .studioPostcardLabel strong { font-family: Georgia, serif; font-style: italic; }
+.editionPractice .signalQuestion { font-family: Georgia, serif; font-weight: 400; font-style: italic; }
+.frequencyRailList { max-width: 98rem; margin-inline: auto; }
+.frequencyRailLink { gap: .52rem; }
+.editionTrace { width: clamp(1.4rem, 3.05vw, 3.5rem); stroke: currentColor; stroke-width: 1.25; fill: none; color: var(--signal); }
+.frequencyRailLink[data-chord] .editionTrace { color: var(--amber); }
+.editionNote { white-space: nowrap; }
+.experimentSeries .editionPlate { display: inline-grid; justify-items: start; gap: .2rem; color: var(--signal); font-style: normal; min-width: 3rem; }
+.editionPlate svg { width: 2.8rem; height: 1.75rem; }
+.editionPlate span { opacity: .76; }
+@media (max-width: 760px) {
+  .signalHero { --hero-pad-top: 5.25rem; --hero-pad-bottom: 1.1rem; --hero-type: clamp(2.85rem, 11vw, 5.3rem);
+    grid-template-columns: minmax(0,1fr); grid-template-rows: auto; grid-template-areas: "head" "stage" "copy" "cue";
+    gap: .85rem; min-height: 0; }
+  .heroStage { min-height: 0; height: auto; aspect-ratio: 1.33; }
+  .heroHead, .heroCopy { gap: .7rem; }
+  .heroCopy .heroLead { margin: 0; }
+  .heroActions { gap: .55rem; }
+  .heroActions a { min-height: 2.75rem; padding-inline: .65rem; font-size: .67rem; }
+  .heroListen > span { display: none; }
+  .displayPedestalCaption { top: .72rem; left: .75rem; }
+  .displayPedestalHud { left: .45rem; right: .45rem; bottom: .28rem; }
+  .displayPedestalCross { font-size: .57rem; }
+  .displayPedestalSwatches { gap: 0; }
+  .displayPedestalSwatch { min-width: 1.9rem; }
+  .editionCue { display: none; }
+  .editionPractice { grid-template-columns: minmax(0,1fr); grid-template-areas: "still" "about"; }
+  .editionTrace { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .displayPedestal, .studioPostcardStill { transition: none; }
+}

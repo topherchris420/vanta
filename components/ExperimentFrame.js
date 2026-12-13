@@ -1,3 +1,4 @@
+import { ExperimentEtching } from "./ExperimentEtching";
 import HorizonMark from "./HorizonMark";
 import shelf from "../data/experiments";
 import styles from "../styles/ExperimentFrame.module.css";
@@ -43,6 +44,7 @@ export function ExperimentNext({ href }) {
     <>
       <nav className={styles.handoff} aria-label="Continue the series">
         <a className={styles.next} href={next.href} rel={last ? undefined : "next"}>
+          <span className={styles.nextEtching}><ExperimentEtching href={next.href} /></span>
           <span className={styles.label}>
             {last ? "Begin again" : "Next experiment"}
             <span aria-hidden="true">{` · ${two(last ? 1 : number + 1)} / ${two(total)}`}</span>

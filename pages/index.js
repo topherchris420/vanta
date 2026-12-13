@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import Head from "next/head";
 import CustomCursor from "../components/CustomCursor";
 import ErrorBoundary from "../components/ErrorBoundary";
+import { ExperimentEtching } from "../components/ExperimentEtching";
 import FrequencyRail from "../components/FrequencyRail";
 import Intervals from "../components/Intervals";
 import Navbar from "../components/Navbar";
@@ -33,8 +34,10 @@ const DisplayPedestalNoSSR = dynamic(
     loading: () => (
       <div
         className={`${styles.displayPedestal} ${styles.heroStage}`}
-        aria-hidden="true"
-      />
+      >
+        <div className={styles.displayPedestalCanvas} data-webgl="fallback" aria-hidden="true" />
+        <a className={styles.archiveEntry} href="/research">Explore the research atlas <span aria-hidden="true">↗</span></a>
+      </div>
     ),
   }
 );
@@ -300,7 +303,7 @@ export default function Home() {
         <meta property="og:url" content={`${siteUrl}/`} />
         <meta property="og:title" content="Christopher Woodyard — Five notes. One chord." />
         <meta property="og:description" content={siteDescription} />
-        <meta property="og:image" content={`${siteUrl}/og-vanta.jpg`} />
+        <meta property="og:image" content={`${siteUrl}/og-vanta-edition.jpg`} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta
@@ -312,7 +315,7 @@ export default function Home() {
         <meta name="twitter:url" content={`${siteUrl}/`} />
         <meta name="twitter:title" content="Christopher Woodyard — Five notes. One chord." />
         <meta name="twitter:description" content={siteDescription} />
-        <meta name="twitter:image" content={`${siteUrl}/og-vanta.jpg`} />
+        <meta name="twitter:image" content={`${siteUrl}/og-vanta-edition.jpg`} />
 
         <script
           type="application/ld+json"
@@ -382,6 +385,29 @@ export default function Home() {
               <span id="sound-entry-hint">Play the chord, then each channel&rsquo;s note.</span>
             </div>
           </div>
+          <ErrorBoundary className={styles.heroStage}>
+            <DisplayPedestalNoSSR
+              className={styles.heroStage}
+              workCount={works.length}
+              recordCount={curatedKnowledge.documents.length}
+              onResonance={(detail) =>
+                window.dispatchEvent(
+                  new CustomEvent("vanta:resonance", { detail })
+                )
+              }
+            />
+          </ErrorBoundary>
+          <a className={styles.editionCue} href="#practice">Scroll to tune <span aria-hidden="true">↓</span></a>
+        </section>
+
+        <FrequencyRail
+          channels={projectSections}
+          activeId={effectiveChannelId}
+          chordIds={chordIds}
+          onPreview={setPreviewChannelId}
+          onPreviewEnd={endChannelPreview}
+        />
+        <section id="practice" className={styles.editionPractice} aria-label="About Christopher Woodyard">
           <a href="/studio" className={styles.studioPostcard}>
             <span className={styles.studioPostcardStill} aria-hidden="true" />
             <span className={styles.studioPostcardLabel}>
@@ -437,30 +463,7 @@ export default function Home() {
               </a>
             </nav>
           </div>
-          <ErrorBoundary className={styles.heroStage}>
-            <DisplayPedestalNoSSR
-              className={styles.heroStage}
-              workCount={works.length}
-              recordCount={curatedKnowledge.documents.length}
-              onResonance={(detail) =>
-                window.dispatchEvent(
-                  new CustomEvent("vanta:resonance", { detail })
-                )
-              }
-            />
-          </ErrorBoundary>
-          <p className={styles.scrollCue} aria-hidden="true">
-            Scroll to tune
-          </p>
         </section>
-
-        <FrequencyRail
-          channels={projectSections}
-          activeId={effectiveChannelId}
-          chordIds={chordIds}
-          onPreview={setPreviewChannelId}
-          onPreviewEnd={endChannelPreview}
-        />
         <section
           id="work"
           tabIndex={-1}
@@ -526,7 +529,10 @@ export default function Home() {
               <nav aria-label="Interactive experiments">
                 {shelf.experiments.map(({ href, title, action }, index) => (
                   <a key={href} href={href}>
-                    <i aria-hidden="true">{String(index + 1).padStart(2, "0")}</i>
+                    <i aria-hidden="true" className={styles.editionPlate}>
+                      <ExperimentEtching href={href} />
+                      <span>{String(index + 1).padStart(2, "0")}</span>
+                    </i>
                     <strong>{title}</strong>
                     <span>{action}</span>
                     <span aria-hidden="true">↗︎</span>
