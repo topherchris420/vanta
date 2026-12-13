@@ -382,7 +382,38 @@ The eyelid and iris textures exclude the colored screen glare, and the smoke-bro
 frames are separate geometry. The portrait guides the jaw taper, lip volume and grouped
 curls. His GTA-style character reference guides the clothing folds. The avatar scales to 1.8542 metres from the model’s bind-pose bounds.
 
-![Front and three-quarter views of Chrisw’s portrait-based face and acetate frames in the studio.](screenshots/studio/chrisw-likeness.webp)
+![Chrisw reading in the Hall with the window reflected in his glasses. Close-up from the WebGL scene.](screenshots/studio/chrisw-atelier.webp)
+
+### Rebuilding the portrait and Hall
+
+The Blender pass refines the face, glasses, neck, hands and clothes in bind space.
+It wraps two fine strands around each of 106 original locks and sews four brass
+buttons onto the coat. The same 32 joints drive the new surfaces. The four
+painted atlases stay embedded. The resulting GLB has 32,076 vertices and
+58,446 triangles. UVs and weights use normalized 16-bit components.
+
+To rebuild from the original model, run from the repository root with Blender 4.3.2.
+The script checks the input digest because its pattern pieces depend on the source vertex order.
+
+```sh
+git show 8d063208dc0d03154511e2972839d014da905b2d:public/models/studio/chrisw.glb > /tmp/chrisw-source.glb
+blender -b --factory-startup --python-exit-code 1 --python scripts/tailorChrisw.py -- /tmp/chrisw-source.glb public/models/studio/chrisw.glb
+node --test tests/studioAtelier.test.js
+```
+
+The floor lamp beside the Library door comes from a private Higgsfield 3D
+Blender study. The 18 profiles in `lib/studio/scene/atelierLamp.json` describe
+radius and height in metres, with a flute count and radial depth. The studio
+turns them into the same brass, iron and opal batches used elsewhere in the Hall.
+No account or external asset request is needed at runtime.
+
+The north windows cast warm light through dust by day and cool light at night.
+The surface shader measures the length of the visible ray inside each beam
+up to the object it hits. This approximates scattering without a full-screen
+ray march. After changing the woodwork, lamp or desk, rebuild surface contact
+with the bake command above.
+
+![Moonlight and the fluted opal lamp at the Library doorway in the Hall.](screenshots/studio/atelier-night.webp)
 
 ## Workbench: compass, paper and a listening plate
 
@@ -411,7 +442,7 @@ stays off by default, pauses out of view and during the record, and disables
 when Studio Sound is turned off. The text studio gets the same loop without a
 3D location. No ambience asset is fetched.
 
-Chrisw still uses the original avatar and carries *Beelzebub's Tales to His
+Chrisw carries *Beelzebub's Tales to His
 Grandson* in the opening. Let him stand quietly facing the right edge of
 the Hall desk, the Library's reading table, the synth, or the north window to
 see short context-specific writing, reading, silent musical gestures or
