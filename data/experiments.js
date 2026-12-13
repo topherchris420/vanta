@@ -21,6 +21,12 @@ const experiments = [
     title: "The Second Hearing",
     action: "Listen twice and compare what caught your attention.",
     description: "A seven-second listening piece about how a question shapes what you notice.",
+    // A public companion piece, separate from the numbered series.
+    companion: Object.freeze({
+      title: "The Returning Note",
+      href: "/returning-note",
+      description: "Listen to the same opening with two different endings.",
+    }),
   },
   {
     href: "/seventy-two",

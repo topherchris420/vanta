@@ -6,7 +6,7 @@ const { createSignalConsoleView } = signalExperience;
 // The single fixed console: a live readout of the conducting channel plus the
 // one sound control. The readout is decorative for assistive tech because the
 // frequency rail already reports location through aria-current. On a phone the
-// rail carries the location too, so the readout only returns for a chord.
+// rail carries the location and the header keeps only the sound button.
 export default function SignalConsole({
   channels,
   activeId,
@@ -45,6 +45,7 @@ export default function SignalConsole({
         type="button"
         className={styles.soundControl}
         onClick={onToggleSound}
+        title={view.soundLabel}
         aria-pressed={soundEnabled}
         disabled={!soundAvailable}
         data-sound={view.soundState}
@@ -54,7 +55,7 @@ export default function SignalConsole({
           <span />
           <span />
         </span>
-        {view.soundLabel}
+        <span className={styles.soundLabel}>{view.soundLabel}</span>
       </button>
     </div>
   );

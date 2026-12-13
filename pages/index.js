@@ -6,6 +6,7 @@ import ErrorBoundary from "../components/ErrorBoundary";
 import FrequencyRail from "../components/FrequencyRail";
 import Intervals from "../components/Intervals";
 import Navbar from "../components/Navbar";
+import PortfolioFinder from "../components/PortfolioFinder";
 import ProjectChannel from "../components/ProjectChannel";
 import Reveal from "../components/Reveal";
 import ScrollProgress from "../components/ScrollProgress";
@@ -211,7 +212,7 @@ export default function Home() {
   useEffect(() => {
     if (!heldThreadId) return undefined;
     const release = (event) => {
-      if (event.key === "Escape") setHeldThreadId(null);
+      if (!event.defaultPrevented && event.key === "Escape") setHeldThreadId(null);
     };
     window.addEventListener("keydown", release);
     return () => window.removeEventListener("keydown", release);
@@ -324,7 +325,17 @@ export default function Home() {
       </a>
       <CustomCursor />
       <ScrollProgress />
-      <Navbar />
+      <Navbar Finder={PortfolioFinder}>
+        <SignalConsole
+          channels={projectSections}
+          activeId={effectiveChannelId}
+          soundEnabled={soundEnabled}
+          soundAvailable={soundAvailable}
+          thread={chord}
+          chordSize={chordIds.length}
+          onToggleSound={toggleSound}
+        />
+      </Navbar>
       <ErrorBoundary className={styles.background}>
         <VantaEffectNoSSR className={styles.background} />
       </ErrorBoundary>
@@ -354,13 +365,6 @@ export default function Home() {
                 Browse the work <span aria-hidden="true">↓</span>
               </a>
             </div>
-            <a href="/studio" className={styles.studioPostcard}>
-              <span className={styles.studioPostcardStill} aria-hidden="true" />
-              <span className={styles.studioPostcardLabel}>
-                <span>Inside the studio</span>
-                <strong>Deus sive Natura</strong>
-              </span>
-            </a>
             <div className={styles.heroListen}>
               <button
                 type="button"
@@ -377,6 +381,15 @@ export default function Home() {
               </button>
               <span id="sound-entry-hint">Play the chord, then each channel&rsquo;s note.</span>
             </div>
+          </div>
+          <a href="/studio" className={styles.studioPostcard}>
+            <span className={styles.studioPostcardStill} aria-hidden="true" />
+            <span className={styles.studioPostcardLabel}>
+              <span>Inside the studio</span>
+              <strong>Deus sive Natura</strong>
+            </span>
+          </a>
+          <div className={styles.heroAbout}>
             <div className={styles.signalSummary}>
               <p>
                 Research systems that keep their evidence. Artificial worlds
@@ -448,16 +461,6 @@ export default function Home() {
           onPreview={setPreviewChannelId}
           onPreviewEnd={endChannelPreview}
         />
-        <SignalConsole
-          channels={projectSections}
-          activeId={effectiveChannelId}
-          soundEnabled={soundEnabled}
-          soundAvailable={soundAvailable}
-          thread={chord}
-          chordSize={chordIds.length}
-          onToggleSound={toggleSound}
-        />
-
         <section
           id="work"
           tabIndex={-1}
@@ -469,28 +472,36 @@ export default function Home() {
               <p className={styles.instrumentLabel}>Selected work / 01—05</p>
               <h2>Begin anywhere.</h2>
               <p>
-                There is no correct order to visit a life. Choose an instrument,
-                or keep scrolling and listen for where they repeat each other.
+                Choose a channel to explore it, or go straight to a piece by name.
               </p>
               <a className={styles.experimentJump} href="#experiments">
                 Try a live experiment <span aria-hidden="true">↓</span>
               </a>
             </div>
             <nav className={styles.workIndexLinks} aria-label="Choose an instrument">
-              {projectSections.map((project) => (
-                <a key={project.id} href={`#signal-${project.id}`}>
-                  <span className={styles.workIndexNumber}>{project.number}</span>
-                  <span className={styles.workIndexNote}>
-                    <span className={styles.visuallyHidden}>Note </span>
-                    {project.note}
-                  </span>
-                  <span className={styles.workIndexName}>{project.title}</span>
-                  <span className={styles.workIndexPreview}>
-                    {project.works.map((id) => worksById.get(id).title).join(" · ")}
-                  </span>
-                  <span className={styles.workIndexArrow} aria-hidden="true">↘</span>
-                </a>
-              ))}
+              {projectSections.map(project => {
+                const { artifact } = project;
+                const image = artifact.kind === "figure" ? artifact : artifact.panels?.[0];
+                return (
+                  <div className={styles.workRow} key={project.id}>
+                    <a className={styles.workIndexName} href={`#signal-${project.id}`}>
+                      <span className={styles.workTile} aria-hidden="true" data-channel={project.id}
+                        style={image ? { backgroundImage: `url("${image.src}")` } : undefined}>
+                        {artifact.kind === "quote" && "“"}
+                      </span>
+                      <span className={styles.workIndexNumber}>{project.number} <span>{project.note}</span></span>
+                      {project.title}
+                      <svg className={styles.workIndexArrow} aria-hidden="true" width="18" height="18"
+                        viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5">
+                        <path d="M3 3 16 16M4 16H16V4" />
+                      </svg>
+                    </a>
+                    <div className={styles.workIndexPreview}>
+                      {project.works.map(id => <a href={`#work-${id}`} key={id}>{worksById.get(id).title}</a>)}
+                    </div>
+                  </div>
+                );
+              })}
             </nav>
             <section id="lab-dispatch" aria-labelledby="lab-dispatch-title" className={`${styles.experimentShelf} ${styles.dispatchShelf}`}>
               <div>

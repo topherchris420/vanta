@@ -78,6 +78,14 @@ test("objects are placed where a visitor can stand and reach them", () => {
   });
 });
 
+test("each map destination puts the visitor in the selected room, clear of obstacles", () => {
+  for (const zone of layout.zones) {
+    const [x, , z] = zone.view.eye;
+    assert.equal(layoutModel.zoneAt(layout.zones, x, z)?.id, zone.id);
+    assert.ok(!nav.isBlocked(x, z, layout.studio.playerRadius, layout.colliders), zone.id);
+  }
+});
+
 test("every object and every room can be walked to from the entrance", () => {
   const from = { x: layout.studio.start.x, z: layout.studio.start.z };
   const targets = [

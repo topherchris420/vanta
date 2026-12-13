@@ -17,7 +17,7 @@ export default function StudioIntro({ onEnter, onTour, lightControl, soundContro
           Come in. I’ve left a little of myself in the music, the margins, and the light between rooms.
         </p>
         <div className={styles.introActions}>
-          <button type="button" className={styles.primary} onClick={onEnter} autoFocus>
+          <button type="button" className={styles.primary} onClick={onEnter}>
             Enter the Studio <span className={styles.entryArrow} aria-hidden="true" />
           </button>
           <button type="button" className={styles.tourLink} onClick={onTour}>Guided Tour</button>
@@ -32,7 +32,10 @@ export default function StudioIntro({ onEnter, onTour, lightControl, soundContro
           <p className={styles.introHint}>
             {webgl === "fallback"
               ? "This browser cannot draw the 3D studio, so it opens as a text index with every room, instrument and work."
-              : "WASD or arrows to walk. Drag to look. On touchscreens, use the pad and tap."}
+              : <>
+                  <span className={styles.keysHint}>Walk with WASD or arrows. Drag to look. Press M for the map.</span>
+                  <span className={styles.tapHint}>Move with the pad, drag to look and tap an object to use it.</span>
+                </>}
           </p>
         </div>
       </div>

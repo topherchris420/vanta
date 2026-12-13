@@ -18,7 +18,7 @@ export default function SoundControl({ soundEnabled, soundAvailable, onToggle, c
         <span />
         <span />
       </span>
-      {label}
+      <span className={styles.soundLabel}>{label}</span>
     </button>
   );
 }

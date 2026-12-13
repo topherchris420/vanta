@@ -42,10 +42,10 @@ Rules:
 
 The page runs in this order:
 
-1. Hero: the name and "captain of my soul", "Five notes. One chord.", a plain line saying what he makes, two explicit paths (Visit the 3D studio, Browse the work), plus Browse with sound, the Now line, and where the work lives (Vers3Dynamics, R.A.I.N. Lab, source). The Event Horizon Archive sits beside it. Both paths are inside the first screen at every laptop size, and the archive never sits under the fixed console.
+1. Hero: the name and "captain of my soul", "Five notes. One chord.", a plain line saying what he makes, two explicit paths (Visit the 3D studio, Browse the work), plus Browse with sound, the Now line, and where the work lives (Vers3Dynamics, R.A.I.N. Lab, source). The Event Horizon Archive and a frame from the studio share the second column. On small screens the studio link follows the two entry paths.
    On phones, a lightweight still of the actual Studio hall sits just under the two entry links. It never loads the 3D scene on the homepage.
 2. A six-stop rail: the hero plus five channels.
-3. A work index naming each channel's works, with a short shelf of directly playable experiments.
+3. The work index links each channel and each piece separately. Explore (Ctrl or Command + K) searches the portfolio, the experiment shelf and public companion pieces in the browser. Arrow keys move through results, Enter follows the selected link or first result and Escape closes the dialog. The index and shelf work without scripts.
 4. Five channel sections: works on one side, the artifact on the other.
 5. Intervals.
 6. The research atlas gateway.
@@ -57,7 +57,7 @@ State:
 - The footer is the coda. G3, C4, E4, G4 and C5 are one chord, C major, so the headline is kept rather than stated: arriving lights all five channels on the rail with `data-chord`, the console reads `∿ / One chord / 5 notes`, and with sound on the five notes sound together. The chord's name is derived from the channel notes (`nameChord`), so retuning a channel can never leave the page naming a chord it no longer plays. Arriving at the coda releases a held thread.
 - Pointer and keyboard previews override the scroll channel and restore it on exit.
 - Tuning a thread (hover or focus previews, click holds) marks its channels on the rail with `data-chord`, takes over the console readout (thread name and note count), and, with sound on, plays their notes as one chord. A held chord is released by clicking again, by Escape, or when the scroll channel changes.
-- The console reads `00 / Signal / Standby` until something is tuned. On phones the rail already carries the location, so the readout appears only for a chord (a thread or the coda).
+- The console reads `00 / Signal / Standby` until something is tuned. On narrow screens the rail carries the location and the header keeps the sound toggle within reach.
 - Each channel artifact reports `SIGNAL ACTIVE` or `STANDBY`; only the conducting artifact runs the scan line. Artifacts are never dimmed.
 
 ## Sound Contract
@@ -103,7 +103,7 @@ The hero stage is the Event Horizon Archive: the whole practice written to one s
 
 The stage is a pointer shortcut into the research atlas. The keyboard and assistive-technology path is the explicit "Cross into the atlas" link. Model buttons are real, exposed buttons; no control is nested in another.
 
-Display headlines are single unbreakable words and publish their width budget as `--title-em`; no headline is clipped at any viewport. The hero headline is the one exception: two lines, call and answer, sized from its own width budget (about 10.4em for "One chord.") and capped by the screen height. On phones it stacks into four lines sized to its widest word. The archive's height is derived from the same properties, so it always ends above the console.
+Display headlines are single unbreakable words and publish their width budget as `--title-em`; no headline is clipped at any viewport. The hero headline is the one exception: two lines, call and answer, sized to the text column. On phones it stacks into four lines sized to its widest word.
 
 The site mark (`public/icon.svg`) is the archive's horizon in the site tokens; `favicon.ico` and `apple-touch-icon.png` are rasterised from it. It leads the name in the nav and in the atlas header (`components/HorizonMark.js` draws the same geometry inline). Never use another organisation's mark.
 
@@ -124,7 +124,7 @@ No testimonials, press quotes, endorsements, or performance claims are evidenced
 - `prefers-contrast: more` drops decorative dims, outline-only headings, and muted metadata.
 - No horizontal document overflow at 320 px; no clipped headline or control.
 - Decorative overlays (the scan line) never intercept pointer events.
-- On phones the fixed controls shrink to one 2.75rem control per corner and respect safe-area insets, so they never cover the reading column.
+- On phones the header holds Explore and sound. The name links back to the top.
 - The 404 page offers one recovery destination, `/`.
 
 ## Research Atlas
@@ -151,15 +151,17 @@ home page and the atlas stand alone, and the studio links back to both.
   hides every thread in a room it spans. The build fails if either is missing. Library
   volumes come from the model, the catalog's records, and `docs/`. Where a text isn't in
   the repository (the poems of Life of a Line), the volume says so.
-- **First screen.** The room, dimly lit, behind "VANTA / Five notes. One chord." and three
-  choices: Enter the Studio, Explore the Original Portfolio (`/`), and Guided Tour. There
-  is no forced cinematic.
+- **First screen.** Deus sive Natura opens on Chrisw reading at the desk. A frame from
+  the room covers the loading interval. Visitors can enter immediately, switch the
+  light, take the Guided Tour or return to the portfolio.
 - **State.** The page decides; the scene draws. Walking, panels, the computer, and the tour
-  are modes. Escape always returns to walking, and the map and index can always reach any
-  room.
+  are modes. Press M for the room map or V to switch between first person and
+  following Chrisw. Escape dismisses the map. Selecting a room returns focus to the
+  studio. The text index can reach the works directly.
 - **Sound.** The site's contract applies unchanged. A room's note sounds once on entry,
   from its pendant. The chimes sound the coda, and a found thread sounds its chord. All of
-  it is voiced by `createChordVoicing`/`createStrum`. The synthesizer's total level never
+  it is voiced by `createChordVoicing`/`createStrum`. Two framed light displays beside
+  the Archive trace the five notes even in silence. The synthesizer's total level never
   exceeds a chord's. Visual reaction is computed from what is played, never from audio
   output.
 - **Honesty.** Simulations are labelled as such. The Pine Gap projection is a still frame
@@ -168,7 +170,7 @@ home page and the atlas stand alone, and the studio links back to both.
   or network.
 - **Runtime.** There are three tiers (High, Balanced, Light) with pixel-ratio caps no
   higher than the site's. A frame governor only ever steps down. Rendering pauses while
-  the tab is hidden or the desktop covers the room. Reduced motion draws on demand, and a
+  the tab is hidden or the desktop or map covers the room. Reduced motion draws on demand, and a
   WebGL failure or lost context falls back to the text index.
 - **Accessibility.** A server-rendered index lists every room, object, work, and receipt,
   and is the whole studio without WebGL. It appears whenever anything inside it takes

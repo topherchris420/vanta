@@ -3,22 +3,28 @@
 `/studio` is the portfolio as a place you can walk around. It's a 3D studio built from
 `data/practice.js`, with one room for each channel, the Event Horizon Archive in an
 instrument of its own, and a computer you can sit down at. The home page and `/research`
-are unchanged and work without it. The studio is one more way in.
+work independently. The portfolio’s Explore menu also takes you straight to a work.
 
-![Chrisw reading at the desk beneath the five-piece enamel mobile, with a terrace maple beyond the glass.](screenshots/studio/entrance.webp)
+![Chrisw reading at the desk beneath the five-piece enamel mobile, with a terrace maple beyond the glass.](../public/studio/opening.webp)
 
 Choose **After dark** at the door or inside the studio. The moon rises over the lake,
 the hills go dark, and the reading lamps pick out the desk and the bookshelves.
 The switch returns you to afternoon light without moving you.
 
-![Moonlight through the north windows, with Chrisw reading at the desk.](screenshots/studio/nocturne.webp)
+Use **M** to open the map. Select a room on the plan or in the list. Press **V** or
+tap the eye to switch between following Chrisw and seeing the room through his eyes.
+
+![Chrisw in front of the Archive with five wave traces to the left and a rosette to the right.](screenshots/studio/after-dark-archive.webp)
 
 ## Play the Hall
 
 Tap the enamel shapes above the desk, use the five note buttons, or press **1** through
 **5**. Each shape plays one room's pitch, from the Recording Studio's G3 to the
 Gallery's C5. Try **3** and watch the Workbench's E4 travel across the monitor.
-The curve on the oak floor is the same drawing the Chord Press makes for that note.
+Look past the desk at the two wall displays. The west frame draws the five waves
+across the glass. The east frame winds them into a rosette. Each note brightens and
+reshapes its trace on both sides. The curve on the oak floor is the same drawing
+the Chord Press makes for that note.
 
 ![E4 on the hanging mobile, the monitor and the Hall floor.](screenshots/studio/mobile-notes.webp)
 
@@ -35,8 +41,8 @@ studio does with each part.
 
 - `data/practice.js` is still the only source of content. The studio reads works, statuses,
   receipts, threads, the epigraph and `now` from it, and never restates them.
-- The home page, `/research`, the 404 page and their tests. The only change to them is a
-  Studio link in the nav and an extra `/studio` block in the rendered-page test.
+- The portfolio and research atlas remain accessible without loading studio code.
+  The studio link on the home page uses a still from the 3D room.
 - The sound contract. Every visit starts silent, nothing creates an `AudioContext` until
   the visitor asks for sound, chords are voiced and capped by `createChordVoicing` and
   `createStrum`, and the Green Machine excerpt never preloads or autoplays.
@@ -225,6 +231,10 @@ The studio is a creative loft in the last hour of afternoon light.
   ambient light and reflection, so floor light reaches the ceiling and the sunset shows in
   the brass. The hemisphere fill is kept low so rooms keep
   their falloff: bright by the glass and the lamps, darker in the corners.
+- **Reflections and wall displays.** The oak shader intersects a reflected ray
+  with the north windows and softens the highlight with the board roughness.
+  The two screens in `resonance.js` read the same ordered pitches and active
+  channels as the mobile. Each screen uses one plane and a fragment shader.
 - **Post-processing.** High renders to a multisampled HDR buffer. Ground-truth
   ambient occlusion seats things in the room, light sources and the sun are drawn brighter
   than paper so they bloom, and one ACES pass tone-maps the result. The archive's shaders
@@ -272,7 +282,7 @@ Their backgrounds were removed and the images resized for the studio.
 | Tier | Pixel ratio | Shadows | Post-processing | Bounced light | Accent lights | Plate grains | Frame cap |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | High | ≤ 1.5, 2× MSAA | sun 2048 and key light 1024, soft | AO and bloom | 1 bounce | yes | 9,000 | none |
-| Balanced | ≤ 1.5 | sun 1024, soft | bloom | 1 bounce | yes | 5,000 | none |
+| Balanced | ≤ 1.5 | sun 1024, soft | bloom and FXAA | 1 bounce | yes | 5,000 | none |
 | Light | 1 | cached sun 1024 | none | 1 bounce | gallery track and record shelf | 2,200 | 30 fps |
 
 - Phones start on Light. Machines with 4 GB of memory or 4 cores start on Balanced.
@@ -297,7 +307,7 @@ Their backgrounds were removed and the images resized for the studio.
   which GSAP wouldn't simplify.
 - **Post-processing by tier.** The first version had none, and it looked flat next to the
   reference: no contact shadows, no glow off the lamps. High now runs ambient occlusion
-  and bloom, Balanced runs bloom only, and Light renders straight to the screen as before.
+  and bloom, Balanced runs bloom and FXAA, and Light renders straight to the screen as before.
   Transparent and additive layers (glass, light shafts, the archive's platter and
   lensing) are left out of the occlusion so they don't darken what's behind them.
 - **The atlas is the atlas.** The computer's Atlas window is `/research` in a frame, not a
@@ -325,7 +335,8 @@ timings, because software rendering can manage only a frame or two a second.
 
 The Hall check taps the rendered shapes, plays the keyboard and touch controls,
 checks the oscillator frequency after consent, switches between light settings and
-checks the swing and light print with motion both enabled and reduced.
+checks the swing and light print with motion both enabled and reduced. It also
+checks both wall displays, camera controls, map focus and the Archive destination.
 
 After changing the walls, worktops or static furniture, run the surface-contact bake
 against an up-to-date build or development server. It reads the actual static triangle

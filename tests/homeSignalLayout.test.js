@@ -101,6 +101,11 @@ test(
     for (const id of channelIds) {
       assert.ok(workIndex.includes(`href="#signal-${id}"`), `index reaches ${id}`);
     }
+    for (const work of practice.works) {
+      assert.ok(workIndex.includes(`href="#work-${work.id}"`), `index reaches ${work.title}`);
+      assert.ok(html.includes(`id="work-${work.id}"`), `target exists for ${work.title}`);
+    }
+    assert.match(html, /<dialog[^>]*aria-label="Explore the portfolio"/);
     assert.match(html, /href="\/research"[^>]*>\s*Research/);
     ["Five notes.", "One chord.", "Visit the 3D studio", "Browse the work", "Browse with sound", "captain of my soul"]
       .forEach((copy) => assert.ok(html.includes(copy), `missing rendered copy: ${copy}`));

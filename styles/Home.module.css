@@ -207,37 +207,31 @@
   transform-origin: left;
 }
 
-/* The hero is one statement across the full width, then the practice and the
-   archive side by side. Every size below is derived from three properties, so
-   the two entry paths always land inside the first screen and the archive
-   always ends above the fixed console. */
+/* Set the two opening lines to the text column. The live Archive and a
+   still from the room share the other column without importing the studio. */
 .signalHero {
-  --hero-pad-x: clamp(1.25rem, 6vw, 7rem);
-  --hero-pad-top: clamp(5.25rem, 11svh, 7rem);
-  /* "One chord." is the wider line: about 9.9em of tracked Syne. Size the
-     headline to fit it on one line, and never taller than the screen allows. */
-  --hero-type: min(
-    8.75rem,
-    calc((min(100vw, 112rem) - 2 * var(--hero-pad-x)) / 10.4),
-    13svh
-  );
-  --hero-row-gap: clamp(1.25rem, 3svh, 2.25rem);
-  --hero-console-clearance: 6.5rem;
-
+  --hero-pad-x: clamp(1.25rem, 5vw, 6rem);
+  --hero-pad-top: clamp(6.75rem, 15svh, 10rem);
+  --hero-type: min(4.5rem, 4.16vw);
+  --hero-pad-bottom: 6.5rem;
   position: relative;
   min-height: 100svh;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.92fr);
-  grid-template-areas:
-    "head head"
-    "copy stage";
-  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+  grid-template-areas: "head stage" "copy stage" "about still";
+  grid-template-rows: auto auto 1fr;
   align-items: start;
-  column-gap: clamp(2rem, 5vw, 6rem);
-  row-gap: var(--hero-row-gap);
+  gap: clamp(1.3rem, 3.4svh, 2.3rem) clamp(2rem, 4vw, 5.5rem);
   max-width: 112rem;
   margin: 0 auto;
-  padding: var(--hero-pad-top) var(--hero-pad-x) var(--hero-console-clearance);
+  padding: var(--hero-pad-top) var(--hero-pad-x) var(--hero-pad-bottom);
+}
+
+.heroAbout {
+  grid-area: about;
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
 }
 
 .heroHead {
@@ -275,8 +269,8 @@
 .signalTitle {
   margin: 0;
   color: var(--paper);
-  font: 800 var(--hero-type) / 0.88 var(--font-display);
-  letter-spacing: -0.075em;
+  font: 800 var(--hero-type) / 1.01 var(--font-display);
+  letter-spacing: -0.053em;
   text-transform: uppercase;
   text-wrap: balance;
 }
@@ -419,20 +413,12 @@
   color: var(--signal);
 }
 
-/* The archive takes whatever height the screen leaves under the headline, less
-   the corner the fixed console occupies. The head is the kicker (2.1rem with
-   its gap) plus two lines of display type. */
 .heroStage {
   grid-area: stage;
   width: 100%;
-  height: clamp(
-    20rem,
-    calc(
-      100svh - var(--hero-pad-top) - 2.1rem - var(--hero-type) * 1.76 -
-        var(--hero-row-gap) - var(--hero-console-clearance)
-    ),
-    42rem
-  );
+  height: 100%;
+  min-height: 21rem;
+  max-height: 42rem;
 }
 
 .scrollCue {
@@ -699,16 +685,12 @@
   opacity: 1;
 }
 
-/* Fixed console: live channel readout stacked over the single sound control. */
+/* Keep the sound switch in the header, clear of every reading column. */
 .signalConsole {
-  position: fixed;
-  z-index: 14;
-  right: clamp(0.75rem, 2vw, 2rem);
-  bottom: 1rem;
-  display: grid;
-  justify-items: end;
-  gap: 0.4rem;
-  max-width: min(18rem, calc(100vw - 5.5rem));
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
 }
 
 .consoleReadout {
@@ -756,7 +738,7 @@
 
 .soundControl {
   display: inline-flex;
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   align-items: center;
   gap: 0.55rem;
   padding: 0 0.85rem;
@@ -822,22 +804,32 @@
   }
 }
 
-/* On a phone the fixed controls sit over the reading column, so they shrink
-   to one thumb-sized control per corner. The rail already says where the
-   page is tuned; the readout comes back only to name a chord. */
+@media (max-width: 1240px) {
+  .signalConsole .consoleReadout { display: none; }
+}
+
 @media (max-width: 720px) {
-  .signalConsole {
-    right: 0.75rem;
-    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
-  }
-
-  .signalConsole[data-chord="false"] .consoleReadout {
-    display: none;
-  }
-
   .soundControl {
     min-height: 2.75rem;
+    width: 2.75rem;
+    justify-content: center;
+    padding: 0;
   }
+
+  .soundGlyph { height: 1.05rem; gap: 3px; }
+  .soundGlyph span { width: 3px; height: 38%; }
+  .soundGlyph span:nth-child(2) { height: 76%; }
+  .soundControl[data-sound="off"] { color: var(--muted-bright); }
+  .soundControl[data-sound="off"]::after {
+    position: absolute;
+    content: "";
+    width: 1.35rem;
+    height: 2px;
+    background: currentColor;
+    box-shadow: 0 2px var(--ink);
+    transform: rotate(-45deg);
+  }
+  .soundControl[data-sound="on"] { background: var(--signal); color: var(--ink); }
 }
 
 .signalChannels {
@@ -867,50 +859,42 @@
 }
 
 .studioPostcard {
-  display: none;
+  grid-area: still;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  align-self: start;
+  display: grid;
+  align-items: center;
+  min-height: clamp(12rem, 27svh, 18rem);
+  border: 1px solid #dec29066;
+  background: #302117;
+  color: #fff4e1;
+  text-decoration: none;
 }
-
-@media (max-width: 720px) {
-  .studioPostcard {
-    display: grid;
-    width: min(100%, 28rem);
-    grid-template-columns: 46% minmax(0, 1fr);
-    min-height: 4.75rem;
-    margin-top: -0.55rem;
-    align-items: stretch;
-    border: 1px solid var(--line);
-    background: color-mix(in srgb, var(--surface) 92%, #b07a42);
-    color: var(--paper);
-    text-decoration: none;
-  }
-
-  .studioPostcard:hover,
-  .studioPostcard:focus-visible {
-    border-color: var(--signal);
-  }
-
-  .studioPostcardStill {
-    background: #3b2b20 url("/studio/hall-postcard.webp") center 43% / 120% auto no-repeat;
-  }
-
-  .studioPostcardLabel {
-    display: grid;
-    align-content: start;
-    gap: 0.25rem;
-    padding: 0.75rem 0.7rem;
-  }
-
-  .studioPostcardLabel > span {
-    color: var(--signal);
-    font: 650 0.58rem / 1.35 var(--font-mono);
-    letter-spacing: 0.085em;
-    text-transform: uppercase;
-  }
-
-  .studioPostcardLabel strong {
-    font: 650 clamp(0.8rem, 3.05vw, 1.13rem) / 1.25 var(--font-display);
-    letter-spacing: -0.01em;
-  }
+.studioPostcardStill {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, #100d0bf7, #15100d9e 40%, transparent 75%),
+              url("/studio/opening.webp") 60% 46% / cover;
+  transition: transform 600ms cubic-bezier(.2,.7,.3,1);
+}
+.studioPostcard:is(:hover,:focus-visible) { border-color: #f1d8a5; }
+@media (prefers-reduced-motion: no-preference) {
+  .studioPostcard:is(:hover,:focus-visible) .studioPostcardStill { transform: scale(1.045); }
+}
+.studioPostcardLabel { display: grid; gap: .65rem; padding: clamp(1rem, 2vw, 2.15rem); }
+.studioPostcardLabel > span {
+  color: #f1d8a5;
+  font: 600 .66rem / 1.35 var(--font-mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.studioPostcardLabel strong {
+  width: 4.6em;
+  font: 400 clamp(2rem, 3.2vw, 3.45rem)/.91 Georgia, serif;
+  letter-spacing: -.05em;
 }
 
 .heroListen {
@@ -957,68 +941,66 @@
   border-top: 1px solid var(--line);
 }
 
-.workIndexLinks a {
-  display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.3rem 1rem;
-  padding: 1.25rem 0.75rem;
+.workRow {
+  --tile-size: clamp(4rem, 5.8vw, 5.4rem);
+  --indent: calc(var(--tile-size) + 1.15rem);
+  position: relative;
+  padding: 1rem .5rem 1rem var(--indent);
+  min-height: calc(var(--tile-size) + 2rem);
   border-bottom: 1px solid var(--line);
+  transition: background 180ms ease;
+}
+
+.workRow:focus-within, .workRow:hover { background: var(--surface); }
+.workTile {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: var(--tile-size);
+  height: var(--tile-size);
+  transform: translateY(-50%);
+  background: var(--surface-raised) center / cover;
+  overflow: hidden;
+  text-align: center;
+}
+.workTile[data-channel="writing"] {
+  background: #efdcbe;
+  color: #1d392e;
+  font: italic calc(1.7 * var(--tile-size))/1 Georgia, serif;
+}
+.workTile[data-channel="music"] { background-image: url("/work/green-machine-cover.webp"); }
+.workIndexNumber {
+  display: inline-flex;
+  gap: .6rem;
+  color: var(--signal);
+  font: 500 .72rem / 1.4 var(--font-mono);
+}
+.workIndexNumber span { color: var(--amber); }
+.workIndexName {
+  min-height: 2.65rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .2rem 1rem;
   color: var(--paper);
   text-decoration: none;
-  transition: background-color 180ms ease, color 180ms ease;
+  font: 600 clamp(1.3rem, 2vw, 2rem)/1.2 var(--font-display);
+  letter-spacing: -.03em;
 }
-
-.workIndexLinks a:hover,
-.workIndexLinks a:focus-visible {
-  background: var(--surface);
-  color: var(--signal);
+.workIndexName:is(:hover,:focus-visible) { color: var(--signal); }
+.workIndexArrow { margin-left: auto; }
+.workIndexPreview { display: flex; flex-wrap: wrap; gap: 0 .95rem; }
+.workIndexPreview a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  color: var(--muted-bright);
+  font-size: .86rem;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: .25rem;
 }
-
-/* Number over note, like a cue in a score: the index reads as five notes
-   before it reads as five sections. */
-.workIndexNumber {
-  grid-column: 1;
-  grid-row: 1;
-  color: var(--signal);
-  font: 500 0.7rem / 1 var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-.workIndexNote {
-  grid-column: 1;
-  grid-row: 2;
-  align-self: start;
-  color: var(--amber);
-  font: 500 0.66rem / 1.5 var(--font-mono);
-  letter-spacing: 0.04em;
-}
-
-.workIndexName {
-  grid-column: 2;
-  grid-row: 1;
-  font: 600 clamp(1.3rem, 2vw, 2rem) / 1.2 var(--font-display);
-  letter-spacing: -0.03em;
-}
-
-.workIndexPreview {
-  grid-column: 2;
-  grid-row: 2;
-  color: var(--muted);
-  font-size: 0.8rem;
-  line-height: 1.5;
-}
-
-.workIndexArrow {
-  grid-column: 3;
-  grid-row: 1 / span 2;
-  font-size: 1.5rem;
-  transition: transform 180ms ease;
-}
-
-.workIndexLinks a:hover .workIndexArrow {
-  transform: translate(2px, -2px);
-}
+.workIndexPreview a:is(:hover,:focus-visible) { color: var(--signal); text-decoration-color: currentColor; }
 
 .experimentJump {
   display: inline-flex;
@@ -1596,6 +1578,7 @@
 /* Mirrors the phone console: same inset, same thumb-sized target. */
 @media (max-width: 720px) {
   .scrollToTop {
+    display: none;
     left: 0.75rem;
     bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
     width: 2.75rem;
@@ -1689,11 +1672,10 @@
 @media (max-width: 959px) {
   .signalHero {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "head"
-      "copy"
-      "stage";
-    grid-template-rows: auto auto auto;
+    grid-template-areas: "head" "copy" "still" "about" "stage";
+    grid-template-rows: auto;
+    --hero-type: 8.2vw;
+    min-height: auto;
   }
 
   .heroStage {
@@ -1746,15 +1728,36 @@
   }
 
   .signalHero {
-    --hero-pad-top: 6.75rem;
-    --hero-console-clearance: 4rem;
+    --hero-pad-top: 5.75rem;
+    --hero-pad-bottom: 4rem;
     /* On a phone each word takes a line of its own, so the type is sized to
        the widest word ("CHORD.", about 6.2em) and stands far taller than two
        lines would allow. */
     --hero-type: min(4.5rem, calc((100vw - 2 * var(--hero-pad-x)) / 6.6));
     min-height: auto;
-    row-gap: 2.25rem;
+    row-gap: 1.5rem;
   }
+
+  .signalTitle { line-height: .91; }
+  .heroHead { gap: .85rem; }
+  .heroCopy { gap: 1rem; }
+  .heroListen { margin-top: -.35rem; }
+  .heroListen > span { display: none; }
+  .heroListen button { display: inline-flex; align-items: center; gap: .7rem; }
+  .studioPostcard { min-height: clamp(8rem, 36vw, 12rem); }
+  .studioPostcardStill {
+    background-image: linear-gradient(90deg, #100d0bf7, #15100d9e 40%, transparent 75%),
+                      url("/studio/hall-postcard.webp");
+  }
+  .studioPostcardLabel strong { font-size: clamp(1.8rem, 7.5vw, 2.55rem); }
+  .workRow { --tile-size: 3.5rem; --indent: 4.35rem; padding-right: 0; }
+  .workTile { top: 1.25rem; transform: none; }
+  .workIndexNumber { font-size: .65rem; gap: .4rem; }
+  .workIndexName { gap: .3rem .6rem; font-size: clamp(1.12rem, 5vw, 1.35rem); }
+  .workIndexPreview { gap: 0 .8rem; }
+  .workIndexPreview a { min-height: 2.35rem; }
+  .workIndex { padding-block: 2.5rem; }
+  .workIndexIntro h2 { font-size: clamp(2rem, 8vw, 3rem); margin: .8rem 0; }
 
   /* The hero is no longer viewport-tall, so the cue has nothing to point at. */
   .scrollCue {
@@ -1824,8 +1827,7 @@
     transform: none;
   }
 
-  /* Names stay off the compact rail; the console readout carries them instead,
-     so tuning never reflows the six stops. */
+  /* The compact rail uses names in place of numbers. */
   .frequencyRailLabel {
     display: block;
     font-size: clamp(0.52rem, 1.8vw, 0.65rem);
@@ -1845,7 +1847,8 @@
     background: transparent;
   }
 
-  .signalChannels,
+  .signalChannels { scroll-margin-top: calc(4.25rem + 2.75rem + 2px); }
+
   .projectChannel,
   .signalFooter {
     scroll-margin-top: 9.5rem;
@@ -1894,23 +1897,28 @@
   }
 }
 
-@media (max-width: 420px) {
-  .navLinks { gap: 0.65rem; }
-  .brand { font-size: 0.65rem; }
-
+@media (max-width: 514px) {
   .heroActions {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1.1fr 1fr;
     gap: 0.5rem;
     width: 100%;
   }
 
   .heroActions :is(.signalPrimary, .heroQuiet) {
     min-height: 3.25rem;
-    padding-inline: 0.6rem;
+    gap: .35em;
+    padding-inline: .35rem;
+    font-size: min(.73rem, 3vw);
+    letter-spacing: .035em;
     white-space: normal;
     text-align: center;
   }
+}
+
+@media (max-width: 420px) {
+  .navLinks { gap: 0.65rem; }
+  .brand { font-size: 0.65rem; }
 
   .experimentShelf nav {
     grid-template-columns: minmax(0, 1fr);
@@ -1929,14 +1937,6 @@
     left: 1rem;
   }
 
-  .signalConsole {
-    max-width: calc(100vw - 5rem);
-  }
-
-  .consoleReadout {
-    font-size: 0.55rem;
-    letter-spacing: 0.06em;
-  }
 }
 
 @media (max-width: 350px) {
@@ -1945,7 +1945,7 @@
   .navLink { font-size: 0.55rem; letter-spacing: 0.055em; }
   .brand { font-size: 0.61rem; }
   .heroListen > span { max-width: 24ch; }
-  .studioPostcardLabel { padding-top: 0.45rem; gap: 0.1rem; }
+  .workIndexArrow { display: none; }
 }
 
 /* Honour a stated preference for more contrast by dropping every decorative
@@ -2614,7 +2614,7 @@
 @media (prefers-contrast: more) {
   .workStatus,
   .nowLabel,
-  .workIndexNote,
+  .workIndexNumber span,
   .intervalName { color: var(--paper); }
 
   .channelCopy .workEchoes,
@@ -2634,3 +2634,95 @@
 /* The gallery is taller than a viewport; pinning it would hide its lower
    panels until the section ends, so it scrolls with the works instead. */
 .channelArtifact[data-kind="gallery"] { position: relative; top: auto; }
+
+.nav:has(.findButton) { gap: 1rem; }
+.nav:has(.findButton) .navLinks { margin-left: auto; gap: clamp(1rem, 2.25vw, 2.5rem); margin-right: .7rem; }
+.findButton {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  padding: 0 .9rem;
+  height: 2.75rem;
+  color: var(--signal);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font: 600 .75rem / 1 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  cursor: pointer;
+}
+.findButton:hover, .findButton:focus-visible { color: var(--ink); background: var(--signal); }
+
+.finder {
+  position: fixed;
+  inset: 0;
+  margin: min(12vh, 7rem) auto auto;
+  width: min(38rem, calc(100vw - 2rem));
+  max-width: none;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: var(--paper);
+  box-shadow: var(--shadow-deep);
+}
+.finder::backdrop { background: #020806cf; backdrop-filter: blur(12px); }
+:global(html):has(.finder[open]) { overflow: hidden; }
+.finderBody {
+  display: flex;
+  flex-direction: column;
+  padding: 0 clamp(1rem, 3vw, 1.75rem) 1rem;
+  max-height: 78dvh;
+}
+.finderBody nav { display: flex; gap: clamp(.65rem, 2vw, 1.5rem); align-items: center; }
+.finderBody nav a { display: flex; align-items: center; min-height: 3.5rem; font-size: .91rem; text-decoration: none; }
+.finderBody nav button { margin-left: auto; border: none; background: transparent; font-size: 1.6rem; padding: .5rem; cursor: pointer; }
+.finderBody input {
+  width: 100%;
+  min-height: 3.75rem;
+  background: var(--ink);
+  border: 1px solid var(--line-strong);
+  padding: .65rem 1rem;
+  color: var(--paper);
+  font: 500 clamp(1rem, 3vw, 1.3rem)/1.35 var(--font-body);
+}
+.finderBody input::placeholder { color: var(--muted); }
+.finderCount, .finderResults span {
+  font: 500 .68rem/1.5 var(--font-mono);
+  color: var(--signal);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.finderCount { padding: 1rem 0; color: var(--muted); }
+.finderResults { overflow: auto; overscroll-behavior: contain; }
+.finderResults a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.4rem;
+  padding: .7rem .4rem;
+  border-top: 1px solid var(--line);
+  text-decoration: none;
+}
+.finderResults strong { font-weight: 500; }
+.finderBody :is(button, a):is(:hover,:focus-visible) { color: var(--signal); background: var(--surface-raised); }
+.finderResults a:focus-visible { outline-offset: -2px; }
+:global(html.has-custom-cursor) .finder :is(a, button) { cursor: pointer; }
+
+@media (max-width: 990px) {
+  .nav:has(.findButton) .brandFull { display: none; }
+  .nav:has(.findButton) .brandShort { display: inline; }
+}
+@media (max-width: 720px) {
+  .nav:has(.findButton) { gap: .5rem; }
+  .nav:not(:has(.findButton)) .signalConsole { display: none; }
+  .nav:has(.signalConsole) .brand { margin-right: auto; }
+  .nav:has(.findButton) .navLinks, .scrollToTop { display: none; }
+  .findButton { font-size: .68rem; gap: .32rem; padding: 0 .65rem; }
+  .soundLabel { position: absolute; clip-path: inset(50%); white-space: nowrap; }
+  .finder { margin-top: max(1rem, env(safe-area-inset-top)); width: calc(100vw - 1rem); }
+  .finderBody { max-height: calc(100dvh - 2.5rem); padding-inline: .8rem; }
+  .finderBody nav a { font-size: .8rem; }
+  .finderResults span { font-size: .58rem; }
+  .finderResults strong { font-size: .95rem; }
+}
