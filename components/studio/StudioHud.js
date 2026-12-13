@@ -2,9 +2,8 @@ import { useEffect, useRef } from "react";
 import styles from "../../styles/Studio.module.css";
 import HorizonMark from "../HorizonMark";
 
-// The prompt sits on the thing it is about. Its position is read from the
-// scene every frame and written straight to the element, so walking never
-// re-renders React.
+// Project the prompt when the camera moves or its label changes. A still
+// view needs no second animation loop, and walking never re-renders React.
 // Four corner marks frame the thing in reach, the way a viewfinder does.
 // They are decoration: hidden from assistive technology, and they never take
 // the pointer.
@@ -12,19 +11,24 @@ function AnchoredPrompt({ apiRef, label, onInteract, touch }) {
   const anchorRef = useRef(null);
   const frameRef = useRef(null);
   useEffect(() => {
-    let frame = 0;
+    const scene = apiRef.current;
     const tick = () => {
       const element = anchorRef.current;
-      const point = apiRef.current?.projectTarget?.();
-      const box = apiRef.current?.projectTargetBox?.();
+      const point = scene?.projectTarget();
+      const box = scene?.projectTargetBox();
       if (element && point) {
         const width = element.offsetWidth;
         const height = element.offsetHeight;
-        const x = Math.min(Math.max(point.x - width / 2, 12), point.width - width - 12);
+        // Chrisw stands left of centre. Keep the prompt clear of his
+        // shoulder until the camera retracts into first person.
+        const left = point.overShoulder ? point.x + 12 : point.x - width / 2;
+        const x = Math.min(Math.max(left, 12), point.width - width - 12);
         const below = box ? Math.min(box.bottom + 10, point.y + point.height * 0.17) : point.y + 32;
         const y = Math.min(Math.max(below, 84), point.height - height - 20);
         element.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
         element.dataset.placed = "true";
+      } else if (element) {
+        element.dataset.placed = "false";
       }
       const brackets = frameRef.current;
       if (brackets) {
@@ -44,10 +48,14 @@ function AnchoredPrompt({ apiRef, label, onInteract, touch }) {
           brackets.dataset.placed = "false";
         }
       }
-      frame = window.requestAnimationFrame(tick);
     };
-    frame = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(frame);
+    const observer = new ResizeObserver(tick);
+    observer.observe(anchorRef.current);
+    const unsubscribe = scene?.watchTarget(tick);
+    return () => {
+      observer.disconnect();
+      unsubscribe?.();
+    };
   }, [apiRef]);
   return (
     <>
@@ -133,11 +141,22 @@ export default function StudioHud({
             </>
           )}
         </p>
+        {canMap && showPrompt && (
+          <button type="button" className={styles.viewSwitch} onClick={() => onAvatarView(!avatarView)}
+            aria-pressed={!avatarView} aria-label="First-person view" aria-keyshortcuts="V"
+            title={avatarView ? "Look through Chrisw’s eyes (V)" : "Follow Chrisw (V)"}>
+            <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.6" fill="none" aria-hidden="true">
+              <path d="M2 12Q12 -3 22 12Q12 27 2 12Z" />
+              <circle cx="12" cy="12" r="3.2" fill={avatarView ? "none" : "currentColor"} />
+            </svg>
+            <span>First person</span>
+          </button>
+        )}
         <div className={styles.hudControls}>
           {lightControl}
           {soundControl}
           {canMap && (
-            <button type="button" className={styles.hudButton} aria-pressed={panels.map} onClick={() => onToggle("map")}>
+            <button type="button" className={styles.hudButton} aria-haspopup="dialog" aria-keyshortcuts="M" aria-pressed={panels.map} onClick={() => onToggle("map")}>
               Map
             </button>
           )}
@@ -192,12 +211,12 @@ export default function StudioHud({
         <section className={styles.helpCard} aria-labelledby="help-title">
           <h2 id="help-title">Getting around</h2>
           <dl>
-            <div><dt>Walk</dt><dd>W A S D or the arrow keys; Shift to hurry. On a phone, the pad.</dd></div>
-            <div><dt>Look</dt><dd>Drag anywhere on the room.</dd></div>
+            <div><dt>Walk</dt><dd>Use WASD or arrows. Hold Shift to hurry. On a phone, use the pad.</dd></div>
+            <div><dt>Look</dt><dd>Drag to look around. Press V or use the eye to switch views.</dd></div>
             <div><dt>Use</dt><dd>Click or tap what you want, or press E for what is in front of you.</dd></div>
-            <div><dt>Play</dt><dd>In the Hall, tap a hanging shape or press 1 to 5. Watch its note on the monitor. Turn sound on to hear it.</dd></div>
+            <div><dt>Play</dt><dd>In the Hall, tap a hanging shape or press 1 to 5. Watch the monitor and the two wall displays. Turn sound on to hear it.</dd></div>
             <div><dt>Leave</dt><dd>Escape, or Back to the studio, always returns you to your feet.</dd></div>
-            <div><dt>Lost?</dt><dd>The map sends you to any room; the index lists everything as text.</dd></div>
+            <div><dt>Lost?</dt><dd>Press M for the map, or open the index for a list of objects.</dd></div>
           </dl>
           {canMap && <div className={styles.control}>
             <label htmlFor="studio-view">Walking view</label>

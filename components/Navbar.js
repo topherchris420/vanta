@@ -10,7 +10,7 @@ const navLinks = [
   { label: "Contact", href: "#contact" },
 ];
 
-const Navbar = () => {
+const Navbar = ({ Finder, children }) => {
   const { pathname } = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [activeHref, setActiveHref] = useState("");
@@ -100,6 +100,8 @@ const Navbar = () => {
           );
         })}
       </nav>
+      {Finder && <Finder links={navLinks} />}
+      {children}
     </header>
   );
 };

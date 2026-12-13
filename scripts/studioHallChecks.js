@@ -71,7 +71,9 @@ const base = process.argv[2] || "http://localhost:3000";
     console.log("ok · tap shapes, note buttons and keyboard while silent");
     await page.waitForFunction(() => {
       const { scene } = window.__vantaStudio.debug();
-      return scene.getObjectByName("Hall light print").visible &&
+      const panels = ["west", "east"].map(side => scene.getObjectByName("Five voices · " + side));
+      return panels.every(panel => panel?.material.uniforms.gain.value[4] === 1) &&
+        scene.getObjectByName("Hall light print").visible &&
         scene.getObjectByName("Mobile · C5").material[0].emissiveIntensity > 2;
     });
     const rest = await page.evaluate(() => {
@@ -107,6 +109,26 @@ const base = process.argv[2] || "http://localhost:3000";
     assert.ok(!(await page.evaluate(() => window.__vantaStudio.debug().state.chord.has("worlds"))));
     await page.keyboard.press("Escape");
     console.log("ok · sound consent, pitch, overlay isolation and daylight");
+
+    const map = button("Map");
+    await map.click();
+    const plan = page.getByRole("dialog", { name: "Choose a room" });
+    await plan.waitFor();
+    await page.keyboard.press("Escape");
+    await plan.waitFor({ state: "hidden" });
+    assert.ok(await map.evaluate(el => el === document.activeElement));
+    const camera = button("First-person view");
+    await page.keyboard.press("v");
+    assert.equal(await camera.getAttribute("aria-pressed"), "true");
+    await camera.tap();
+    assert.equal(await camera.getAttribute("aria-pressed"), "false");
+    await page.keyboard.press("m");
+    await plan.getByRole("button", { name: /Event Horizon Archive/ }).tap();
+    await page.waitForFunction(() => window.__vantaStudio.getPose().zone === "archive");
+    await map.tap();
+    await plan.getByRole("button", { name: /The Hall/ }).tap();
+    await keys.waitFor();
+    console.log("ok · map, focus return, Archive arrival and both camera controls");
     for (const [width, height] of [[320, 700], [768, 1024], [1152, 686]]) {
       await page.setViewportSize({ width, height });
       for (const el of [night, keys, button("Help")]) {

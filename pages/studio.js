@@ -249,8 +249,8 @@ export default function Studio({ documents, notes }) {
     api()?.setReducedMotion(env.reducedMotion);
   }, [env.reducedMotion, apiReady, live]);
   useEffect(() => {
-    api()?.setCovered(Boolean(desktop));
-  }, [desktop, apiReady, live]);
+    api()?.setCovered(Boolean(desktop) || overlays.map);
+  }, [desktop, overlays.map, apiReady, live]);
 
   // An open panel takes the right of the screen, or the bottom on a phone;
   // the camera centres the object in what is left.
@@ -622,8 +622,10 @@ export default function Studio({ documents, notes }) {
   const mobileAvailable = live && canWalk && zone?.id === "hall";
   const playMobile = useCallback((id) => {
     const voice = MOBILE_VOICES.find(item => item.id === id);
-    if (!mobileAvailable || !voice) return;
     const scene = apiRef.current;
+    // A key can arrive between a room change and React replacing the
+    // previous listener. Only the live position can authorize a strike.
+    if (!mobileAvailable || !voice || scene?.getPose().zone !== "hall" || scene.mode !== "walk") return;
     const name = voice.note + " · " + zonesById.get(id).name;
     audio.releaseStrums();
     scene.strikeChimes([id]);
@@ -640,6 +642,12 @@ export default function Studio({ documents, notes }) {
     });
   }, []);
 
+  const changeView = useCallback((enabled) => {
+    setAvatarView(enabled);
+    apiRef.current?.setAvatarView(enabled);
+    announce(enabled ? "Over Chrisw’s shoulder." : "Through Chrisw’s eyes.");
+  }, [announce]);
+
   const closeIndex = useCallback(() => {
     selectOverlay("index", false);
     (indexButtonRef.current ?? mainRef.current)?.focus({ preventScroll: true });
@@ -649,6 +657,7 @@ export default function Studio({ documents, notes }) {
     const onKeyDown = (event) => {
       if (desktop || event.metaKey || event.ctrlKey || event.altKey) return;
       const typing = event.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName);
+      if (overlays.map || event.defaultPrevented) return;
       if (event.key === "Escape") {
         if (overlays.help || overlays.found) {
           setOverlays((current) => ({ ...current, help: false, found: false }));
@@ -658,12 +667,14 @@ export default function Studio({ documents, notes }) {
           endTour();
         } else if (overlays.index && !fallback) {
           closeIndex();
-        } else if (overlays.map) {
-          selectOverlay("map", false);
         }
         return;
       }
       if (typing || !canWalk) return;
+      if (live && event.key.toLowerCase() === "v") {
+        if (!event.repeat) changeView(!avatarView);
+        return;
+      }
       if (mobileAvailable && /^[1-5]$/.test(event.key)) {
         if (!event.repeat) playMobile(MOBILE_VOICES[Number(event.key) - 1].id);
         return;
@@ -672,13 +683,13 @@ export default function Studio({ documents, notes }) {
       if ((event.key === "e" || event.key === "E" || (event.key === "Enter" && !onButton)) && target) {
         event.preventDefault();
         openObject(target.id);
-      } else if ((event.key === "m" || event.key === "M") && live) {
+      } else if ((event.key === "m" || event.key === "M") && live && !event.repeat) {
         selectOverlay("map", true);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [desktop, overlays, panelId, tourIndex, canWalk, target, live, fallback, closePanel, closeIndex, endTour, openObject, selectOverlay, mobileAvailable, playMobile]);
+  }, [desktop, overlays, panelId, tourIndex, canWalk, target, live, fallback, closePanel, closeIndex, endTour, openObject, selectOverlay, mobileAvailable, playMobile, changeView, avatarView]);
 
   const stageEvents = {
     onReady: (scene) => {
@@ -689,6 +700,7 @@ export default function Studio({ documents, notes }) {
       if (/[?&]inspect\b/.test(window.location.search)) window.__vantaStudio = scene;
     },
     onFailure: () => {
+      setOverlays(current => ({ ...current, map: false }));
       setWebgl("fallback");
       setApiReady(false);
       announce("The 3D studio is unavailable here, so it is shown as a text index.");
@@ -822,7 +834,7 @@ export default function Studio({ documents, notes }) {
             tierChoice={tierChoice}
             onTier={onTier}
             avatarView={avatarView}
-            onAvatarView={(enabled) => { setAvatarView(enabled); api()?.setAvatarView(enabled); }}
+            onAvatarView={changeView}
             touch={env.touch}
             showPrompt={canWalk && live}
             canMap={live}
@@ -870,6 +882,7 @@ export default function Studio({ documents, notes }) {
             zoneId={zone?.id}
             chordIds={chord?.channelIds}
             onGo={goto}
+            onClose={() => selectOverlay("map", false)}
           />
         )}
 
