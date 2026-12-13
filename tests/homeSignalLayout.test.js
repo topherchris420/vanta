@@ -126,7 +126,7 @@ test(
     assert.doesNotMatch(html, /href="\/(?:altma|umbra)"/);
     experiments.forEach(({ href }, index) => {
       const plate = String(index + 1).padStart(2, "0");
-      assert.match(shelf, new RegExp(`href="${href}"[^>]*>\\s*<i aria-hidden="true">${plate}</i>`), `the shelf numbers ${href} as plate ${plate}`);
+      assert.match(shelf, new RegExp(`href="${href}"[^>]*>\\s*<i[^>]*aria-hidden="true"[^>]*><svg[\\s\\S]*?<\\/svg><span>${plate}<\\/span><\\/i>`), `the shelf illustrates and numbers ${href} as plate ${plate}`);
     });
     for (const { href, title, action } of experiments) {
       assert.ok(shelf.includes(`href="${href}"`), `experiment shelf reaches ${href}`);
@@ -137,10 +137,13 @@ test(
     assert.match(html, /href="\/studio"[^>]*studioPostcard[^>]*>[\s\S]*?Inside the studio[\s\S]*?Deus sive Natura/);
     // A stranger learns what Christopher makes before any metaphor.
     const hero = html.match(/<section[^>]*id="top"[\s\S]*?<\/section>/)?.[0] ?? "";
-    ["I make strange things", "Research systems", "Artificial worlds", "physics", "poems", "Indigo People"]
-      .forEach((copy) => assert.ok(hero.includes(copy), `hero does not say: ${copy}`));
-    // The intro lands on its question, as a paragraph of its own.
-    assert.match(hero, /<p[^>]*class="[^"]*signalQuestion[^"]*"[^>]*>What happens if we actually try it\?<\/p>/);
+    assert.match(hero, /I make strange things/);
+    assert.match(hero, /event-horizon|displayPedestalCanvas/);
+    assert.match(hero, /href="\/research"/);
+    const practiceIntro = html.match(/<section[^>]*id="practice"[\s\S]*?<\/section>/)?.[0] ?? "";
+    ["Research systems", "Artificial worlds", "physics", "poems", "Indigo People"]
+      .forEach((copy) => assert.ok(practiceIntro.includes(copy), `intro does not say: ${copy}`));
+    assert.match(practiceIntro, /<p[^>]*class="[^"]*signalQuestion[^"]*"[^>]*>What happens if we actually try it\?<\/p>/);
 
     assert.ok(html.includes('aria-label="Signal channels"'));
     assert.match(html, /<section[^>]*id="top"[^>]*aria-labelledby="signal-title"/);

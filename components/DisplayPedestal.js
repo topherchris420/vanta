@@ -30,19 +30,16 @@ const DisplayPedestal = ({
   const sceneApiRef = useRef(null);
   const modelIndexRef = useRef(0);
   const [modelIndex, setModelIndex] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
-  const [hudPos, setHudPos] = useState({ x: 0, y: 0 });
-  const [isTransitioning, setIsTransitioning] = useState(false);
+  const [animate, setAnimate] = useState(false);
   const transitionRef = useRef(false);
   const activeModel = displayPedestalModels[modelIndex];
 
   const triggerPortalTransition = useCallback(() => {
     if (transitionRef.current) return;
     transitionRef.current = true;
-    setIsTransitioning(true);
 
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const duration = mediaQuery.matches ? 200 : 900;
+    const duration = mediaQuery.matches ? 0 : 420;
 
     window.dispatchEvent(
       new CustomEvent("vanta:portal-warp", {
@@ -96,6 +93,19 @@ const DisplayPedestal = ({
   }, [modelIndex]);
 
   useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const compact = window.matchMedia("(max-width: 760px)");
+    const sync = () => setAnimate(!motion.matches && !compact.matches && !isMobileDevice());
+    sync();
+    motion.addEventListener("change", sync);
+    compact.addEventListener("change", sync);
+    return () => {
+      motion.removeEventListener("change", sync);
+      compact.removeEventListener("change", sync);
+    };
+  }, []);
+
+  useEffect(() => {
     const host = hostRef.current;
     if (!host) {
       return undefined;
@@ -104,9 +114,9 @@ const DisplayPedestal = ({
     // Capability check BEFORE WebGL context allocation
     const isMobile = isMobileDevice();
     const reducedMotion = prefersReducedMotion();
-    const webglSupported = supportsWebGL();
+    const webglSupported = animate && supportsWebGL();
 
-    if (isMobile || reducedMotion || !webglSupported) {
+    if (!animate || isMobile || reducedMotion || !webglSupported) {
       host.dataset.webgl = "fallback";
       return undefined;
     }
@@ -291,17 +301,20 @@ const DisplayPedestal = ({
       visibilityObserver?.disconnect();
       resizeObserver.disconnect();
       sceneApiRef.current = null;
+      host.dataset.webgl = "fallback";
       if (renderer.domElement.parentNode === host) {
         host.removeChild(renderer.domElement);
       }
       archive.dispose();
       renderer.dispose();
     };
-  }, []);
+  }, [animate]);
 
   const crossIntoAtlas = (event) => {
-    event.preventDefault();
     event.stopPropagation();
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+        hostRef.current?.dataset.webgl !== "active") return;
+    event.preventDefault();
     triggerPortalTransition();
   };
 
@@ -312,7 +325,6 @@ const DisplayPedestal = ({
       ((event.clientX - bounds.left) / bounds.width) * 2 - 1,
       ((event.clientY - bounds.top) / bounds.height) * 2 - 1
     );
-    setHudPos({ x: event.clientX, y: event.clientY });
   };
 
   return (
@@ -323,32 +335,19 @@ const DisplayPedestal = ({
       className={`${styles.displayPedestal} ${className}`.trim()}
       onClick={triggerPortalTransition}
       onPointerMove={handlePointerMove}
-      onPointerEnter={() => {
-        sceneApiRef.current?.setHover(true);
-        setIsHovered(true);
-      }}
+      onPointerEnter={() => sceneApiRef.current?.setHover(true)}
       onPointerLeave={() => {
         sceneApiRef.current?.setHover(false);
         sceneApiRef.current?.setPointer(0, 0);
-        setIsHovered(false);
-      }}
-      onFocus={(event) => {
-        const bounds = event.currentTarget.getBoundingClientRect();
-        if (bounds.width && bounds.height) {
-          setHudPos({
-            x: bounds.left + bounds.width / 2,
-            y: bounds.top + bounds.height / 2,
-          });
-        }
-        sceneApiRef.current?.setHover(true);
-        setIsHovered(true);
-      }}
-      onBlur={() => {
-        sceneApiRef.current?.setHover(false);
-        setIsHovered(false);
       }}
     >
-      <div ref={hostRef} className={styles.displayPedestalCanvas} aria-hidden="true" />
+      <div ref={hostRef} className={styles.displayPedestalCanvas} data-webgl="fallback"
+        data-model={modelIndex} aria-hidden="true" />
+      <svg className={styles.archiveReticle} viewBox="0 0 600 460" aria-hidden="true">
+        <circle cx="300" cy="230" r="193" strokeDasharray="1 8" />
+        <circle cx="300" cy="230" r="168" strokeDasharray="60 40 2 30" />
+        <path d="M20 230h32m-16-16v32m512-16h32m-16-16v32" />
+      </svg>
       <p className={styles.displayPedestalCaption}>
         <span>Event Horizon Archive</span>
         {workCount} works, {recordCount} sources, one surface
@@ -386,21 +385,6 @@ const DisplayPedestal = ({
         </span>
       </div>
 
-      {/* Interactive Black Hole Hover HUD Tooltip */}
-      {isHovered && !isTransitioning && (
-        <div
-          className={styles.eventHorizonTooltip}
-          style={{
-            left: hudPos.x,
-            top: hudPos.y - 48,
-          }}
-          aria-hidden="true"
-        >
-          <div className={styles.eventHorizonBadge}>Event Horizon Archive</div>
-          <div className={styles.eventHorizonLabel}>Cross into the atlas</div>
-          <div className={styles.eventHorizonSub}>{recordCount} sources behind the work</div>
-        </div>
-      )}
     </div>
   );
 };

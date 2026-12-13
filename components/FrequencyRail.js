@@ -4,6 +4,17 @@ import styles from "../styles/Home.module.css";
 
 const { createFrequencyRailItems, resolveRailKeyIndex } = signalExperience;
 
+function NoteTrace({ frequency }) {
+  const d = Array.from({ length: 61 }, (_, x) => {
+    const t = x / 60;
+    const sample = Math.sin(Math.PI * t) * Math.sin(2 * Math.PI * (frequency / 115) * t);
+    return `${x ? "L" : "M"}${x} ${(12 + 9 * sample).toFixed(2)}`;
+  }).join(" ");
+  return <svg className={styles.editionTrace} aria-hidden="true" viewBox="0 0 60 24">
+    <path d="M0 12H60" opacity=".23" /><path d={d} />
+  </svg>;
+}
+
 export default function FrequencyRail({
   channels,
   activeId,
@@ -60,8 +71,9 @@ export default function FrequencyRail({
                 onFocus={preview}
                 onBlur={onPreviewEnd}
               >
-                <span>{item.number}</span>
+                <span className={styles.editionNote}>{item.number}{index > 0 && ` / ${channels[index - 1].note}`}</span>
                 <span className={styles.frequencyRailLabel}>{item.label}</span>
+                {index > 0 && <NoteTrace frequency={channels[index - 1].frequency} />}
               </a>
             </li>
           );
