@@ -4,6 +4,7 @@ import instruments from "../../../lib/studio/instruments";
 import plateStudy from "../../../lib/studio/listeningPlate";
 import usePlateMicrophone from "../../../hooks/usePlateMicrophone";
 import { ExternalLink } from "../Prose";
+import SignalPatchboard from "./SignalPatchboard";
 
 const {
   CHLADNI_MODES,
@@ -272,6 +273,7 @@ export function PlatePanel({ plate, setPlate, soundEnabled, onScatter, onSample,
           </>
         )}
       </p>
+      <SignalPatchboard soundEnabled={soundEnabled} />
       <p className={styles.footnote}>
         <ExternalLink href="https://dynamic-resonance-rooting.vercel.app/two-signals.html">
           Two signals move together. What would tell you why?
