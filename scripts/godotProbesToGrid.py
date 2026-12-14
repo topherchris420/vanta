@@ -13,6 +13,7 @@ import math
 import sys
 from pathlib import Path
 
+import bpy  # noqa: F401  (loads Blender's mathutils)
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree

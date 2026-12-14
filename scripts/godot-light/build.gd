@@ -103,9 +103,19 @@ func _init() -> void:
 	lightmap.directional = false
 	lightmap.texel_scale = 1.0
 	lightmap.max_texture_size = 8192
-	lightmap.environment_mode = LightmapGI.ENVIRONMENT_MODE_CUSTOM_SKY
-	lightmap.environment_custom_sky = sky
-	lightmap.environment_custom_energy = 1.0
+	# The scene's own environment: the custom-sky mode bakes no sky light
+	# when the editor runs without a visible viewport.
+	lightmap.environment_mode = LightmapGI.ENVIRONMENT_MODE_SCENE
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_SKY
+	environment.sky = sky
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	var world := WorldEnvironment.new()
+	world.name = "WorldEnvironment"
+	world.environment = environment
+	root.add_child(world)
+	world.owner = root
 	lightmap.generate_probes_subdiv = LightmapGI.GENERATE_PROBES_SUBDIV_16
 	root.add_child(lightmap)
 	lightmap.owner = root
