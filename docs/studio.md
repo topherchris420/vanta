@@ -193,6 +193,8 @@ The studio is a creative loft in the last hour of afternoon light.
 
 ![The Hall, Recording Studio and Gallery in the walkable studio.](screenshots/studio/studio-details.jpg)
 
+![The Recording Studio and Gallery on the High tier, before (left) and after (right) the Blender and Godot global-illumination bake.](screenshots/studio/baked-gi.jpg)
+
 - In the Recording Studio, the 25-note keyboard has full-size keys, a sloped instrument
   panel and four working knobs. The monitor cones travel along their voice coils. The
   turntable cues its stylus into the lead-in, tracks inward at 33⅓ rpm and lifts before
@@ -212,13 +214,16 @@ The studio is a creative loft in the last hour of afternoon light.
 - **Windows.** Steel frames and a stone terrace stand in front of a photographed lakeshore.
   The sun in the panorama sits 8.44° above the horizon. Its position sets the direct light
   and the shafts through the panes.
-- **Daylight.** A grid of 1,995 probes stores the direction and colour of skylight entering
-  the openings and one diffuse bounce from the room shell. The same grid shades moving
-  and fixed objects. Regenerate it with `node scripts/bakeStudioDaylight.mjs` when the walls
-  or windows move. A separate one-time height capture gives nearby furniture soft contact
-  shadows on the floor and all three rugs. A second atlas stores short-range ambient
-  visibility on the walls, ceiling, desk, reading table and record cabinet. It was baked
-  against the finished furnishings, so a shelf darkens the plaster behind it even on Light.
+- **Global illumination, baked in Blender and Godot.** Walls, ceiling, worktops, the
+  floor and the rugs carry two light atlases path-traced in Blender Cycles from the real
+  studio geometry: a day layer (skylight through the openings plus every bounce of the
+  sun) and a lamp layer (every bounce of the pendants, lamps and LED strips). Each is
+  denoised with Open Image Denoise and stored as a lossless WebP. After dark the day
+  layer fades to moonlight and the lamp layer rises. The 1,995-probe grid that lights
+  furniture, figures and anything that moves comes from a Godot 4 LightmapGI bake of the
+  same scene and sky, calibrated against the Cycles floor so the two agree. A separate
+  one-time height capture gives nearby furniture soft contact shadows on the floor and
+  all three rugs, and the short-range visibility atlas still shapes reflections.
 - **Light sources.** The sun, long and gold, laying the window grids across the floor and
   up the archive bay's east wall; recessed downlights, the ones near a wall throwing a
   scallop down the plaster; a spun charcoal-and-brass dome pendant in each room; a
@@ -347,6 +352,19 @@ development tools for this step. Visitors download a single greyscale WebP.
 node scripts/bakeStudioContact.cjs http://localhost:3000
 ```
 
+After moving walls, windows, lamps or static furniture, rebake the global illumination
+with `scripts/bakeStudioLight.cjs`. It exports the static scene from `/studio?inspect`,
+bakes the surface atlases in Blender Cycles, bakes the probe volume in Godot 4.5's
+LightmapGI (through a small editor plugin in `scripts/godot-light`) and resamples the
+probes onto the runtime grid. Blender 4.2+ (or the `bpy` Python module with NumPy,
+SciPy and Pillow) and the Godot 4.5 editor binary are development tools only; visitors
+download four WebP atlases and the probe grid. Without a display it runs Godot under
+`xvfb-run`. Expect roughly half an hour on a CPU.
+
+```sh
+BLENDER=blender GODOT=godot node scripts/bakeStudioLight.cjs http://localhost:3000
+```
+
 ## Known limitations
 
 - The room and its furnishings are modeled. Flat maps supply fine surface relief, and
@@ -362,7 +380,8 @@ node scripts/bakeStudioContact.cjs http://localhost:3000
   figures. Ambient occlusion is the most expensive addition. If High struggles on a given
   GPU, the frame governor drops to Balanced, which has no ambient occlusion.
 - The Hall reflection probe updates after the surface assets load and when the graphics tier changes. The pendants brightening as you
-  walk, and the reading lamp, change the direct light but not the bounced light.
+  walk, and the reading lamp, change the direct light but not the bounced light. The
+  baked atlases assume every lamp is on and the sun is where it is now.
 - The sun is fixed at one hour of one afternoon. There is no time-of-day cycle.
 - The framed desktop shows the room as it was when you sat down; the scene is paused
   behind it, as it was when the desktop covered the whole screen.
