@@ -18,7 +18,7 @@ const os = require("node:os");
 const path = require("node:path");
 
 const origin = process.argv[2] || "http://localhost:3000";
-const samples = process.argv[3] || "192";
+const samples = process.argv[3] || "256";
 const root = path.resolve(__dirname, "..");
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), "studio-light-"));
 const publicDir = path.join(root, "public");

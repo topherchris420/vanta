@@ -4,3 +4,4 @@ studio.lmbake
 studio*.exr
 studio*.png
 *.uid
+*.import
