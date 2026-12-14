@@ -1,0 +1,6 @@
+.godot/
+studio.scn
+studio.lmbake
+studio*.exr
+studio*.png
+*.uid
