@@ -107,6 +107,12 @@ ratio = godot[mask].sum(1) / np.maximum(cycles[mask].sum(1), 1e-6)
 print(f"Godot/Cycles floor irradiance: median {np.median(ratio):.2f}, "
       f"quartiles {np.percentile(ratio, 25):.2f}-{np.percentile(ratio, 75):.2f} over {mask.sum()} points", flush=True)
 
+# Cycles is the reference renderer: carry Godot's probes to its exposure so
+# the furniture and the avatar sit in the same light as the walls.
+calibration = 1 / float(np.median(ratio))
+coefficients = coefficients * calibration
+print(f"Scaled Godot probes by {calibration:.2f} to match Cycles", flush=True)
+
 # three's LightProbeGrid: seven RGBA sub-volumes stacked along z, each with
 # one padding slice at either end.
 atlas = np.zeros((7, nz + 2, ny, nx, 4), np.float32)
@@ -117,6 +123,6 @@ atlas[:, -1] = atlas[:, -2]
 atlas.astype(np.float16).tofile(public / "materials/studio/daylight.bin")
 (folder / "probe-report.json").write_text(json.dumps({
     "godotProbes": int(len(points)), "buried": int((~valid).sum()),
-    "floorRatio": float(np.median(ratio)),
+    "floorRatio": float(np.median(ratio)), "calibration": calibration,
 }))
 print("Wrote daylight.bin", flush=True)

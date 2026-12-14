@@ -207,8 +207,10 @@ by = np.cos(latitude) * np.sin(longitude)
 bz = np.sin(latitude)
 sky = sample_sky(bx, bz, -by)
 upper = bz > 0
-# Per channel, so open sky keeps the colour the real-time scene was tuned to.
-gain = np.array([1.9, 2.55, 3.25]) / sky[upper].mean(axis=0)
+# Per channel, in the colour the real-time scene was tuned to, but at the
+# strength of a clear sky with the sun 8 degrees up: about a sixth of the
+# sun's irradiance, rather than the stronger fill the old ambient needed.
+gain = np.array([1.9, 2.55, 3.25]) * 0.45 / sky[upper].mean(axis=0)
 sky *= gain
 print(f"Sky gain {gain.round(2)}; upper mean {sky[upper].mean(axis=0).round(2)}; lower mean {sky[~upper].mean(axis=0).round(2)}", flush=True)
 # The same sky in Godot's panorama layout (rows from the top) for the probe bake.
@@ -269,14 +271,63 @@ def layer(targets, image, day):
     return light * math.pi, bounced[..., 3] > 0.5
 
 
+def load_denoiser():
+    # Blender ships Intel Open Image Denoise; call it directly.
+    import ctypes
+    folders = [Path(bpy.app.binary_path).parent / "lib", Path(bpy.utils.resource_path("LOCAL")).parent / "lib"]
+    library = next((f / "libOpenImageDenoise.so.2" for f in folders if (f / "libOpenImageDenoise.so.2").exists()), None)
+    if library is None:
+        print("Open Image Denoise not found; falling back to a chart-aware blur", flush=True)
+        return None
+    oidn = ctypes.CDLL(str(library))
+    oidn.oidnNewDevice.restype = ctypes.c_void_p
+    oidn.oidnCommitDevice.argtypes = [ctypes.c_void_p]
+    oidn.oidnNewFilter.restype = ctypes.c_void_p
+    oidn.oidnNewFilter.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+    oidn.oidnSetSharedFilterImage.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_void_p, ctypes.c_int,
+                                              ctypes.c_size_t, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_size_t]
+    oidn.oidnSetFilterBool.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_bool]
+    oidn.oidnCommitFilter.argtypes = [ctypes.c_void_p]
+    oidn.oidnExecuteFilter.argtypes = [ctypes.c_void_p]
+    oidn.oidnReleaseFilter.argtypes = [ctypes.c_void_p]
+    oidn.oidnGetDeviceError.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_char_p)]
+    device = oidn.oidnNewDevice(1)  # CPU
+    oidn.oidnCommitDevice(device)
+
+    def denoise(image):
+        source = np.ascontiguousarray(image, dtype=np.float32)
+        result = np.zeros_like(source)
+        height, width = source.shape[:2]
+        handle = oidn.oidnNewFilter(device, b"RT")
+        oidn.oidnSetSharedFilterImage(handle, b"color", source.ctypes.data, 3, width, height, 0, 0, 0)
+        oidn.oidnSetSharedFilterImage(handle, b"output", result.ctypes.data, 3, width, height, 0, 0, 0)
+        oidn.oidnSetFilterBool(handle, b"hdr", True)
+        oidn.oidnCommitFilter(handle)
+        oidn.oidnExecuteFilter(handle)
+        oidn.oidnReleaseFilter(handle)
+        message = ctypes.c_char_p()
+        if oidn.oidnGetDeviceError(device, ctypes.byref(message)):
+            raise RuntimeError(f"Open Image Denoise: {message.value}")
+        return result
+    return denoise
+
+
+denoiser = load_denoiser()
+
+
+def grow(image, mask):
+    # Extend each chart into its gutter so filtering never sees black edges.
+    _, nearest = ndimage.distance_transform_edt(~mask, return_indices=True)
+    return np.where(mask[..., None], image, image[nearest[0], nearest[1]])
+
+
 def finish(light, mask, smooth):
-    # Filter inside the charts only, then grow each chart into its gutter.
+    light = grow(light, mask)
+    if denoiser:
+        return grow(denoiser(light), mask)
     weight = ndimage.gaussian_filter(mask.astype(np.float32), smooth)
     filtered = np.stack([ndimage.gaussian_filter(light[..., c] * mask, smooth) for c in range(3)], axis=2)
-    result = np.where(mask[..., None], filtered / np.maximum(weight, 1e-6)[..., None], 0)
-    _, nearest = ndimage.distance_transform_edt(~mask, return_indices=True)
-    grown = result[nearest[0], nearest[1]]
-    return np.where(mask[..., None], result, grown)
+    return grow(np.where(mask[..., None], filtered / np.maximum(weight, 1e-6)[..., None], 0), mask)
 
 
 def encode(light, scale, name, rng):
