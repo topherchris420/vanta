@@ -257,7 +257,15 @@ const flags = new Set(process.argv.slice(3).map((flag) => flag.replace(/^--/, ""
   }
   await page.goto(`${base}/studio?inspect`, { waitUntil: "domcontentloaded", timeout: 120000 });
   await until(async () => (await root.getAttribute("data-webgl")) === expected, "reload", 90000);
-  await page.getByRole("button", { name: "Guided Tour" }).click();
+  // The reload starts on the default tier again. Return to Light, as at the
+  // start, and let the studio photograph its light before clicking: under
+  // software rendering the first frames hold the main thread for tens of
+  // seconds, and a click cannot land until they finish.
+  if (live) {
+    await page.evaluate(() => window.__vantaStudio.setTier("low"));
+    await page.waitForFunction(() => window.__vantaStudio.debug().probe, null, { timeout: 180000, polling: 500 });
+  }
+  await page.getByRole("button", { name: "Guided Tour" }).click({ timeout: 120000 });
   const tour = page.locator('section[aria-labelledby="tour-title"]');
   await tour.waitFor();
   for (let step = 0; step < 7; step += 1) await tour.getByRole("button", { name: "Next", exact: true }).click();
