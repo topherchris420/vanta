@@ -248,10 +248,30 @@ The studio is a creative loft in the last hour of afternoon light.
   with the north windows and softens the highlight with the board roughness.
   The two screens in `resonance.js` read the same ordered pitches and active
   channels as the mobile. Each screen uses one plane and a fragment shader.
-- **Post-processing.** High renders to a multisampled HDR buffer. Ground-truth
-  ambient occlusion seats things in the room, light sources and the sun are drawn brighter
-  than paper so they bloom, and one ACES pass tone-maps the result. The archive's shaders
-  write display-ready colour, so the pipeline converts them to linear on the way out.
+- **Exposure and film.** Balanced and High render to a half-float HDR buffer and
+  expose it like a camera (`post.js`, maths in `lib/studio/exposure.js`). The frame is
+  metered on the GPU, centre-weighted, into a 128×64 grid reduced to one texel. Its
+  log average sets the exposure, which adapts in a 1×1 ping-pong target: quickly toward
+  bright, slower toward dark, and immediately under reduced motion. Exposure stays
+  between −2.5 and +3 stops. After dark it is held 1.4 stops lower and limited to
+  +1.5, so night still looks like night. The sky and lake through the glass are drawn
+  3.5× brighter in HDR, so daylit windows glow past the interior. A tight bloom (threshold 1.4) gives lamps and glass a
+  lens glow, a faint cos⁴ vignette darkens the corners, and Khronos PBR Neutral
+  tone-maps the result: it keeps warm sun patches their hue where ACES turned them
+  yellow-grey. High adds ground-truth ambient occlusion. Light has no composer and
+  uses a fixed exposure for day and night. The archive's shaders write display-ready
+  colour, so the pipeline converts them to linear on the way out.
+- **Materials.** The oak floor carries a satin varnish and the walnut a lacquer, so the
+  pendants reflect in the Hall floor at night. Brass, steel and aluminium are fully
+  metallic, with a procedural wear map breaking up their gloss. Sofa, linen, curtains
+  and rugs have sheen in their own dye colour. Monitors, scopes and the archive's light
+  boxes sit behind anti-reflective cover glass that reflects only the room probe. The
+  sun's shafts are integrated per pixel through each beam and stop at the first wall
+  (`lib/studio/sunShaft.js`). Downlight scallops follow a wall-wash profile
+  (`lib/studio/wallWash.js`). Light drops the varnish, lacquer and cover glass.
+
+![The Hall, Recording Studio and Library by day on High, before (left) and after (right) metered HDR exposure, room reflection probes and the material pass.](screenshots/studio/hdr-gi.jpg)
+
 - **Furniture.** `furniture.js` builds pieces the way they are made: tub chairs whose
   barrel is an extruded, bevelled arc wrapping into the arms; a three-seat sofa with loose
   cushions; bent-back side chairs; a leather gallery bench; turned pedestal tables with
@@ -350,6 +370,14 @@ The Hall check taps the rendered shapes, plays the keyboard and touch controls,
 checks the oscillator frequency after consent, switches between light settings and
 checks the swing and light print with motion both enabled and reduced. It also
 checks both wall displays, camera controls, map focus and the Archive destination.
+
+To judge a lighting change, photograph the same viewpoints by day and after dark on one
+tier and compare them with the previous run:
+
+```sh
+node scripts/captureStudioLight.cjs http://localhost:3000 shots high before
+ZONES=hall,music node scripts/captureStudioLight.cjs http://localhost:3000 shots medium after
+```
 
 After changing the walls, worktops or static furniture, run the surface-contact bake
 against an up-to-date build or development server. It reads the actual static triangle
