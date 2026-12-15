@@ -93,9 +93,182 @@ source_digits = set(range(1258, 1422))
 hands_neck = [tri for tri in faces[1] if 619 <= min(tri) < 1422 and not set(tri) & source_digits]
 hair = [tri for tri in faces[1] if 293 <= min(tri) < 619 or min(tri) >= 1422]
 assert len(face)+len(hands_neck)+len(hair) == len([t for t in faces[1] if not set(t) & source_digits])
-faces[1] = hair + refine(refine(face, .54), .5) + refine(hands_neck, .68)
+def smooth(a, b, x):
+    t = min(1, max(0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+# The source nose is a single raised vertex pair. Set it back on the
+# cheek line, then sculpt the face below on a finer grid.
+for i, z in ((106, .0807), (91, .083)):
+    positions[i].z = z
+    normals[i] = (normals[121] + normals[75]).normalized()
+# The ears are flat two-sided cards; replace them with modelled auricles.
+card = [tri for tri in face if min(tri) >= 245]
+face = [tri for tri in face if max(tri) < 245]
+assert len(card) + len(face) == len([tri for tri in faces[1] if max(tri) < 293])
+face = refine(refine(refine(face, .54), .5), .5)
+faces[1] = hair + face + refine(hands_neck, .68)
 frames = [tri for tri in faces[2] if max(tri) < 585]
+# Tuck the temple tips in against the head so they pass behind the ears.
+for i in sorted({v for tri in frames for v in tri}):
+    x, y, z = positions[i]
+    if abs(x) > .06 and z < -.006:
+        positions[i].x -= copysign(.009, x) * smooth(-.006, -.02, z)
 faces[2] = [tri for tri in faces[2] if min(tri) >= 585] + refine(frames, .66)
+
+
+def bump(du, dv, su, sv):
+    return exp(-(du/su)**2 - (dv/sv)**2)
+
+
+def ridge(t):
+    return max(0., 1-t*t)**2
+
+
+def sculpt(u, v):
+    # Landmarks are read off the painted atlas: one atlas unit is about
+    # 0.36 m down the face. Returns (offset along +Z, offset along normal).
+    du, dv = u - .498, v
+    a = abs(du)
+    forward = along = 0.
+    # Nose: a narrow dorsum from the sellion to a rounded tip, alar wings
+    # with a crease above them, and a columella tucked toward the lip.
+    rise = smooth(.315, .432, v)
+    fall = 1 - smooth(.437, .462, v)
+    width = .016 + .019*smooth(.33, .44, v)
+    forward += .0215 * rise**1.15 * fall * ridge(a/width)
+    forward += .0035 * bump(du, v-.43, .016, .011)
+    forward -= .0028 * bump(du, v-.458, .01, .006)
+    wing = bump(a-.036, v-.447, .012, .011)
+    forward += .0075 * wing
+    forward -= .0022 * bump(a-.049, v-.441, .004, .012)
+    # Brow ridge, glabella and the eye sockets under them.
+    along += .0042 * bump(a-.083, v-.29, .05, .015)
+    forward += .0012 * bump(du, v-.305, .02, .014)
+    along -= .006 * bump(a-.079, v-.334, .042, .026)
+    along -= .003 * bump(a-.052, v-.35, .014, .02)
+    along += .0032 * bump(a-.084, v-.344, .026, .012)
+    # Cheekbones, with a soft hollow below them.
+    along += .0062 * bump(a-.155, v-.4, .048, .035)
+    # Temples recede and the jaw turns at the angle of the mandible.
+    along -= .0035 * bump(a-.21, v-.29, .04, .05)
+    along += .003 * bump(a-.2, v-.6, .045, .05)
+    along -= .0024 * bump(a-.14, v-.505, .035, .04)
+    # Nasolabial folds from the wings toward the mouth corners.
+    s = (v - .45) / .08
+    if 0 < s < 1.2:
+        along -= .0013 * exp(-((a - (.05 + .04*s)) / .007)**2) * sin(pi*min(s, 1)) ** .6
+    # Muzzle, lips, mouth line and chin.
+    forward += .0028 * bump(du, v-.515, .075, .06)
+    forward += .0024 * bump(du, v-.503, .056, .011) * (1 - .35*bump(du, v-.49, .008, .012))
+    forward -= .0021 * bump(du, v-.523, .08, .0045)
+    along -= .0016 * bump(a-.084, v-.523, .009, .008)
+    forward += .0028 * bump(du, v-.545, .048, .011)
+    forward -= .0024 * bump(du, v-.577, .05, .011)
+    forward += .0036 * bump(du, v-.618, .04, .024)
+    return forward, along
+
+
+face_vertices = sorted({v for tri in face for v in tri})
+front = [i for i in face_vertices if .26 < uv[i].x < .74 and .22 < uv[i].y < .7]
+moved = {}
+for i in front:
+    forward, along = sculpt(*uv[i])
+    moved[i] = Vector((0, 0, forward)) + normals[i]*along
+# Duplicate positions (the mouth line, UV cuts) move as one.
+shared = {}
+for i in front:
+    shared.setdefault(tuple(positions[i]), []).append(i)
+for group in shared.values():
+    offset = sum((moved[i] for i in group), Vector()) / len(group)
+    for i in group:
+        positions[i] = positions[i] + offset
+# Keep skin 2.5 mm behind the frames and lenses so they rest on the nose.
+glass = np.array(positions, dtype=float)
+skin = np.array([positions[i] for i in front], dtype=float)
+limit = np.full(len(front), np.inf)
+for tri in faces[2] + faces[3]:
+    corner = glass[list(tri)]
+    if corner[:, 2].min() < .075:
+        continue
+    (x0, y0, z0), (x1, y1, z1), (x2, y2, z2) = corner
+    area = (x1-x0)*(y2-y0) - (x2-x0)*(y1-y0)
+    if abs(area) < 1e-12:
+        continue
+    pad = .0015
+    near = np.where((skin[:, 0] > corner[:, 0].min()-pad) & (skin[:, 0] < corner[:, 0].max()+pad)
+                    & (skin[:, 1] > corner[:, 1].min()-pad) & (skin[:, 1] < corner[:, 1].max()+pad))[0]
+    for k in near:
+        x, y = skin[k, :2]
+        b1 = ((x-x0)*(y2-y0) - (x2-x0)*(y-y0)) / area
+        b2 = ((x1-x0)*(y-y0) - (x-x0)*(y1-y0)) / area
+        if min(b1, b2, 1-b1-b2) > -.15:
+            limit[k] = min(limit[k], z0 + b1*(z1-z0) + b2*(z2-z0) - .0025)
+for k, i in enumerate(front):
+    if positions[i].z > limit[k]:
+        positions[i].z = limit[k]
+sculpted = set(front) | {91, 106}
+
+
+def ear(side):
+    # Grow one auricle from a ring of stations: across the front from the
+    # concha out to the helix, over the rolled rim, then back into the head.
+    back = Vector((side*.4, 0, -.92)).normalized()
+    out = Vector((side*.92, 0, .4)).normalized()
+    root = Vector((side*.0615, 1.68, -.009))
+    hub = Vector((.011, -.004))
+    stations = [(.06 + .94*k/13, None) for k in range(14)]
+    stations += [(1.025, "crest"), (1.04, .0005), (1.025, -.003), (.99, -.0045)]
+    stations += [(r, -.005 - (1-r)*.035) for r in (.93, .8, .65, .5)]
+    segments = 40
+    first = len(positions)
+    for t in (2*pi*k/segments for k in range(segments)):
+        span = .0165 * (1 - .35*max(0., -sin(t))**2)
+        edge = Vector((.0165 + span*cos(t), .002 + .031*sin(t)))
+        helix = smooth(-.7, .2, cos(t - pi/4))
+        lobe = smooth(-.55, -.9, sin(t))
+        for r, lift in stations:
+            b, y = hub + (edge - hub)*r
+            h = .006*smooth(0, .012, b) - .003
+            if lift is None:
+                h += -.0045 * (1 - smooth(.22, .55, r))
+                h += .003 * exp(-((r-.62)/.1)**2) * helix
+                h -= .0016 * exp(-((r-.8)/.05)**2) * helix
+                h += .0042 * smooth(.86, .99, r) * helix + .0022 * lobe * smooth(.4, .9, r)
+                h += .005 * exp(-((b-.002)**2 + (y+.006)**2) / .004**2)
+            elif lift == "crest":
+                h += .0045*helix + .001 + .001*lobe
+            else:
+                h += lift
+            positions.append(root + back*b + Vector((0, y, 0)) + out*h)
+            normals.append(out.copy())
+            uv.append(Vector((.629 + min(max(b, 0), .034)*3.45, .816 + min(max(.033 - y, 0), .062)*2.9)))
+            joints.append([5, 0, 0, 0])
+            weights.append([1., 0., 0., 0.])
+    rings = len(stations)
+    hub_vertex = len(positions)
+    b, y = hub
+    positions.append(root + back*b + Vector((0, y, 0)) + out*(.006*smooth(0, .012, b) - .0075))
+    normals.append(out.copy())
+    uv.append(Vector((.629 + b*3.45, .816 + (.033 - y)*2.9)))
+    joints.append([5, 0, 0, 0])
+    weights.append([1., 0., 0., 0.])
+    tris = []
+    for k in range(segments):
+        a, c = first + k*rings, first + (k+1) % segments * rings
+        tris.append((hub_vertex, a, c))
+        for j in range(rings - 1):
+            tris.extend(((a+j, a+j+1, c+j+1), (a+j, c+j+1, c+j)))
+    p0, p1, p2 = (positions[v] for v in tris[0])
+    if (p1-p0).cross(p2-p0).dot(out) < 0:
+        tris = [(a, c, b) for a, b, c in tris]
+    faces[1].extend(tris)
+    sculpted.update(range(first, len(positions)))
+
+
+ear(1)
+ear(-1)
 
 # Pinch the wool at the elbow, knee and ankle. The folds move with the rig.
 for i in {v for tri in faces[0] for v in tri}:
@@ -156,11 +329,6 @@ FINGERS = [(.744, .0195, 1.4125, .08, .0089, .04),  # base x, z, y, length, half
            (.746, .001, 1.4135, .088, .0093, 0),
            (.744, -.0175, 1.4125, .083, .0088, -.035),
            (.739, -.036, 1.4105, .066, .0076, -.08)]
-
-
-def smooth(a, b, x):
-    t = min(1, max(0, (x - a) / (b - a)))
-    return t * t * (3 - 2 * t)
 
 
 def digit(base, axis, dorsal, length, width, joints, skin):
@@ -328,9 +496,12 @@ for material in (0,1):
     assert not mesh.validate()
     for i in sorted({v for tri in faces[material] for v in tri}):
         vert = mesh.vertices[i]
-        if i >= original and vert.normal.length > .5:
+        if i in sculpted and vert.normal.length > .5:
+            normals[i] = vert.normal.copy()
+        elif i >= original and vert.normal.length > .5:
             normals[i] = normals[i].lerp(vert.normal, .74 if not material else .25).normalized()
     bpy.data.meshes.remove(mesh)
+weld_normals(face)
 
 # Anchor spun brass buttons to the coat's outer edge.
 outer = [i for i in {v for tri in faces[0] for v in tri}
