@@ -231,11 +231,19 @@ The studio is a creative loft in the last hour of afternoon light.
   the Library table; a drum lamp in the Recording Studio; warm LED strips under shelves
   and along the walnut slat walls. Lamps near pale walls sit inside their shades, toward
   the room, so they don't burn hot spots into the plaster.
-- **Bounced light.** A few frames after load, a probe in the middle of the Hall
-  photographs the lit studio in every direction. That picture becomes everything's
-  ambient light and reflection, so floor light reaches the ceiling and the sunset shows in
-  the brass. The hemisphere fill is kept low so rooms keep
-  their falloff: bright by the glass and the lamps, darker in the corners.
+- **Bounced light and reflections.** A few frames after load, a probe in the middle of
+  the Hall photographs the lit studio in every direction. On Balanced and High every
+  other room then photographs itself from its own probe, one room per tick, nearest
+  first (`roomProbes.js`); the seven pictures share one atlas, so a material still has
+  one program. Each fragment takes the probe of the room it stands in, cross-fading
+  across doorways and the nave's open seams, so the Library's brass shows the Library
+  and the Recording Studio is not lit by the Hall's windows. Reflections are
+  box-projected: the reflected ray is traced to the room's walls, floor and ceiling and
+  the probe is sampled toward that point, so a window's reflection stays under the
+  window as you walk. Room assignment and the projection are checked in node
+  (`lib/studio/reflectionProbes.js`). Light keeps the single Hall probe. The hemisphere
+  fill is kept low so rooms keep their falloff: bright by the glass and the lamps,
+  darker in the corners.
 - **Reflections and wall displays.** The oak shader intersects a reflected ray
   with the north windows and softens the highlight with the board roughness.
   The two screens in `resonance.js` read the same ordered pitches and active
@@ -379,7 +387,7 @@ BLENDER=blender GODOT=godot node scripts/bakeStudioLight.cjs http://localhost:30
   those numbers say nothing about GPUs. Draw calls and triangle counts are the comparable
   figures. Ambient occlusion is the most expensive addition. If High struggles on a given
   GPU, the frame governor drops to Balanced, which has no ambient occlusion.
-- The Hall reflection probe updates after the surface assets load and when the graphics tier changes. The pendants brightening as you
+- The room probes update after the surface assets load and when the graphics tier changes. Furniture and figures are not in the reflection boxes, so their reflections in a floor or a vitrine have no parallax. The pendants brightening as you
   walk, and the reading lamp, change the direct light but not the bounced light. The
   baked atlases assume every lamp is on and the sun is where it is now.
 - The sun is fixed at one hour of one afternoon. There is no time-of-day cycle.
