@@ -462,8 +462,18 @@ nose. The flat two-sided ear cards become modelled ears. Each has a rolled helix
 antihelix, a concha bowl, a tragus and a lobe, and its back surface sinks into the head.
 The glasses' temple tips are tucked in so they pass behind the ears.
 
+The jaw is widened at its angle and its lower border dropped. The source closed the head
+with a fan whose hub rose back into the skull, which read as a long sloping underside.
+The hub now sits level with the chin, so the chin meets the throat. The source neck was an
+eight-sided tube, thinner than the collar, with the head perched on it. The new neck is
+lofted through spline profiles. It is squarer low down and stays inside the shirt
+collar, then turns elliptical and leans back to meet the skull behind the ears. It
+carries the larynx, the sternocleidomastoid bands and the trapezius either side of the
+nape. Its skin blends between the spine, neck and head joints as the source neck did. Its
+UVs keep the atlas's painted shadow under the chin only.
+
 The same 32 joints drive the new surfaces. The four painted atlases stay embedded. The
-resulting GLB has 45,654 vertices and 84,986 triangles. UVs and weights use normalized
+resulting GLB has 46,637 vertices and 86,794 triangles. UVs and weights use normalized
 16-bit components.
 
 To rebuild from the original model, run from the repository root with Blender 4.3.2.
