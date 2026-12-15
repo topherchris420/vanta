@@ -441,11 +441,17 @@ curls. His GTA-style character reference guides the clothing folds. The avatar s
 
 ### Rebuilding the portrait and Hall
 
-The Blender pass refines the face, glasses, neck, hands and clothes in bind space.
+The Blender pass refines the face, glasses, neck and clothes in bind space.
 It wraps two fine strands around each of 106 original locks and sews four brass
-buttons onto the coat. The same 32 joints drive the new surfaces. The four
-painted atlases stay embedded. The resulting GLB has 32,076 vertices and
-58,446 triangles. UVs and weights use normalized 16-bit components.
+buttons onto the coat. It also replaces the source hands, which were a six-sided box with
+four-sided spikes for fingers. Each new hand is a rounded palm with a thenar pad and knuckle
+bumps. Its four tapered fingers have joint swellings, fuller pads, nails and domed tips.
+They fan and arch slightly, and curve gently toward the palm. A thumb angles away from the
+index finger. Each finger is skinned across both finger joints, so it bends at the knuckle
+and again mid-finger. The darker back of the hand blends into a lighter palm, using the
+existing hand atlas. The same 32 joints drive the new surfaces. The four painted atlases
+stay embedded. The resulting GLB has 35,788 vertices and 65,610 triangles. UVs and weights
+use normalized 16-bit components.
 
 To rebuild from the original model, run from the repository root with Blender 4.3.2.
 The script checks the input digest because its pattern pieces depend on the source vertex order.
