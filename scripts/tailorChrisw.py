@@ -89,10 +89,13 @@ face = [tri for tri in faces[1] if max(tri) < 293]
 # The source hands are a six-sided box with four-sided spikes for fingers
 # and a four-sided thumb stub. Leave those vertices loose; new hands are
 # grown below.
-source_digits = set(range(1258, 1422))
+# The source neck is an eight-sided tube; it is replaced below as well.
+source_digits = set(range(1258, 1422)) | set(range(619, 655))
 hands_neck = [tri for tri in faces[1] if 619 <= min(tri) < 1422 and not set(tri) & source_digits]
 hair = [tri for tri in faces[1] if 293 <= min(tri) < 619 or min(tri) >= 1422]
 assert len(face)+len(hands_neck)+len(hair) == len([t for t in faces[1] if not set(t) & source_digits])
+
+
 def smooth(a, b, x):
     t = min(1, max(0, (x - a) / (b - a)))
     return t * t * (3 - 2 * t)
@@ -107,6 +110,17 @@ for i, z in ((106, .0807), (91, .083)):
 card = [tri for tri in face if min(tri) >= 245]
 face = [tri for tri in face if max(tri) < 245]
 assert len(card) + len(face) == len([tri for tri in faces[1] if max(tri) < 293])
+# Widen the jaw at its angle and drop its lower border. The source closes
+# the head with a fan whose hub rises back into the skull, which reads as a
+# long sloping underside; lower the hub so the chin meets the throat.
+for i in sorted({v for tri in face for v in tri}):
+    x, y, z = positions[i]
+    if y < 1.665 and z > -.06:
+        reach = smooth(1.665, 1.615, y) * (1 - smooth(.02, .055, z))
+        positions[i].x = x * (1 + .15*reach)
+        positions[i].y = y - .006 * reach * smooth(.01, .035, abs(x))
+for i in range(203, 217):
+    positions[i] = Vector((0, 1.585, .012))
 face = refine(refine(refine(face, .54), .5), .5)
 faces[1] = hair + face + refine(hands_neck, .68)
 frames = [tri for tri in faces[2] if max(tri) < 585]
@@ -208,7 +222,7 @@ for tri in faces[2] + faces[3]:
 for k, i in enumerate(front):
     if positions[i].z > limit[k]:
         positions[i].z = limit[k]
-sculpted = set(front) | {91, 106}
+sculpted = set(front) | {91, 106} | {i for i in face_vertices if positions[i].y < 1.67}
 
 
 def ear(side):
@@ -269,6 +283,76 @@ def ear(side):
 
 ear(1)
 ear(-1)
+
+
+def spline(keys, values, y):
+    # Catmull-Rom through the profile keys.
+    k = min(max(int(np.searchsorted(keys, y)) - 1, 0), len(keys) - 2)
+    t = (y - keys[k]) / (keys[k+1] - keys[k])
+    p0, p1 = values[max(k-1, 0)], values[k]
+    p2, p3 = values[k+1], values[min(k+2, len(values)-1)]
+    return .5*(2*p1 + (p2-p0)*t + (2*p0-5*p1+4*p2-p3)*t*t + (3*p1-p0-3*p2+p3)*t**3)
+
+
+def neck():
+    # A fuller neck that stays inside the shirt collar, leans back to meet
+    # the skull behind the ears, and carries the larynx, the
+    # sternocleidomastoid bands and the trapezius at the nape.
+    keys = [1.49, 1.52, 1.545, 1.57, 1.595, 1.62, 1.645, 1.675]
+    fronts = [.036, .0365, .042, .045, .041, .031, .023, .012]
+    backs = [-.056, -.056, -.066, -.074, -.08, -.086, -.09, -.083]
+    widths = [.047, .048, .0515, .0525, .052, .049, .045, .034]
+    binds = [(1.4922, {3: .5, 4: .5}), (1.553, {4: 1.}), (1.5894, {4: .5, 5: .5}),
+             (1.6112, {4: .12, 5: .88}), (1.64, {5: 1.})]
+    rings, segments = 26, 40
+    first = len(positions)
+    for r in range(rings):
+        y = keys[0] + (keys[-1] - keys[0]) * r / (rings - 1)
+        front, back, width = (spline(keys, v, y) for v in (fronts, backs, widths))
+        centre, depth = (front + back) / 2, (front - back) / 2
+        k = min(max(int(np.searchsorted([b[0] for b in binds], y)) - 1, 0), len(binds) - 2)
+        (y0, w0), (y1, w1) = binds[k], binds[k+1]
+        t = min(max((y - y0) / (y1 - y0), 0), 1)
+        blend = {j: w0.get(j, 0)*(1-t) + w1.get(j, 0)*t for j in set(w0) | set(w1)}
+        order = sorted((j for j in blend if blend[j] > 0), key=lambda j: (-blend[j], j))
+        sternum = smooth(1.53, 1.555, y) * (1 - smooth(1.6, 1.635, y))
+        nape = smooth(1.545, 1.57, y) * (1 - smooth(1.595, 1.63, y))
+        # Square-shouldered low down, elliptical where it meets the skull.
+        n = 2.5 - .5*smooth(1.57, 1.62, y)
+        for step in range(segments + 1):
+            theta = -pi/2 + 2*pi*step/segments
+            s, c = sin(theta), cos(theta)
+            x = width * copysign(abs(s)**(2/n), s)
+            z = centre + depth * copysign(abs(c)**(2/n), c)
+            radial = Vector((x/width, 0, (z-centre)/depth)).normalized()
+            a = abs((theta + pi) % (2*pi) - pi)
+            band = .4 + 1.45*smooth(1.505, 1.65, y)
+            relief = .0035 * exp(-((a-band)/.26)**2) * sternum
+            relief += .0045 * exp(-(a/.28)**2 - ((y-1.565)/.009)**2)
+            relief += (.002*exp(-((a-pi+.42)/.2)**2) - .0015*exp(-((pi-a)/.15)**2)) * nape
+            positions.append(Vector((x, y, z)) + radial*relief)
+            normals.append(radial)
+            # The atlas paints a shadow along the top of the neck strip; keep
+            # it under the chin only.
+            shade = .70 + .045*smooth(.9, 1.6, a)
+            uv.append(Vector((.629 + .367*step/segments, max(.809 - .75*(y - 1.4922), shade))))
+            joints.append(order + [0]*(4-len(order)))
+            weights.append([blend[j] for j in order] + [0.]*(4-len(order)))
+    tris = []
+    for r in range(rings - 1):
+        for step in range(segments):
+            a = first + r*(segments+1) + step
+            b = a + segments + 1
+            tris.extend(((a, a+1, b+1), (a, b+1, b)))
+    p0, p1, p2 = (positions[v] for v in tris[0])
+    if (p1-p0).cross(p2-p0).dot(normals[tris[0][0]]) < 0:
+        tris = [(a, c, b) for a, b, c in tris]
+    faces[1].extend(tris)
+    sculpted.update(range(first, len(positions)))
+    return tris
+
+
+throat = neck()
 
 # Pinch the wool at the elbow, knee and ankle. The folds move with the rig.
 for i in {v for tri in faces[0] for v in tri}:
@@ -502,6 +586,7 @@ for material in (0,1):
             normals[i] = normals[i].lerp(vert.normal, .74 if not material else .25).normalized()
     bpy.data.meshes.remove(mesh)
 weld_normals(face)
+weld_normals(throat)
 
 # Anchor spun brass buttons to the coat's outer edge.
 outer = [i for i in {v for tri in faces[0] for v in tri}
