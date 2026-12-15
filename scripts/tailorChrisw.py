@@ -6,7 +6,7 @@ import hashlib
 import json
 import struct
 import sys
-from math import cos, sin, exp, pi
+from math import copysign, cos, sin, exp, pi
 from pathlib import Path
 
 import bpy
@@ -86,9 +86,13 @@ weld_normals(faces[0])
 faces[0] = refine(refine(faces[0], .67), .63)
 weld_normals(faces[1])
 face = [tri for tri in faces[1] if max(tri) < 293]
-hands_neck = [tri for tri in faces[1] if 619 <= min(tri) < 1422]
+# The source hands are a six-sided box with four-sided spikes for fingers
+# and a four-sided thumb stub. Leave those vertices loose; new hands are
+# grown below.
+source_digits = set(range(1258, 1422))
+hands_neck = [tri for tri in faces[1] if 619 <= min(tri) < 1422 and not set(tri) & source_digits]
 hair = [tri for tri in faces[1] if 293 <= min(tri) < 619 or min(tri) >= 1422]
-assert len(face)+len(hands_neck)+len(hair) == len(faces[1])
+assert len(face)+len(hands_neck)+len(hair) == len([t for t in faces[1] if not set(t) & source_digits])
 faces[1] = hair + refine(refine(face, .54), .5) + refine(hands_neck, .68)
 frames = [tri for tri in faces[2] if max(tri) < 585]
 faces[2] = [tri for tri in faces[2] if min(tri) >= 585] + refine(frames, .66)
@@ -140,6 +144,180 @@ for k, start in enumerate(range(1845, original, 77)):
                     a = first+(j-1)*3+side
                     b = first+(j-1)*3+(side+1)%3
                     faces[1].extend(((a,b,b+3),(a,b+3,a+3)))
+
+# Grow new hands. The palm is a rounded box from the wrist (inside the
+# sleeve) to a domed knuckle line, with a thenar pad and knuckle bumps. Each
+# finger is a tapered elliptical tube with a knuckle swelling, a fuller pad,
+# a nail and a domed tip. It curves gently toward the palm and is skinned
+# across both finger joints, so it bends at the knuckle and again mid-finger.
+# Build the left hand (palm toward -Y, thumb toward +Z), then mirror it.
+FOREARM, HAND, FINGER, KNUCKLE = 11, 12, 13, 14
+FINGERS = [(.744, .0195, 1.4125, .08, .0089, .04),  # base x, z, y, length, half-width, fan
+           (.746, .001, 1.4135, .088, .0093, 0),
+           (.744, -.0175, 1.4125, .083, .0088, -.035),
+           (.739, -.036, 1.4105, .066, .0076, -.08)]
+
+
+def smooth(a, b, x):
+    t = min(1, max(0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+def digit(base, axis, dorsal, length, width, joints, skin):
+    """joints: [(fraction of length, bend toward the palm)]; skin(a) -> {joint: weight}."""
+    sides = 10
+    axis = axis.normalized()
+    dorsal = (dorsal - axis * dorsal.dot(axis)).normalized()
+    tip_radius = width * .8
+    shaft = length - tip_radius
+    stations = [shaft * r / 22 for r in range(23)]
+    stations += [shaft + tip_radius * sin(pi / 2 * r / 6) for r in range(1, 6)]
+    rings = len(stations) - 1
+    # Walk the centreline, turning toward the palm at each joint.
+    centre, frames = base.copy(), []
+    for r, a in enumerate(stations):
+        frames.append((centre.copy(), axis.copy(), dorsal.copy(), a))
+        if r == rings:
+            break
+        step = stations[r + 1] - a
+        for at, bend in joints:
+            if a < at * length <= a + step:
+                side = axis.cross(dorsal).normalized()
+                axis = (axis * cos(bend) - dorsal * sin(bend)).normalized()
+                dorsal = side.cross(axis).normalized()
+        centre = centre + axis * step
+    first = len(positions)
+    for r, (c, t, u, a) in enumerate(frames):
+        f = a / length
+        v = t.cross(u).normalized()
+        swell = 1 + sum(.05 * exp(-((f - at) / .045) ** 2) for at, _ in joints) + .1 * exp(-(f / .07) ** 2)
+        w = width * (1 - .2 * f) * swell
+        # Close the last tip_radius into a dome.
+        dome = max(0, a - shaft) / tip_radius
+        scale = (1 - min(dome, 1) ** 2) ** .5
+        for k in range(sides):
+            theta = 2 * pi * k / sides
+            up = sin(theta)
+            h = w * (.8 if up > 0 else .92 + .08 * exp(-((f - .86) / .07) ** 2))
+            offset = v * cos(theta) * w * scale + u * up * h * scale
+            # A true dome: the normal turns from the side to the axis along a quarter circle.
+            normal = (v * cos(theta) / w + u * up / h).normalized() * scale + t * min(dome, 1)
+            nail = up > .7 and f > .8 and dome < .35
+            add_vertex(c + offset, normal,
+                       Vector((.841, .86)) if nail else Vector((.868 - .068 * (1 + up) / 2, .84 + .06 * f)),
+                       skin(a))
+            if r:
+                p, q = first + (r - 1) * sides + k, first + (r - 1) * sides + (k + 1) % sides
+                new_tris.extend(((p, q, q + sides), (p, q + sides, p + sides)))
+    tip = len(positions)
+    c, t, u, a = frames[-1]
+    add_vertex(c + t * tip_radius * .02, t, Vector((.834, .9)), skin(length))
+    last = first + rings * sides
+    for k in range(sides):
+        new_tris.append((last + k, last + (k + 1) % sides, tip))
+
+
+def add_vertex(p, n, t, weight):
+    positions.append(p)
+    normals.append(n.normalized())
+    uv.append(t)
+    order = sorted(weight, key=weight.get, reverse=True)
+    joint_list.append(order + [0] * (4 - len(order)))
+    weight_list.append([weight[j] for j in order] + [0.] * (4 - len(order)))
+
+
+def palm():
+    keys = [.664, .69, .707, .73, .748]
+    profile = {"z": [-.008, -.0085, -.0085, -.008, -.0075], "w": [.029, .036, .042, .042, .039],
+               "y": [1.4155, 1.4155, 1.415, 1.4138, 1.4128], "h": [.019, .017, .0155, .0128, .0098]}
+
+    def at(name, x):
+        values = profile[name]
+        for k in range(len(keys) - 1):
+            if x <= keys[k + 1]:
+                t = smooth(keys[k], keys[k + 1], x)
+                return values[k] + (values[k + 1] - values[k]) * t
+        return values[-1]
+
+    sides, n, reach = 24, 2.6, .013
+    stations = [.664 + (.748 - .664) * r / 20 for r in range(21)]
+    stations += [.748 + reach * sin(pi / 2 * r / 6) for r in range(1, 6)]
+    first = len(positions)
+    for r, x in enumerate(stations):
+        dome = max(0, x - .748) / reach
+        scale = (1 - min(dome, 1) ** 2) ** .5
+        a, b = at("w", x) * scale, at("h", x) * scale
+        hand = .22 + .78 * smooth(.664, .69, x)
+        finger = .5 * smooth(.736, .757, x)
+        weight = {FOREARM: 1 - hand, HAND: hand} if hand < 1 else {HAND: 1 - finger, FINGER: finger}
+        if not finger and hand >= 1:
+            weight = {HAND: 1.}
+        for k in range(sides):
+            theta = 2 * pi * k / sides
+            c, s_ = cos(theta), sin(theta)
+            pz = copysign(abs(c) ** (2 / n), c)
+            py = copysign(abs(s_) ** (2 / n), s_)
+            z, y = at("z", x) + a * pz, at("y", x) + b * py
+            if py < 0:  # palm side: thenar pad under the thumb, a softer pad opposite
+                y -= .005 * exp(-((x - .693) / .018) ** 2) * exp(-((pz - .55) / .4) ** 2) * (-py)
+                y -= .0025 * exp(-((x - .705) / .022) ** 2) * exp(-((pz + .6) / .35) ** 2) * (-py)
+            else:  # back of the hand: a knuckle over each finger
+                y += sum(.0019 * exp(-((x - .743) / .006) ** 2) * exp(-((z - fz) / .0055) ** 2)
+                         for _, fz, *_ in FINGERS) * py
+            gz = copysign(abs(pz) ** (n - 1), pz) / max(a, 1e-4)
+            gy = copysign(abs(py) ** (n - 1), py) / max(b, 1e-4)
+            normal = Vector((0, gy, gz)).normalized() * scale + Vector((min(dome, 1), 0, 0))
+            add_vertex(Vector((x, y, z)), normal,
+                       Vector((.868 - .068 * (1 + s_) / 2, .84 + .05 * (x - .664) / .094)), weight)
+            if r:
+                p, q = first + (r - 1) * sides + k, first + (r - 1) * sides + (k + 1) % sides
+                new_tris.extend(((p, q, q + sides), (p, q + sides, p + sides)))
+    last = first + (len(stations) - 1) * sides
+    add_vertex(Vector((.748 + reach, at("y", .748), at("z", .748))), Vector((1, 0, 0)),
+               Vector((.834, .89)), {HAND: .5, FINGER: .5})
+    for k in range(sides):
+        new_tris.append((last + k, last + (k + 1) % sides, len(positions) - 1))
+
+
+def finger_skin(length, pip):
+    def skin(a):
+        if a < pip * length - .009:
+            f = .45 + .55 * smooth(.002, .016, a)
+            return {HAND: 1 - f, FINGER: f} if f < 1 else {FINGER: 1.}
+        k = smooth(pip * length - .009, pip * length + .009, a)
+        return {FINGER: 1 - k, KNUCKLE: k} if 0 < k < 1 else {(KNUCKLE if k else FINGER): 1.}
+    return skin
+
+
+joint_list, weight_list, new_tris = [], [], []
+start = len(positions)
+up = Vector((0, 1, 0))
+# base x, z, y, length, half-width, fan (radians toward +Z)
+palm()
+for x, z, y, length, width, fan in FINGERS:
+    digit(Vector((x, y, z)), Vector((cos(fan), -.03, sin(fan))), up, length, width,
+          [(.5, .1), (.78, .08)], finger_skin(length, .5))
+digit(Vector((.702, 1.406, .024)), Vector((.75, -.4, .52)), Vector((0, .3, 1)),
+      .072, .0108, [(.45, .14), (.74, .16)], lambda a: {HAND: 1.})
+# Mirror onto the right hand: joints 18-20 are the right hand and finger.
+count = len(positions) - start
+mirror = {FOREARM: 17, HAND: 18, FINGER: 19, KNUCKLE: 20}
+for i in range(start, start + count):
+    p, n = positions[i], normals[i]
+    positions.append(Vector((-p.x, p.y, p.z)))
+    normals.append(Vector((-n.x, n.y, n.z)))
+    uv.append(uv[i].copy())
+joint_list += [[mirror.get(j, j) for j in js] for js in joint_list]
+weight_list += [list(w) for w in weight_list]
+new_tris += [(a + count, c + count, b + count) for a, b, c in new_tris]
+joints.extend(joint_list)
+weights.extend(weight_list)
+# Wind every new triangle outward.
+for i, (a, b, c) in enumerate(new_tris):
+    n = (positions[b] - positions[a]).cross(positions[c] - positions[a])
+    if n.dot(normals[a] + normals[b] + normals[c]) < 0:
+        new_tris[i] = (a, c, b)
+faces[1].extend(new_tris)
 
 # Compute angle-weighted shading with Blender. All four primitives share a
 # vertex stream, so ignore loose vertices outside the current primitive.
