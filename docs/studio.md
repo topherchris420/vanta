@@ -505,6 +505,16 @@ reflection. Input takes precedence; no avatar gesture moves the camera or
 plays a note. Reduced motion holds the initial reading pose and disables the
 idle sequence. This is one responsive avatar, not a roaming non-player character.
 
+Standing still, Chrisw keeps his weight on one leg. His hips drop on the free side and his
+shoulders tilt the other way. Every 6 to 14 seconds he shifts onto the other leg, and
+usually resettles the freed foot with a small step. Each foot stays planted in place:
+two-bone leg IK reaches down to it, so the hips can sway without the shoes sliding. He breathes
+about 12 times a minute, with the inhale quicker than the exhale. His chest, shoulders and
+belly move with each breath. His arms hang with soft elbows and half-curled fingers. When the
+view turns, his head turns first and his body follows. Now and then he glances around. A fixed
+random seed keeps this repeatable. Reduced motion keeps the relaxed stance but stops the
+breathing, sway, weight shifts and glances.
+
 Sources: [Euclid IV.15 and its manuscript witness](https://www.claymath.org/library/historical/euclid/book04.html);
 [Chladni's 1787 copperplate study](https://www.e-rara.ch/zut/content/titleinfo/1308214);
 [Smithsonian demonstration](https://amhistory.si.edu/science/chladni.htm).
