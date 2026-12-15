@@ -231,19 +231,47 @@ The studio is a creative loft in the last hour of afternoon light.
   the Library table; a drum lamp in the Recording Studio; warm LED strips under shelves
   and along the walnut slat walls. Lamps near pale walls sit inside their shades, toward
   the room, so they don't burn hot spots into the plaster.
-- **Bounced light.** A few frames after load, a probe in the middle of the Hall
-  photographs the lit studio in every direction. That picture becomes everything's
-  ambient light and reflection, so floor light reaches the ceiling and the sunset shows in
-  the brass. The hemisphere fill is kept low so rooms keep
-  their falloff: bright by the glass and the lamps, darker in the corners.
+- **Bounced light and reflections.** A few frames after load, a probe in the middle of
+  the Hall photographs the lit studio in every direction. On Balanced and High every
+  other room then photographs itself from its own probe, one room per tick, nearest
+  first (`roomProbes.js`); the seven pictures share one atlas, so a material still has
+  one program. Each fragment takes the probe of the room it stands in, cross-fading
+  across doorways and the nave's open seams, so the Library's brass shows the Library
+  and the Recording Studio is not lit by the Hall's windows. Reflections are
+  box-projected: the reflected ray is traced to the room's walls, floor and ceiling and
+  the probe is sampled toward that point, so a window's reflection stays under the
+  window as you walk. Room assignment and the projection are checked in node
+  (`lib/studio/reflectionProbes.js`). Light keeps the single Hall probe. The hemisphere
+  fill is kept low so rooms keep their falloff: bright by the glass and the lamps,
+  darker in the corners.
 - **Reflections and wall displays.** The oak shader intersects a reflected ray
   with the north windows and softens the highlight with the board roughness.
   The two screens in `resonance.js` read the same ordered pitches and active
   channels as the mobile. Each screen uses one plane and a fragment shader.
-- **Post-processing.** High renders to a multisampled HDR buffer. Ground-truth
-  ambient occlusion seats things in the room, light sources and the sun are drawn brighter
-  than paper so they bloom, and one ACES pass tone-maps the result. The archive's shaders
-  write display-ready colour, so the pipeline converts them to linear on the way out.
+- **Exposure and film.** Balanced and High render to a half-float HDR buffer and
+  expose it like a camera (`post.js`, maths in `lib/studio/exposure.js`). The frame is
+  metered on the GPU, centre-weighted, into a 128×64 grid reduced to one texel. Its
+  log average sets the exposure, which adapts in a 1×1 ping-pong target: quickly toward
+  bright, slower toward dark, and immediately under reduced motion. Exposure stays
+  between −2.5 and +3 stops. After dark it is held 1.4 stops lower and limited to
+  +1.5, so night still looks like night. The sky and lake through the glass are drawn
+  3.5× brighter in HDR, so daylit windows glow past the interior. A tight bloom (threshold 1.4) gives lamps and glass a
+  lens glow, a faint cos⁴ vignette darkens the corners, and Khronos PBR Neutral
+  tone-maps the result: it keeps warm sun patches their hue where ACES turned them
+  yellow-grey. High adds ground-truth ambient occlusion. Light has no composer and
+  uses a fixed exposure for day and night. The archive's shaders write display-ready
+  colour, so the pipeline converts them to linear on the way out.
+- **Materials.** The oak floor carries a satin varnish and the walnut a lacquer, so the
+  pendants reflect in the Hall floor at night. Brass, steel and aluminium are fully
+  metallic, with a procedural wear map breaking up their gloss. Sofa, linen, curtains
+  and rugs have sheen in their own dye colour. Monitors, scopes and the archive's light
+  boxes sit behind anti-reflective cover glass that reflects only the room probe. The
+  sun's shafts are integrated per pixel through each beam and stop at the first wall
+  (`lib/studio/sunShaft.js`). Downlight scallops follow a wall-wash profile
+  (`lib/studio/wallWash.js`). Light drops the varnish, lacquer and cover glass.
+
+![The Hall, Recording Studio and Library by day on High, before (left) and after (right) metered HDR exposure, room reflection probes and the material pass.](screenshots/studio/hdr-gi.jpg)
+
 - **Furniture.** `furniture.js` builds pieces the way they are made: tub chairs whose
   barrel is an extruded, bevelled arc wrapping into the arms; a three-seat sofa with loose
   cushions; bent-back side chairs; a leather gallery bench; turned pedestal tables with
@@ -343,6 +371,14 @@ checks the oscillator frequency after consent, switches between light settings a
 checks the swing and light print with motion both enabled and reduced. It also
 checks both wall displays, camera controls, map focus and the Archive destination.
 
+To judge a lighting change, photograph the same viewpoints by day and after dark on one
+tier and compare them with the previous run:
+
+```sh
+node scripts/captureStudioLight.cjs http://localhost:3000 shots high before
+ZONES=hall,music node scripts/captureStudioLight.cjs http://localhost:3000 shots medium after
+```
+
 After changing the walls, worktops or static furniture, run the surface-contact bake
 against an up-to-date build or development server. It reads the actual static triangle
 batches from `/studio?inspect`. Chromium and Blender with its Python Pillow module are
@@ -379,7 +415,7 @@ BLENDER=blender GODOT=godot node scripts/bakeStudioLight.cjs http://localhost:30
   those numbers say nothing about GPUs. Draw calls and triangle counts are the comparable
   figures. Ambient occlusion is the most expensive addition. If High struggles on a given
   GPU, the frame governor drops to Balanced, which has no ambient occlusion.
-- The Hall reflection probe updates after the surface assets load and when the graphics tier changes. The pendants brightening as you
+- The room probes update after the surface assets load and when the graphics tier changes. Furniture and figures are not in the reflection boxes, so their reflections in a floor or a vitrine have no parallax. The pendants brightening as you
   walk, and the reading lamp, change the direct light but not the bounced light. The
   baked atlases assume every lamp is on and the sun is where it is now.
 - The sun is fixed at one hour of one afternoon. There is no time-of-day cycle.
