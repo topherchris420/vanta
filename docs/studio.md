@@ -449,9 +449,22 @@ bumps. Its four tapered fingers have joint swellings, fuller pads, nails and dom
 They fan and arch slightly, and curve gently toward the palm. A thumb angles away from the
 index finger. Each finger is skinned across both finger joints, so it bends at the knuckle
 and again mid-finger. The darker back of the hand blends into a lighter palm, using the
-existing hand atlas. The same 32 joints drive the new surfaces. The four painted atlases
-stay embedded. The resulting GLB has 35,788 vertices and 65,610 triangles. UVs and weights
-use normalized 16-bit components.
+existing hand atlas.
+
+The face is subdivided once more than the rest of the head, then sculpted from landmarks
+read off the painted atlas, so the shape lines up with the photograph. The soft pyramid
+that stood in for a nose becomes a narrow bridge, a rounded tip, alar wings and a
+columella. A brow ridge sits over recessed eye sockets with a slight lid bulge. The pass
+adds cheekbones with hollows below them, receding temples, an angled jaw, faint nasolabial
+folds, full upper and lower lips either side of a mouth line, and a chin. Skin is kept at
+least 2.5 mm behind the frames and lenses, so the glasses still rest on the bridge of the
+nose. The flat two-sided ear cards become modelled ears. Each has a rolled helix, an
+antihelix, a concha bowl, a tragus and a lobe, and its back surface sinks into the head.
+The glasses' temple tips are tucked in so they pass behind the ears.
+
+The same 32 joints drive the new surfaces. The four painted atlases stay embedded. The
+resulting GLB has 45,654 vertices and 84,986 triangles. UVs and weights use normalized
+16-bit components.
 
 To rebuild from the original model, run from the repository root with Blender 4.3.2.
 The script checks the input digest because its pattern pieces depend on the source vertex order.
