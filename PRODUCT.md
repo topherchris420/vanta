@@ -91,6 +91,8 @@ The interface is a dark, sharp-edged signal instrument, not a card-grid portfoli
 - Display: Syne. Body: Space Grotesk. Metadata: the system monospace stack.
 - Works are ruled lists with mono metadata, not cards. Statuses are amber mono text, not pills.
 - Amber marks the practice's connective tissue: statuses, the Now line, threads, and the chord on the rail.
+- The open experiments are seven etched plates on a graticule, numbered in series order, with an eighth cell that says how the series loops. Choosing a plate passes the artifacts' scan line over it once.
+- The hero has the page's one arrival: the notes set, then "One chord." comes into tune (its letters drawing together out of a soft spread) while the archive surfaces from the dark. It is CSS only and absent for reduced motion.
 
 The hero stage is the Event Horizon Archive: the whole practice written to one surface. Its caption counts what it holds (works on the page and sources in the atlas). Layers:
 

@@ -471,6 +471,7 @@ export default function Home() {
           aria-label="Selected work"
         >
           <div className={styles.workIndex}>
+            <div className={styles.workIndexLead}>
             <div className={styles.workIndexIntro}>
               <p className={styles.instrumentLabel}>Selected work / 01—05</p>
               <h2>Begin anywhere.</h2>
@@ -506,6 +507,7 @@ export default function Home() {
                 );
               })}
             </nav>
+            </div>
             <section id="lab-dispatch" aria-labelledby="lab-dispatch-title" className={`${styles.experimentShelf} ${styles.dispatchShelf}`}>
               <div>
                 <p className={styles.instrumentLabel}>Recent work</p>
@@ -538,6 +540,11 @@ export default function Home() {
                     <span aria-hidden="true">↗︎</span>
                   </a>
                 ))}
+                <p className={styles.seriesLoop}>
+                  <strong>{String(shelf.experiments.length).padStart(2, "0")} → 01</strong>
+                  Each plate starts silent and ends by handing you the next.
+                  The last one leads back to the first.
+                </p>
               </nav>
             </div>
           </div>
