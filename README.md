@@ -1,46 +1,93 @@
-# Vanta
+# <img src="public/icon.svg" width="36" height="36" align="top" alt=""> Vanta
 
-**An interactive studio, research atlas, and portfolio by Christopher Woodyard.**
+**Five notes. One chord.** Vanta is Christopher Woodyard’s interactive portfolio. Writing, instruments, simulated worlds, art, and music each have a room in the studio and a note in the chord.
 
-Start in the [studio](https://mitpress.vercel.app/studio) and play, or open the [research atlas](https://mitpress.vercel.app/research) and follow the questions behind the work. The [portfolio](https://mitpress.vercel.app/) brings the instruments, simulations, paintings, and poems together.
+[**Enter the studio**](https://mitpress.vercel.app/studio) · [Portfolio](https://mitpress.vercel.app/) · [Research atlas](https://mitpress.vercel.app/research)
+
+<a href="https://mitpress.vercel.app/studio">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/studio/atelier-night.webp">
+    <img src="public/studio/opening.webp" width="100%" alt="Enter the studio Hall, where five enamel shapes hang above a desk between two glowing wave drawings.">
+  </picture>
+</a>
+
+**Try one note.** In the Hall, press <kbd>3</kbd> or tap **E4**. Watch the Workbench’s note travel across the monitor and trace a shape on the floor. The studio starts silent. Turn on **Sound** and play it again. You can also explore every room through the text index.
+
+## What does sound look like?
 
 I make music as [Indigo People](https://chriswoodyard.bandcamp.com/) and run [Vers3Dynamics](https://vers3dynamics.com/), an independent, open-source research lab. I keep coming back to sound, perception, and the ways an instrument can help us notice something we missed.
 
-You can also [play the Listening Room](https://vanta-studio-resonance.ciao-chris.chatgpt.site/studio/), a prototype of Vanta’s hands-on instrument studio.
+<p align="center">
+  <a href="https://huggingface.co/spaces/ciaochris/vers3dynamics-cymatics"><img src="public/work/cymatics-circular-bloom.webp" width="44%" alt="Cymatics at 432 Hz. Copper-colored particles form concentric rings crossed by radial lines."></a>
+  <a href="https://mitpress.vercel.app/#signal-music"><img src="public/work/green-machine-cover.webp" width="44%" alt="Green Machine cover painting. Red and teal brushstrokes sweep across a field of bright green."></a>
+</p>
 
-If something catches your interest, I'd love to hear about it. You can find me on [GitHub](https://github.com/topherchris420) or [send me a note](mailto:christopher@vers3dynamics.com).
-
-*Five notes. One chord.*
-
-## What Sound Leaves Behind
-
-Five notes open a paper lab. Sound arranges grains into a pattern, a simulated fruit fly turns from a looming shadow, and Dynamic Resonance Rooting asks which signal moved first. A canary gets the last two notes. I get the last line, on a writer’s proof for HumanTouch.
-
-<a href="https://mitpress.vercel.app/films/what-sound-leaves-behind.mp4"><picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="public/films/what-sound-leaves-behind.jpg">
-  <img src="public/films/what-sound-leaves-behind.gif" alt="Watch What Sound Leaves Behind. Christopher plays a paper piano beneath a postcard of Pordenone." width="600">
-</picture></a>
-
-[Watch the 30-second Vers3Dynamics film](https://mitpress.vercel.app/films/what-sound-leaves-behind.mp4) · [Download the MP4](https://github.com/topherchris420/vanta/raw/refs/heads/main/public/films/what-sound-leaves-behind.mp4)
-
-## From the lab bench
-
-The [recent work shelf](https://mitpress.vercel.app/#lab-dispatch) links directly to the projects. [Read the December 8 DRR whitened correlation study](https://github.com/topherchris420/dynamic-resonance-rooting/blob/983f30b6d7bf1ca70a286ca83bcb868fef29e074/docs/whitened-rooting.md), [read the corrected Coherence Depth manuscript](https://github.com/topherchris420/lop-nur-twin/tree/1cebca3315c9d1c57c62e509c4154e56e8cd3a40/docs/manuscripts/coherence-depth), [play Christopher’s San Fierro story](https://geotwn.vercel.app/?chapter=san-fierro&story=full), [explore ECHO’s evidence gallery](https://rainlabteam.vercel.app/life), or [try HumanTouch](https://huggingface.co/spaces/ciaochris/HumanTouch).
+On the left, a 432 Hz tone arranges simulated particles into a circular bloom. Hum a note in **[Cymatics](https://huggingface.co/spaces/ciaochris/vers3dynamics-cymatics)** to see your own pattern. On the right is my cover painting for **[Green Machine](https://mitpress.vercel.app/#signal-music)**. The same album plays on the car radio in [Pine Gap](https://mitpress.vercel.app/#work-pine-gap).
 
 ## Research and instruments
 
-**Dynamic Resonance Rooting** measures persistent rhythms and tests which signal leads. Try the Long memory preset to compare lagged and whitened correlation on the same signals. The guided CSV experiment lets you find a three-sample delay between two synthetic sensors, check an independent noise channel, then analyze your own recording in your browser. [Long memory lab](https://dynamic-resonance-rooting.vercel.app/?rhythm=0&statistic=whitened#lab) · [Guided private CSV experiment](https://dynamic-resonance-rooting.vercel.app/assets/web-demo/csv-lab.html#first-experiment)
+### Which sensor moved first?
 
-In preregistered study DRR-WR-001, whitened correlation recovered the planted two-sample delay in 200 of 200 simulated trials with strong memory (AR coefficient 0.95). Default lagged correlation recovered it in 39. At the weakest coupling tested, the advantage was inconclusive. [Study and limitations](https://github.com/topherchris420/dynamic-resonance-rooting/blob/983f30b6d7bf1ca70a286ca83bcb868fef29e074/docs/whitened-rooting.md)
+**Dynamic Resonance Rooting (DRR)** measures persistent rhythms and tests which signal leads. In the [Long memory lab](https://dynamic-resonance-rooting.vercel.app/?rhythm=0&statistic=whitened#lab), compare the default lagged correlation with whitened correlation. Both see the same simulated traces, but whitening filters out the part of a signal that its own past predicts.
 
-On a hydraulic test rig, adding DRR features raised valve-classification macro-F1 from 0.7974 to 0.8972 across 497 held-out cycles. In a retrospective comparison on the same rig’s stable cycles, selected spectral features scored 0.9892 and resonance depth alone scored 0.9713. On the separate BTC/ETH holdout, DRR reduced ridge regression’s mean squared forecast error by about 0.08%, below the registered 1% target. [Hydraulic holdout](https://github.com/topherchris420/dynamic-resonance-rooting/blob/983f30b6d7bf1ca70a286ca83bcb868fef29e074/experiments/hydraulic_holdout/REPORT.md) · [Stable-cycle controls](https://github.com/topherchris420/dynamic-resonance-rooting/blob/983f30b6d7bf1ca70a286ca83bcb868fef29e074/experiments/hydraulic_depth_controls/README.md) · [Financial holdout](https://github.com/topherchris420/dynamic-resonance-rooting/blob/983f30b6d7bf1ca70a286ca83bcb868fef29e074/results/expected/financial_holdout/report.md)
+In the preregistered study [DRR-WR-001](https://github.com/topherchris420/dynamic-resonance-rooting/blob/983f30b6d7bf1ca70a286ca83bcb868fef29e074/docs/whitened-rooting.md), one simulated sensor followed another by **two samples**. The table shows how often each method recovered that exact delay with strong memory (AR coefficient 0.95) and coupling 0.3.
 
-**The Music of the Primes** ([open the instrument](https://mitpress.vercel.app/riemann)): hear the oscillatory terms of Riemann’s explicit formula and compare a finite reconstruction against the prime-power staircase. The November 2026 proof announcement motivates the experiment; it is not a validation of the proof.
+| Correlation | Exact matches | Rate |
+| --- | ---: | ---: |
+| Lagged | 39 of 200 | 19.5% |
+| Whitened | 200 of 200 | 100% |
 
-**The Geometry of Computation** ([open the instrument](https://mitpress.vercel.app/nine-fourths)): edit integer matrices, compare exact classical and Strassen work counts, and listen to the resulting matrix. The nine-fourths exponent is a theoretical reference, not a browser algorithm.
+At the weakest coupling tested, the advantage was inconclusive.
 
-The studio invites you to **explore, influence, and discover**: enter a room, try an instrument, observe what changes, then follow the source of the work. Sound begins only when you choose it, and the non-3D index remains a complete route through the practice. [Experience design](docs/EXPERIENCE_DESIGN.md).
+[Try the guided CSV experiment](https://dynamic-resonance-rooting.vercel.app/assets/web-demo/csv-lab.html#first-experiment) to find a **three-sample delay** between two synthetic sensors, check an independent noise channel, then analyze your own recording privately in your browser.
+
+<details>
+<summary><strong>How did DRR perform on hydraulic and financial data?</strong></summary>
+
+- **[Hydraulic holdout](https://github.com/topherchris420/dynamic-resonance-rooting/blob/983f30b6d7bf1ca70a286ca83bcb868fef29e074/experiments/hydraulic_holdout/REPORT.md)** — Adding DRR features raised valve-classification macro-F1 from 0.7974 to 0.8972 across 497 held-out cycles.
+- **[Stable-cycle controls](https://github.com/topherchris420/dynamic-resonance-rooting/blob/983f30b6d7bf1ca70a286ca83bcb868fef29e074/experiments/hydraulic_depth_controls/README.md)** — In a retrospective comparison on the same rig’s stable cycles, selected spectral features scored 0.9892 and resonance depth alone scored 0.9713.
+- **[BTC/ETH holdout](https://github.com/topherchris420/dynamic-resonance-rooting/blob/983f30b6d7bf1ca70a286ca83bcb868fef29e074/results/expected/financial_holdout/report.md)** — Adding DRR reduced ridge regression’s mean squared forecast error by about 0.08%, below the registered 1% target.
+
+</details>
+
+### Two ways to hear the math
+
+**[The Music of the Primes](https://mitpress.vercel.app/riemann)** lets you hear the oscillatory terms of Riemann’s explicit formula. Compare a finite reconstruction with the prime-power staircase. The November 2026 proof announcement inspired the experiment. The instrument does not verify the proof.
+
+**[The Geometry of Computation](https://mitpress.vercel.app/nine-fourths)** lets you edit integer matrices, compare exact operation counts for classical and Strassen multiplication, and listen to the resulting matrix. The browser uses the nine-fourths exponent only as a theoretical reference.
+
+## What Sound Leaves Behind
+
+<a href="https://mitpress.vercel.app/films/what-sound-leaves-behind.mp4">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="public/films/what-sound-leaves-behind.jpg">
+    <img src="public/films/what-sound-leaves-behind.gif" alt="Watch What Sound Leaves Behind. Christopher plays a paper piano beneath a postcard of Pordenone." width="600">
+  </picture>
+</a>
+
+Five notes open a paper lab. Sound arranges grains into a pattern, a simulated fruit fly turns from a looming shadow, and Dynamic Resonance Rooting asks which signal moved first. A canary gets the last two notes. I get the last line, on a writer’s proof for HumanTouch.
+
+[**Watch the 30-second Vers3Dynamics film**](https://mitpress.vercel.app/films/what-sound-leaves-behind.mp4) · [Download the MP4](https://github.com/topherchris420/vanta/raw/refs/heads/main/public/films/what-sound-leaves-behind.mp4)
+
+## From the lab bench
+
+- **Read** the corrected [Coherence Depth manuscript](https://github.com/topherchris420/lop-nur-twin/tree/1cebca3315c9d1c57c62e509c4154e56e8cd3a40/docs/manuscripts/coherence-depth) on what repeated smoothing preserves in a signal.
+- **Play** [Christopher’s San Fierro story](https://geotwn.vercel.app/?chapter=san-fierro&story=full) or visit the [Listening Room](https://vanta-studio-resonance.ciao-chris.chatgpt.site/studio/), a prototype of Vanta’s instrument studio.
+- **Explore** [ECHO’s evidence gallery](https://rainlabteam.vercel.app/life), try [HumanTouch](https://huggingface.co/spaces/ciaochris/HumanTouch), or browse the [recent work shelf](https://mitpress.vercel.app/#lab-dispatch).
+
+## Run locally
+
+Use Node.js 22 and npm.
+
+```sh
+git clone https://github.com/topherchris420/vanta.git
+cd vanta
+npm ci
+npm run dev
+```
+
+Open [localhost:3000](http://localhost:3000). The [project guide](docs/PROJECT_GUIDE.md) covers the static build, code map, and research sources. The [studio notes](docs/studio.md) and [experience design](docs/EXPERIENCE_DESIGN.md) explain how the rooms and instruments work.
 
 ---
 
-Curious how the site works? The [project guide](docs/PROJECT_GUIDE.md) has the setup instructions, interactive studio details, research provenance notes, and code map.
+If something catches your interest, I’d love to hear about it. Find me on [GitHub](https://github.com/topherchris420) or [send me a note](mailto:christopher@vers3dynamics.com).
