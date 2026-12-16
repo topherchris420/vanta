@@ -2,6 +2,12 @@
 
 Vanta is a personal portfolio first, and an expressive instrument studio second. Neither should become a generic game menu or a technology demo that speaks louder than the work.
 
+## Making in the presence of beauty
+
+Diotima's answer in Plato's [*Symposium*](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0174:text=Sym.:section=206b) (206b–e) is the studio's premise: love is not a wish for beauty itself but a drive to bring something to birth in its presence. Vanta's beauty should therefore work as an invitation, never a vitrine. The mobile is there to be played, the threads to be tuned into chords, the instruments to change what is heard. A visitor who only admires has seen the studio. A visitor who leaves with a note, a chord, or a question of their own has used it.
+
+The same holds for the work. Each piece answers something that struck Christopher as beautiful: a sound, a pattern, a result. Its receipts are how it keeps living outside the room it was made in.
+
 ## StoryStack, adapted to an artist's studio
 
 | Layer | Contract |
@@ -28,4 +34,4 @@ Vanta is a personal portfolio first, and an expressive instrument studio second.
 
 ## Acceptance questions
 
-Can an unfamiliar visitor choose a first action, get feedback, and reach a checkable source without instructions? Can a phone visitor do the same? Is the work still recognizably Vanta when the scene is off?
+Can an unfamiliar visitor choose a first action, get feedback, and reach a checkable source without instructions? Can a phone visitor do the same? Is the work still recognizably Vanta when the scene is off? Does each beautiful thing in the room give the visitor something to make, or only something to look at?
