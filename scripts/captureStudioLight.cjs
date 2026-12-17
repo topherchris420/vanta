@@ -40,10 +40,11 @@ const ultra = tierId === "ultra";
     }
     await page.evaluate(() => document.querySelectorAll("[class*='hud'],[class*='Hud'],nav,header").forEach((el) => (el.style.visibility = "hidden")));
     // Ultra: draw until the picture settles (the studio stops drawing) with
-    // the exposure on its target, or for SETTLE_FRAMES frames.
+    // the exposure on its target, or for SETTLE_FRAMES frames (the probes
+    // settle twenty cycles of six frames after the light changes).
     const ultraStats = () => page.evaluate(() => window.__vantaStudio.debug().ultra?.stats ?? null);
     const settle = async () => {
-      const most = Number(process.env.SETTLE_FRAMES || 90);
+      const most = Number(process.env.SETTLE_FRAMES || 200);
       const start = (await ultraStats()).frame;
       let last = start;
       for (;;) {

@@ -331,15 +331,17 @@ they do on High.
   filtered, so the shadows stay free of noise. The sky comes from the panorama.
 - **Global illumination.** The fixed geometry (the merged static batches, about
   235,000 triangles) goes into a bounding volume hierarchy built on the CPU with the
-  surface-area heuristic. A grid of probes every half metre (41 × 9 × 37, 13,653 in
-  all) covers the studio. Each frame 2,048 of them trace 96 rays into the hierarchy, so
-  the whole volume is refreshed every seven frames. Every hit is lit by the sun, a lamp
+  surface-area heuristic. A grid of probes every half metre (40 × 8 × 36, 11,520 in
+  all) covers the studio, each at the centre of a half-metre cell so that none sits on
+  the floor, the ceiling or an outer wall. Each frame 2,048 of them trace 96 rays into
+  the hierarchy, so the whole volume is refreshed every six frames. Every hit is lit by the sun, a lamp
   and the probes themselves, so the light bounces on from frame to frame. A probe
   inside a wall moves out of it, a probe close to a surface moves off it, and a probe
   that is still inside something is switched off. Irradiance and
   distance are stored in octahedral maps, and the distances keep light from leaking
-  through walls. When a lamp switches or night falls, the probes forget faster for a
-  few passes, then settle again. Glowing surfaces (lamp shades, screens, the softbox)
+  through walls. Each probe keeps most of its light from pass to pass, so the noise of
+  its rays averages out. When a lamp switches or night falls, the probes forget faster
+  for a few passes, then settle again. Glowing surfaces (lamp shades, screens, the softbox)
   are re-read every frame, so a lamp that dims takes its glow out of the traced scene
   too. Chrisw is in the traced shadows as a set of capsules.
 - **Reflections and glass.** Surfaces smoother than 0.55 trace a reflection ray per
@@ -520,6 +522,9 @@ BLENDER=blender GODOT=godot node scripts/bakeStudioLight.cjs http://localhost:30
 - Ultra's speed has been measured only on a software GPU, where a frame takes seconds.
   Use the per-pass GPU timings on real hardware. The probe budget (2,048 a frame) and the
   half-resolution reflections and haze are the levers if a GPU can't keep up.
+- Ultra's bounced light can still look faintly mottled near small, very bright sources
+  (a sunlit patch of floor, a window onto the sky). Each probe traces 96 rays a pass,
+  and more rays a probe is the lever, at a matching cost on the GPU.
 - On Ultra, the dust motes are lit by the sun only, so they vanish after dark. Glass and
   other transparent surfaces ignore normal and roughness maps; the studio's glass has
   none.

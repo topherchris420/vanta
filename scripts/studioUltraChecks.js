@@ -157,7 +157,7 @@ const capture = (page) =>
     const gi = () => page.evaluate(() => window.__vantaStudio.debug().ultra.stats.gi);
     // The volume keeps part of the old light at each update of every probe
     // and bounces the rest from the last answer, so a change in the light
-    // takes a few full cycles of updates to settle. Eight cycles after the
+    // takes a few full cycles of updates to settle. Twenty cycles after the
     // light last changed the picture is finished, and a still room (these
     // pages ask for reduced motion) draws no more frames: the volume has
     // settled as far as it will.

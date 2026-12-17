@@ -4,12 +4,25 @@ const probes = require("../lib/obscura/probes");
 
 const { createProbeGrid, probeIndex, probeCoord, probePosition, octEncode, octDecode, sphericalFibonacci, probeAtlas } = probes;
 
-test("the studio grid spans its bounds at about half a metre", () => {
+test("the studio grid fills its bounds at about half a metre, half a spacing in from every face", () => {
+  // A probe on the floor, the ceiling or a wall is moved through it or
+  // switched off, and the surface it sat on is lit unevenly: the probes sit
+  // at the centres of the cells instead.
   const grid = createProbeGrid({ min: [-10, 0, -9], max: [10, 4, 9], spacing: [0.5, 0.5, 0.5] });
-  assert.deepEqual(grid.counts, [41, 9, 37]);
-  assert.equal(grid.total, 41 * 9 * 37);
-  assert.deepEqual(probePosition(grid, [0, 0, 0]), [-10, 0, -9]);
-  assert.deepEqual(probePosition(grid, [40, 8, 36]), [10, 4, 9]);
+  assert.deepEqual(grid.counts, [40, 8, 36]);
+  assert.equal(grid.total, 40 * 8 * 36);
+  assert.deepEqual(grid.spacing, [0.5, 0.5, 0.5]);
+  assert.deepEqual(probePosition(grid, [0, 0, 0]), [-9.75, 0.25, -8.75]);
+  assert.deepEqual(probePosition(grid, [39, 7, 35]), [9.75, 3.75, 8.75]);
+});
+
+test("a box thinner than two spacings still gets two probes across it, inside it", () => {
+  const grid = createProbeGrid({ min: [0, 0, 0], max: [3, 0.6, 5], spacing: [1, 1, 1] });
+  assert.deepEqual(grid.counts, [3, 2, 5]);
+  const [, y0] = probePosition(grid, [0, 0, 0]);
+  const [, y1] = probePosition(grid, [0, 1, 0]);
+  assert.ok(y0 > 0 && y1 < 0.6, `${y0} and ${y1} lie inside 0..0.6`);
+  assert.ok(Math.abs(y0 - 0.15) < 1e-9 && Math.abs(y1 - 0.45) < 1e-9);
 });
 
 test("probe indices and coordinates round-trip", () => {
