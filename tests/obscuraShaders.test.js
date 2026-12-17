@@ -84,3 +84,18 @@ for (const { file, module } of modules) {
     });
   });
 }
+
+// Help's "Direct only" (and G) leaves the probes' diffuse light out of what
+// the visitor sees, while the probes keep bouncing light among themselves,
+// so switching back is immediate. frame.gi.w is that scale: 1 or 0.
+test("Direct only scales the diffuse bounce of shaded surfaces, not of the probes", () => {
+  const lighting = require(path.join(directory, "lighting.js")).code;
+  const transparent = require(path.join(directory, "transparent.js")).code;
+  const { INDIRECT_AT_HIT } = require(path.join(directory, "reflections.js"));
+  const probes = require(path.join(directory, "probes.js")).code;
+  assert.match(lighting, /s\.diffuse \* indirect \* frame\.gi\.w/);
+  assert.match(transparent, /s\.diffuse \* indirect \* frame\.gi\.w/);
+  assert.match(INDIRECT_AT_HIT, /frame\.gi\.w/);
+  const probeHit = probes.slice(probes.indexOf("fn hitIndirect"), probes.indexOf("}", probes.indexOf("fn hitIndirect")));
+  assert.doesNotMatch(probeHit, /frame\.gi\.w/);
+});

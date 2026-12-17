@@ -6,6 +6,7 @@ const {
   METER,
   adapt,
   adaptationRate,
+  compensatedEv100,
   compensationEV,
   fixedExposure,
   heldEv100,
@@ -125,4 +126,15 @@ test("iris compensation adjusts either exposure in stops without altering adapta
     assert.equal(base * 2 ** compensationEV(1), base * 2);
     assert.equal(base * 2 ** compensationEV(-1), base / 2);
   }
+});
+
+test("Ultra takes the visitor's exposure after metering: +1 EV opens the camera a stop", () => {
+  const held = heldEv100(10, 0, 7);
+  // EV100 is a darker picture as it rises: a brighter one is a lower EV100.
+  assert.equal(compensatedEv100(held, 1), held - 1);
+  assert.equal(compensatedEv100(held, -2), held + 2);
+  // The same limits and the same refusal of bad input as the other tiers.
+  assert.equal(compensatedEv100(held, 9), held - 3);
+  assert.equal(compensatedEv100(held, -9), held + 3);
+  assert.equal(compensatedEv100(held, NaN), held);
 });

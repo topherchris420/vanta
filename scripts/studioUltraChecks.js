@@ -202,6 +202,29 @@ const capture = (page) =>
     assert.ok(dayCamera.particles > 0, `the dust is drawn (${dayCamera.particles})`);
     console.log(`ok camera by day: metered ${dayCamera.exposure.metered.toFixed(1)} nits, EV100 ${dayCamera.exposure.ev.toFixed(2)}; ${dayCamera.particles} motes`);
 
+    // Help's lighting controls (and G): Direct only leaves the probes'
+    // diffuse light out of the picture, and Exposure moves the camera a stop
+    // at a time after metering. The meter reads nits before exposure, so the
+    // compensation is not adapted away.
+    {
+      const lit = (await ultraStats()).exposure;
+      await page.evaluate(() => window.__vantaStudio.setIndirect(false));
+      await exposureSettles("with direct light only");
+      const direct = (await ultraStats()).exposure;
+      assert.ok(direct.metered < lit.metered * 0.95, `direct light only is darker (${lit.metered.toFixed(1)} -> ${direct.metered.toFixed(1)} nits)`);
+      await page.evaluate(() => window.__vantaStudio.setIndirect(true));
+      await exposureSettles("with the bounce back");
+      const bounced = (await ultraStats()).exposure;
+      assert.ok(bounced.metered > direct.metered * 1.05, `the bounce comes back (${direct.metered.toFixed(1)} -> ${bounced.metered.toFixed(1)} nits)`);
+      await page.evaluate(() => window.__vantaStudio.setExposureCompensation(1));
+      await exposureSettles("a stop brighter");
+      const brighter = (await ultraStats()).exposure;
+      assert.ok(Math.abs(brighter.ev - (bounced.ev - 1)) < 0.15, `+1 EV opens the camera a stop (EV100 ${bounced.ev.toFixed(2)} -> ${brighter.ev.toFixed(2)})`);
+      await page.evaluate(() => window.__vantaStudio.setExposureCompensation(0));
+      await exposureSettles("at the metered exposure again");
+      console.log(`ok lighting controls: direct only ${lit.metered.toFixed(1)} -> ${direct.metered.toFixed(1)} nits; +1 EV takes EV100 ${bounced.ev.toFixed(2)} -> ${brighter.ev.toFixed(2)}`);
+    }
+
     const day = await capture(page);
     fs.writeFileSync(screenshot, Buffer.from(day.png.split(",")[1], "base64"));
     await page.evaluate(() => window.__vantaStudio.setNight(true));

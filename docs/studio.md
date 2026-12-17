@@ -449,6 +449,10 @@ they do on High.
   resolution. Dust motes drift in the sunlight. On a display that reports
   `(dynamic-range: high)` the canvas is extended-range `rgba16float`, so the
   highlights keep going above white.
+- **Help's lighting controls.** **Diffuse lighting** (and **G**) works on Ultra as on
+  the other tiers. **Direct only** leaves the probes' diffuse light out of the picture
+  and keeps the reflections. The probes go on tracing, so switching back is immediate.
+  **Exposure** adds up to three stops either way after metering.
 - **GPU timings.** Where the device has timestamp queries, each pass is timed on the
   GPU and averaged. Open `/studio?tier=ultra&inspect` and read
   `__vantaStudio.debug().ultra.stats.timings` in the console. It reports milliseconds by
@@ -560,6 +564,8 @@ expect it to take most of an hour. It checks:
   on High with an announcement.
 - Ultra starts with no WebGPU errors. Walking, picking and the night switch work, and
   the exposure settles by day, and at a lower EV100 by night.
+- Direct only darkens the picture and the bounce comes back, and +1 EV opens the camera
+  a stop.
 - The probes hold bounced light, and it falls when the reading lamp goes off.
 - Reflections are traced, and every glass surface in view is drawn.
 - Ultra stops and starts again across tier changes.
