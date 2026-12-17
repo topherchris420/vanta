@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
 
-const { HISTOGRAM, adaptEv, binOf, ev100FromLuminance, luminanceOfBin, meterWeight, trimmedMean } = require("../lib/obscura/metering");
+const { HISTOGRAM, adaptEv, binOf, ev100FromLuminance, exposureStep, luminanceOfBin, meterWeight, trimmedMean } = require("../lib/obscura/metering");
 
 const near = (actual, expected, tolerance, what) =>
   assert.ok(Math.abs(actual - expected) <= tolerance, `${what}: ${actual} is not within ${tolerance} of ${expected}`);
@@ -70,6 +70,13 @@ test("adaptation is frame-rate independent and settles instantly on request", ()
   assert.equal(adaptEv(6, 9, 0.016, { instant: true }), 9);
   assert.equal(adaptEv(Number.NaN, 9, 0.016), 9);
   assert.equal(adaptEv(6, 9, Number.POSITIVE_INFINITY), 9);
+});
+
+test("a frame drawn on demand (reduced motion) exposes at once; a living frame adapts by its dt", () => {
+  assert.equal(exposureStep(6, 9, { dt: 0.016, still: true }), 9);
+  assert.equal(exposureStep(6, 9, { dt: 0.2 }), adaptEv(6, 9, 0.2));
+  assert.equal(exposureStep(6, 9, {}), adaptEv(6, 9, 1 / 60));
+  assert.equal(exposureStep(null, 9, { dt: 0.016 }), 9, "the first reading is taken as it is");
 });
 
 test("the meter weighs the centre of the frame most and still counts the edges", () => {
