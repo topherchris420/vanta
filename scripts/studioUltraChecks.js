@@ -110,8 +110,12 @@ const capture = (page) =>
       window.__obscuraReadback = true;
     });
     await page.goto(base + "/studio?tier=ultra&inspect", { waitUntil: "domcontentloaded" });
+    // Ultra starts behind the entry screen. On a software GPU the WebGL
+    // room's own start (shader compiles) holds the page for minutes, so the
+    // visitor enters once Ultra has taken over.
+    await page.waitForFunction(() => !!window.__vantaStudio, null, { timeout: 300000 });
+    await until(() => page.evaluate(() => window.__vantaStudio.debug().ultra?.active === true), "Ultra starts", 420000);
     await enter(page);
-    await until(() => page.evaluate(() => window.__vantaStudio.debug().ultra?.active === true), "Ultra starts", 180000);
     assert.equal(await page.evaluate(() => window.__vantaStudio.getTier()), "ultra");
     assert.ok((await graphicsOptions(page)).includes("ultra"));
     assert.equal(await (await graphics(page)).inputValue(), "ultra");
