@@ -293,6 +293,8 @@ and stays high dynamic range until the last step. The bounced light is computed 
 you walk, not baked. The rooms, instruments, tour, map, computer and archive work as
 they do on High.
 
+![The Hall and the Library by day and after dark, on High (left) and Ultra (right).](screenshots/studio/ultra-comparison.jpg)
+
 - **Choosing it.** Graphics under Help offers "Ultra (live light, WebGPU)" only when
   the browser hands out a WebGPU adapter, and `/studio?tier=ultra` asks for it from the
   address. The studio never picks Ultra by itself. The WebGL room stays on screen while
