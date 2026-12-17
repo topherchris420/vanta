@@ -564,6 +564,9 @@ export default function Studio({ documents, notes }) {
       if (ids.length) pullPrint(ids);
     },
     pullPrint: () => pullPrint(impression.ids),
+    // A reopened edition is pressed like any other choice: the pen redraws it,
+    // and it sounds only if sound is already on.
+    reopenEdition: (ids) => pullPrint(ids),
     tuneThread: (id) => {
       const next = threadChord(id);
       if (chord?.id === next.id) {
