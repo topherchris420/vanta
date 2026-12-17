@@ -47,3 +47,40 @@ for (const { file, module } of modules) {
     });
   });
 }
+
+test("the Frame uniform is as long as its struct", () => {
+  const { FRAME_STRUCT, FRAME_BYTES } = require(path.join(directory, "common.js"));
+  const members = [...FRAME_STRUCT.matchAll(/^\s*\w+:\s*(\w+),/gm)].map((m) => m[1]);
+  const sizes = { mat4x4f: 64, vec4f: 16, vec4u: 16 };
+  members.forEach((type) => assert.ok(type in sizes, `unexpected member type ${type}`));
+  assert.equal(members.reduce((sum, type) => sum + sizes[type], 0), FRAME_BYTES);
+});
+
+// WGSL's reserved words (WGSL spec, "Reserved Words"): none can name a
+// variable, a function, a parameter or a member.
+const RESERVED = new Set(`NULL Self abstract active alignas alignof as asm asm_fragment async attribute auto await become cast
+catch class co_await co_return co_yield coherent column_major common compile compile_fragment concept const_cast consteval
+constexpr constinit crate debugger decltype delete demote demote_to_helper do dynamic_cast enum explicit export extends extern
+external fallthrough filter final finally friend from fxgroup get goto groupshared highp impl implements import inline
+instanceof interface layout lowp macro macro_rules match mediump meta mod module move mut mutable namespace new nil noexcept
+noinline nointerpolation non_coherent noncoherent noperspective null nullptr of operator package packoffset partition pass
+patch pixelfragment precise precision premerge priv protected pub public readonly ref regardless register reinterpret_cast
+require resource restrict self set shared sizeof smooth snorm static static_assert static_cast std subroutine super target
+template this thread_local throw trait try type typedef typeid typename typeof union unless unorm unsafe unsized use using
+varying virtual volatile wgsl where with writeonly yield`.split(/\s+/));
+
+for (const { file, module } of modules) {
+  const programs = Array.isArray(module.programs) ? module.programs : [module];
+  programs.forEach((program, index) => {
+    const label = `${file}${programs.length > 1 ? `#${index}` : ""}`;
+    test(`${label} names nothing with a reserved word`, () => {
+      const declared = [
+        ...program.code.matchAll(/\b(?:var(?:<[^>]*>)?|let|const|fn)\s+([A-Za-z_]\w*)/g),
+        // Parameters and struct members: `name: type`.
+        ...program.code.matchAll(/\b([A-Za-z_]\w*)\s*:\s*(?:ptr|array|atomic|texture|sampler|vec|mat|[fiu]32|bool|[A-Z])/g),
+      ].map((m) => m[1]);
+      const clashes = [...new Set(declared.filter((name) => RESERVED.has(name)))];
+      assert.deepEqual(clashes, []);
+    });
+  });
+}

@@ -7,6 +7,7 @@ const {
   adapt,
   adaptationRate,
   fixedExposure,
+  heldEv100,
   logAverage,
   meterWeight,
   targetEV,
@@ -97,4 +98,19 @@ test("the Light tier exposes by day and night", () => {
   const mid = fixedExposure(0.5);
   assert.ok(mid > Math.min(FIXED_EXPOSURE.day, FIXED_EXPOSURE.night));
   assert.ok(mid < Math.max(FIXED_EXPOSURE.day, FIXED_EXPOSURE.night));
+});
+
+test("Ultra holds the metered EV100 as the eye would: partly, night held back, clamped", () => {
+  const hold = 9;
+  const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} vs ${expected}`);
+  close(heldEv100(hold, 0, hold), hold);
+  // Two stops brighter than the held level: the camera follows 78% of them.
+  close(heldEv100(hold + 2, 0, hold), hold + EXPOSURE.strength * 2);
+  close(heldEv100(hold - 2, 0, hold), hold - EXPOSURE.strength * 2);
+  // After dark the same reading is held 1.4 stops darker.
+  close(heldEv100(hold, 1, hold), hold + EXPOSURE.nightBias);
+  // A black room opens the camera 3 stops by day, 1.5 at night; a blazing one closes it 2.5.
+  close(heldEv100(-20, 0, hold), hold - EXPOSURE.maxEV);
+  close(heldEv100(-20, 1, hold), hold - EXPOSURE.nightMaxEV);
+  close(heldEv100(40, 0, hold), hold - EXPOSURE.minEV);
 });

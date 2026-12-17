@@ -140,6 +140,19 @@ const capture = (page) =>
     });
     console.log(`ok walking and picking on Ultra (centre: ${picked.centre ?? "nothing in reach"})`);
 
+    // The camera: the meter reads the picture and the exposure settles on
+    //    it; the sunlit air and the dust are drawn.
+    const ultraStats = () => page.evaluate(() => window.__vantaStudio.debug().ultra.stats);
+    const exposureSettles = (when) => until(async () => {
+      const { exposure } = await ultraStats();
+      return exposure.readings > 0 && Math.abs(exposure.ev - exposure.target) < 0.05;
+    }, `the exposure settles ${when}`, 180000);
+    await exposureSettles("by day");
+    const dayCamera = await ultraStats();
+    assert.equal(dayCamera.haze, true, "the sunlit air is drawn");
+    assert.ok(dayCamera.particles > 0, `the dust is drawn (${dayCamera.particles})`);
+    console.log(`ok camera by day: metered ${dayCamera.exposure.metered.toFixed(1)} nits, EV100 ${dayCamera.exposure.ev.toFixed(2)}; ${dayCamera.particles} motes`);
+
     const day = await capture(page);
     fs.writeFileSync(screenshot, Buffer.from(day.png.split(",")[1], "base64"));
     await page.evaluate(() => window.__vantaStudio.setNight(true));
@@ -148,6 +161,10 @@ const capture = (page) =>
     assert.ok(night.mean < day.mean, `night is darker than day (${night.mean.toFixed(1)} < ${day.mean.toFixed(1)})`);
     fs.writeFileSync(screenshot.replace(/\.png$/, "-night.png"), Buffer.from(night.png.split(",")[1], "base64"));
     console.log(`ok night: mean ${day.mean.toFixed(1)} -> ${night.mean.toFixed(1)}; saved ${screenshot}`);
+    await exposureSettles("by night");
+    const nightCamera = await ultraStats();
+    assert.ok(nightCamera.exposure.ev < dayCamera.exposure.ev, `the camera opens up after dark (EV100 ${dayCamera.exposure.ev.toFixed(2)} -> ${nightCamera.exposure.ev.toFixed(2)})`);
+    console.log(`ok camera by night: metered ${nightCamera.exposure.metered.toFixed(2)} nits, EV100 ${nightCamera.exposure.ev.toFixed(2)}`);
 
     // GI: the probe volume comes up, the probes buried in walls switch off,
     //    and the reading lamp's bounced light leaves with the lamp.
