@@ -178,6 +178,13 @@ const capture = (page) =>
     assert.ok(dark.meanIrradiance < lit.meanIrradiance * 0.9, `the lamp's bounced light leaves with it (${lit.meanIrradiance.toFixed(2)} -> ${dark.meanIrradiance.toFixed(2)} nits)`);
     console.log(`ok GI: ${volume.triangles} triangles, ${volume.probes} probes (${lit.active} active, ${lit.inactive} off); near the lamp ${lit.meanIrradiance.toFixed(2)} -> ${dark.meanIrradiance.toFixed(2)} nits`);
 
+    // Reflections and glass: once the scene is traced, every frame traces
+    //    its reflections, and the glass in view is drawn over the picture.
+    const surfaces = await page.evaluate(() => window.__vantaStudio.debug().ultra.stats);
+    assert.equal(surfaces.reflections.traced, true, "reflections are traced");
+    assert.equal(surfaces.transparentDrawn, surfaces.transparent, `every transparent surface in view is drawn (${surfaces.transparentDrawn} of ${surfaces.transparent})`);
+    console.log(`ok reflections at ${surfaces.reflections.size.join("x")}; ${surfaces.transparentDrawn} transparent surfaces drawn`);
+
     // 4. Ultra -> Light -> Ultra mid-walk: one canvas at a time, and Ultra
     //    starts again.
     await (await graphics(page)).selectOption("low");
