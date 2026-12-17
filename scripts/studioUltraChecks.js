@@ -172,7 +172,9 @@ const capture = (page) =>
         return updates >= start + count || (finished && updates > start);
       }, `${count} probe updates`, 600000);
     };
-    // A finished picture, drawn after the given frame.
+    // A finished picture, drawn after the given frame. Headless Chromium's
+    // software GPU draws a read-back frame every seven seconds or so, and
+    // twenty cycles of six frames take about a quarter of an hour.
     const pictureSettles = async (when) => {
       const { frame: from } = await ultraStats();
       await until(
@@ -181,7 +183,7 @@ const capture = (page) =>
           return ultra.settled && ultra.stats.frame > from;
         }, from),
         `the picture settles ${when}`,
-        600000,
+        1800000,
       );
     };
     // The meter reads the picture a frame or two late, and a still frame
