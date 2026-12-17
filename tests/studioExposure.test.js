@@ -6,6 +6,7 @@ const {
   METER,
   adapt,
   adaptationRate,
+  compensationEV,
   fixedExposure,
   logAverage,
   meterWeight,
@@ -97,4 +98,15 @@ test("the Light tier exposes by day and night", () => {
   const mid = fixedExposure(0.5);
   assert.ok(mid > Math.min(FIXED_EXPOSURE.day, FIXED_EXPOSURE.night));
   assert.ok(mid < Math.max(FIXED_EXPOSURE.day, FIXED_EXPOSURE.night));
+});
+
+test("iris compensation adjusts either exposure in stops without altering adaptation", () => {
+  for (const stops of [0, 0.25, -1.5, 2]) assert.equal(compensationEV(stops), stops);
+  assert.equal(compensationEV(-100), -3);
+  assert.equal(compensationEV(100), 3);
+  for (const invalid of [NaN, Infinity, undefined, "1"]) assert.equal(compensationEV(invalid), 0);
+  for (const base of [fixedExposure(0), fixedExposure(1), 2 ** targetEV(0.12)]) {
+    assert.equal(base * 2 ** compensationEV(1), base * 2);
+    assert.equal(base * 2 ** compensationEV(-1), base / 2);
+  }
 });

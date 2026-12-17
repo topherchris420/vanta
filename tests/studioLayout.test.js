@@ -169,6 +169,33 @@ test("a walker accelerates, coasts to a stop, and slides along walls", () => {
   assert.ok(pusher.z < before - 0.1, "blocked motion slides along the wall");
 });
 
+test("a short walk and its braking distance are independent of the frame rate", () => {
+  const walkAt = (hz) => {
+    let walker = { x: 0, z: 0, vx: 0, vz: 0, yaw: Math.PI / 4 };
+    for (let i = 0; i < hz; i++) {
+      walker = nav.stepWalker(walker, i < 0.8 * hz ? { forward: 1 } : {}, 1 / hz, []);
+    }
+    return walker;
+  };
+  const reference = walkAt(120);
+  for (const hz of [30, 60]) {
+    const walker = walkAt(hz);
+    for (const key of ["x", "z", "vx", "vz"]) {
+      assert.ok(Math.abs(walker[key] - reference[key]) < 1e-9);
+    }
+  }
+});
+
+test("footfalls track travelled distance, lengthen at a run and settle at rest", () => {
+  const walk = nav.stepGait(0, 0.2, nav.WALK.speed);
+  const run = nav.stepGait(0, 0.2, nav.WALK.run);
+  assert.ok(walk.phase > run.phase && run.phase > 0);
+  assert.ok(walk.height > 0 && walk.height < run.height && run.height <= 0.015);
+  const stop = nav.stepGait(walk.phase, 0, 0);
+  assert.equal(stop.phase, walk.phase);
+  assert.equal(Math.abs(stop.height), 0);
+});
+
 test("no walk can leave the building", () => {
   const random = (() => {
     let state = 7;

@@ -83,6 +83,42 @@
   cursor: grabbing;
 }
 
+/* With the mouse captured, keep the sight line and the use prompt clear. */
+.studio[data-mouse-look="locked"] :is(.touchPad, .vignette) {
+  display: none;
+}
+
+.studio[data-mouse-look="locked"] .stage::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px #05080677, 0 0 4px #05080699;
+  pointer-events: none;
+}
+
+.mouseHint,
+.main .mousePrompt {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.45rem 0.75rem;
+  background: var(--panel-bg);
+  color: var(--paper);
+  font: 500 0.85rem/1.4 var(--font-body);
+  pointer-events: none;
+}
+
+.mouseHint { top: 15%; }
+.main .mousePrompt { bottom: max(24px, env(safe-area-inset-bottom)); }
+.main .mousePrompt kbd { color: var(--signal); margin-right: 0.4rem; }
+
 .studio[data-mode="panel"] .stage,
 .studio[data-mode="tour"] .stage {
   cursor: pointer;

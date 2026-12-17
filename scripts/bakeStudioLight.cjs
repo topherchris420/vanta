@@ -1,24 +1,17 @@
-// Rebake the studio's light. With the current /studio build running:
-//   node scripts/bakeStudioLight.cjs http://localhost:3000
-// 1. exportStudioLight.cjs reads the triangles, materials and lights from the
-//    browser's own scene.
-// 2. Blender Cycles path-traces the shell and floor lightmaps
-//    (bakeStudioLight.py) and lays out the sky for Godot.
-// 3. Godot rebuilds the scene (godot-light/build.gd) and its editor bakes a
-//    LightmapGI, whose probes light everything that moves or isn't charted.
-// 4. godotProbesToGrid.py resamples those probes into daylight.bin and checks
-//    them against the Cycles floor.
-// BLENDER_PYTHON is a Python with the bpy, Pillow and SciPy modules (or set
-// BLENDER to a Blender binary); GODOT is a Godot 4.5 editor binary. Godot
-// needs a display and Vulkan: under Linux without a GPU, run it through
-// xvfb-run with lavapipe (VK_ICD_FILENAMES), as below.
+// Run against a current /studio build. Rebuild the Cycles shell and floor
+// by default. Pass --reuse-surfaces to retain the existing surface detail
+// and regenerate the JavaScript transport, visibility and reflection data.
+//   node scripts/bakeStudioLight.cjs http://localhost:3000 --reuse-surfaces
+// BLENDER_PYTHON can name a Python with bpy, Pillow and SciPy installed.
+// CHROMIUM_PATH can name a Chromium binary for Playwright.
 const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
 const origin = process.argv[2] || "http://localhost:3000";
-const samples = process.argv[3] || "256";
+const reuse = process.argv.includes("--reuse-surfaces");
+const samples = reuse ? null : process.argv[3] || "256";
 const root = path.resolve(__dirname, "..");
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), "studio-light-"));
 const publicDir = path.join(root, "public");
@@ -38,19 +31,10 @@ function python(script, ...args) {
 
 try {
   run(process.execPath, [path.join(__dirname, "exportStudioLight.cjs"), origin, folder]);
-  python(path.join(__dirname, "bakeStudioLight.py"), folder, publicDir, samples);
-
-  const godot = process.env.GODOT || "godot";
-  const project = path.join(__dirname, "godot-light");
-  run(godot, ["--headless", "--path", project, "--script", "build.gd", "--", folder]);
-  const display = process.env.DISPLAY ? [] : ["xvfb-run", "-a", "-s", "-screen 0 1600x1000x24"];
-  const editor = [...display, godot, "--editor", "--path", project];
-  run(editor[0], editor.slice(1), { env: { ...process.env, STUDIO_LIGHT: folder } });
-
-  python(path.join(__dirname, "godotProbesToGrid.py"), folder, publicDir);
-  for (const generated of ["studio.scn", "studio.lmbake", "studio.exr"]) {
-    fs.rmSync(path.join(project, generated), { force: true });
-  }
+  if (!reuse) python(path.join(__dirname, "bakeStudioLight.py"), folder, publicDir, samples);
+  run(process.execPath, [path.join(__dirname, "bakeStudioTransport.cjs"), folder]);
+  run(process.execPath, [path.join(__dirname, "bakeStudioVisibility.cjs"), folder]);
+  run(process.execPath, [path.join(__dirname, "bakeStudioReflections.cjs"), origin]);
 } finally {
   fs.rmSync(folder, { recursive: true, force: true });
 }
