@@ -113,6 +113,8 @@ function LightingControls({ apiRef }) {
 
 const TIER_OPTIONS = [
   { value: "auto", label: "Auto" },
+  // Obscura, the studio's own WebGPU engine. Offered only where it can run.
+  { value: "ultra", label: "Ultra (live light, WebGPU)", webgpu: true },
   { value: "high", label: "High" },
   { value: "medium", label: "Balanced" },
   { value: "low", label: "Light" },
@@ -137,6 +139,7 @@ export default function StudioHud({
   indexButtonRef,
   tierChoice,
   onTier,
+  webgpu = false,
   avatarView,
   onAvatarView,
   touch,
@@ -275,7 +278,7 @@ export default function StudioHud({
               {canMap && <output>{apiRef.current.getLighting().hdr ? "Metered HDR" : "Fixed exposure"}</output>}
             </label>
             <select id="studio-quality" value={tierChoice} onChange={(event) => onTier(event.target.value)}>
-              {TIER_OPTIONS.map((option) => (
+              {TIER_OPTIONS.filter((option) => !option.webgpu || webgpu).map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>

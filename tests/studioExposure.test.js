@@ -6,8 +6,10 @@ const {
   METER,
   adapt,
   adaptationRate,
+  compensatedEv100,
   compensationEV,
   fixedExposure,
+  heldEv100,
   logAverage,
   meterWeight,
   targetEV,
@@ -100,6 +102,21 @@ test("the Light tier exposes by day and night", () => {
   assert.ok(mid < Math.max(FIXED_EXPOSURE.day, FIXED_EXPOSURE.night));
 });
 
+test("Ultra holds the metered EV100 as the eye would: partly, night held back, clamped", () => {
+  const hold = 9;
+  const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} vs ${expected}`);
+  close(heldEv100(hold, 0, hold), hold);
+  // Two stops brighter than the held level: the camera follows 78% of them.
+  close(heldEv100(hold + 2, 0, hold), hold + EXPOSURE.strength * 2);
+  close(heldEv100(hold - 2, 0, hold), hold - EXPOSURE.strength * 2);
+  // After dark the same reading is held 1.4 stops darker.
+  close(heldEv100(hold, 1, hold), hold + EXPOSURE.nightBias);
+  // A black room opens the camera 3 stops by day, 1.5 at night; a blazing one closes it 2.5.
+  close(heldEv100(-20, 0, hold), hold - EXPOSURE.maxEV);
+  close(heldEv100(-20, 1, hold), hold - EXPOSURE.nightMaxEV);
+  close(heldEv100(40, 0, hold), hold - EXPOSURE.minEV);
+});
+
 test("iris compensation adjusts either exposure in stops without altering adaptation", () => {
   for (const stops of [0, 0.25, -1.5, 2]) assert.equal(compensationEV(stops), stops);
   assert.equal(compensationEV(-100), -3);
@@ -109,4 +126,15 @@ test("iris compensation adjusts either exposure in stops without altering adapta
     assert.equal(base * 2 ** compensationEV(1), base * 2);
     assert.equal(base * 2 ** compensationEV(-1), base / 2);
   }
+});
+
+test("Ultra takes the visitor's exposure after metering: +1 EV opens the camera a stop", () => {
+  const held = heldEv100(10, 0, 7);
+  // EV100 is a darker picture as it rises: a brighter one is a lower EV100.
+  assert.equal(compensatedEv100(held, 1), held - 1);
+  assert.equal(compensatedEv100(held, -2), held + 2);
+  // The same limits and the same refusal of bad input as the other tiers.
+  assert.equal(compensatedEv100(held, 9), held - 3);
+  assert.equal(compensatedEv100(held, -9), held + 3);
+  assert.equal(compensatedEv100(held, NaN), held);
 });

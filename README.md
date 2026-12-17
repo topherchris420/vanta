@@ -90,7 +90,7 @@ npm ci
 npm run dev
 ```
 
-Open the [studio](http://localhost:3000/studio) or [portfolio](http://localhost:3000). The [project guide](docs/PROJECT_GUIDE.md) covers the static build, code map, and research sources. The [studio notes](docs/studio.md) and [experience design](docs/EXPERIENCE_DESIGN.md) explain how the rooms and instruments work.
+Open the [studio](http://localhost:3000/studio) or [portfolio](http://localhost:3000). The [project guide](docs/PROJECT_GUIDE.md) covers the static build, code map, and research sources. The [studio notes](docs/studio.md) and [experience design](docs/EXPERIENCE_DESIGN.md) explain how the rooms and instruments work. On browsers with WebGPU, the studio's Ultra graphics tier is drawn by Obscura, the project's own engine, with light in physical units and bounced light computed live.
 
 ---
 

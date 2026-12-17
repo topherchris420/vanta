@@ -375,6 +375,90 @@ render targets are unavailable, the renderer also uses this direct path.
 Earlier comparisons show the [first lighting bake](screenshots/studio/baked-gi.jpg)
 and the [first metered camera](screenshots/studio/hdr-gi.jpg).
 
+## Ultra: live light on WebGPU
+
+Ultra is the top graphics tier. It draws the same studio with Obscura (`lib/obscura/`),
+a rendering engine written for this project on WebGPU. Its light is in physical units
+and stays high dynamic range until the last step. The bounced light is computed while
+you walk, not baked. The rooms, instruments, tour, map, computer and archive work as
+they do on High.
+
+![The Hall and the Library by day and after dark, on High (left) and Ultra (right).](screenshots/studio/ultra-comparison.jpg)
+
+- **Choosing it.** Graphics under Help offers "Ultra (live light, WebGPU)" only when
+  the browser hands out a WebGPU adapter, and `/studio?tier=ultra` asks for it from the
+  address. The studio never picks Ultra by itself. The WebGL room stays on screen while
+  Obscura starts (pipelines, the ray hierarchy, the first pass over the probes), then
+  the canvases swap. A failed start, a lost device or a validation error during startup
+  drops the studio to High and announces it. The frame governor steps down from Ultra
+  to High as it does from any tier. Obscura is a separate download, fetched only when
+  Ultra is chosen.
+- **What gives way.** On Ultra the WebGL post chain, the traced transport volume and
+  local visibility maps, the baked room reflections and atlases, the hand-tuned window
+  sheen, Chrisw's rim light, the painted sun shafts and the contact shadows are not
+  drawn, because the engine computes what they imitate. They stay built, so stepping
+  down is instant.
+- **Units.** Obscura's units are in `lib/obscura/units.js`, and the studio's choices
+  are in `lib/studio/scene/ultra.js`:
+
+  | Light | Level |
+  | --- | --- |
+  | Sun at 8.44° | about 40,000 lux, from a clear atmosphere's air mass (Kasten–Young, turbidity 3), coloured by the same transmittance |
+  | Lake panorama | 4,000 nits per unit of its linear colour by day; 2 after dark |
+  | Moon | 1.5 lux, bluish |
+  | Lamps | three.js intensity × 40 cd (points) or × 60 cd (spots): the desk lamp near 50 cd, the gallery spots near 1,000 cd |
+  | Bulbs, shades, the softbox face | 900 nits per unit of their colour |
+  | Screens | 180 nits per unit |
+
+  The camera is exposed in EV100. A 256-bin histogram of the picture's luminance,
+  weighted toward the centre, is read back each frame. Its mean, with the darkest and
+  brightest 4% left out, sets where the eye adapts: three stops a second toward a
+  brighter scene, about one toward a darker one. As on the other tiers, the eye adapts
+  only partly around a held level, and after dark it is held back further, so night
+  stays a night.
+- **The frame.** The engine draws a G-buffer and lights it once per pixel. The sun's
+  shadow is a 4096 × 2048 map, softened by the sun's own size: the penumbra widens
+  with the distance to the blocker. Every studio lamp is computed analytically per
+  pixel. For lamp shadows, each pixel traces one ray a frame toward one lamp, chosen by
+  how much light it gives there. The visible fraction is accumulated over frames and
+  filtered, so the shadows stay free of noise. The sky comes from the panorama.
+- **Global illumination.** The fixed geometry (the merged static batches, about
+  235,000 triangles) goes into a bounding volume hierarchy built on the CPU with the
+  surface-area heuristic. A grid of probes every half metre (40 × 8 × 36, 11,520 in
+  all) covers the studio, each at the centre of a half-metre cell so that none sits on
+  the floor, the ceiling or an outer wall. Each frame 2,048 of them trace 96 rays into
+  the hierarchy, so the whole volume is refreshed every six frames. Every hit is lit by the sun, a lamp
+  and the probes themselves, so the light bounces on from frame to frame. A probe
+  inside a wall moves out of it, a probe close to a surface moves off it, and a probe
+  that is still inside something is switched off. Irradiance and
+  distance are stored in octahedral maps, and the distances keep light from leaking
+  through walls. Each probe keeps most of its light from pass to pass, so the noise of
+  its rays averages out. When a lamp switches or night falls, the probes forget faster
+  for a few passes, then settle again. Glowing surfaces (lamp shades, screens, the softbox)
+  are re-read every frame, so a lamp that dims takes its glow out of the traced scene
+  too. Chrisw is in the traced shadows as a set of capsules.
+- **Reflections and glass.** Surfaces smoother than 0.55 trace a reflection ray per
+  pixel at half resolution, shaded at its hit like a probe ray. The rays are
+  accumulated over frames and filtered by roughness. Rougher surfaces take their
+  reflections from the probes. Glass, vitrine tops and cover glass are drawn after the
+  lighting. Glass smoother than 0.3 traces its own reflection.
+- **The camera.** Temporal anti-aliasing jitters the camera by a Halton sequence and
+  blends each frame into the history, clipped in YCoCg so moving things don't smear.
+  Bloom is a six-level chain mixed in at 4%, so it never adds light. A thin haze
+  (0.02 per metre) scatters the sun through the shadow map into shafts at half
+  resolution. Dust motes drift in the sunlight. On a display that reports
+  `(dynamic-range: high)` the canvas is extended-range `rgba16float`, so the
+  highlights keep going above white.
+- **Help's lighting controls.** **Diffuse lighting** (and **G**) works on Ultra as on
+  the other tiers. **Direct only** leaves the probes' diffuse light out of the picture
+  and keeps the reflections. The probes go on tracing, so switching back is immediate.
+  **Exposure** adds up to three stops either way after metering.
+- **GPU timings.** Where the device has timestamp queries, each pass is timed on the
+  GPU and averaged. Open `/studio?tier=ultra&inspect` and read
+  `__vantaStudio.debug().ultra.stats.timings` in the console. It reports milliseconds by
+  pass (shadow, probes, gbuffer, screen, reflections, lighting, transparent, particles,
+  volumetrics, taa, meter, bloom, output) and their total.
+
 ## Scenery credits
 
 The following [CC0 assets from Poly Haven](https://polyhaven.com/license) are served from
@@ -404,11 +488,14 @@ Their backgrounds were removed and the images resized for the studio.
 
 | Tier | Pixel ratio | Shadows | Post-processing | Bounced light | Accent lights | Plate grains | Frame cap |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ultra (WebGPU) | ≤ 1.5 | sun 4096 × 2048, soft; lamps traced | TAA, metered exposure, bloom, haze | live probes, traced | every lamp | 9,000 | none |
 | High | ≤ 1.5, 2× MSAA | sun 2048 and key light 1024, soft | GTAO, metering and lens scatter | up to 3 bounces | yes | 9,000 | none |
 | Balanced | ≤ 1.5 | sun 1024, soft | metering, lens scatter and FXAA | up to 3 bounces | yes | 5,000 | none |
 | Light | 1 | cached sun 1024 | none | up to 3 bounces | gallery track and record shelf | 2,200 | 30 fps |
 
 - Phones start on Light. On desktop, reduced motion, at most 4 GB of memory or at most 4 cores selects Balanced.
+- Ultra is never chosen automatically. It needs WebGPU, and any failure, including a
+  lost device, steps it down to High.
 - A frame governor steps down a tier after a sustained run of slow frames, never on a
   single long frame. It never steps back up by itself.
 - Graphics can be set by hand under Help.
@@ -450,6 +537,7 @@ node scripts/studioEntryChecks.js http://localhost:3000
 node scripts/studioHallChecks.js http://localhost:3000
 node scripts/studioLightingChecks.js http://localhost:3000
 node scripts/studioExposureChecks.js
+node scripts/studioUltraChecks.js http://localhost:3000 ultra.png
 ```
 
 The browser checks cover the intro, walking and collision, the prompt, the computer and
@@ -468,12 +556,30 @@ checks the oscillator frequency after consent, switches between light settings a
 checks the swing and light print with motion both enabled and reduced. It also
 checks both wall displays, camera controls, map focus and the Archive destination.
 
+The Ultra check runs Chromium with WebGPU on its software GPU (SwiftShader), which can't
+present a WebGPU canvas. The page reads Ultra's frames back into a 2D canvas instead, so
+expect it to take most of an hour. It checks:
+
+- Ultra is not offered without WebGPU, and a GPU that refuses a device leaves the studio
+  on High with an announcement.
+- Ultra starts with no WebGPU errors. Walking, picking and the night switch work, and
+  the exposure settles by day, and at a lower EV100 by night.
+- Direct only darkens the picture and the bounce comes back, and +1 EV opens the camera
+  a stop.
+- The probes hold bounced light, and it falls when the reading lamp goes off.
+- Reflections are traced, and every glass surface in view is drawn.
+- Ultra stops and starts again across tier changes.
+- The archive reaches the picture through the foreign layer.
+- A device lost mid-walk drops the studio to High.
+
 To judge a lighting change, photograph the same viewpoints by day and after dark on one
-tier and compare them with the previous run:
+tier and compare them with the previous run. The capture script takes `ultra` as a tier
+too:
 
 ```sh
 node scripts/captureStudioLight.cjs http://localhost:3000 shots high before
 ZONES=hall,music node scripts/captureStudioLight.cjs http://localhost:3000 shots medium after
+node scripts/captureStudioLight.cjs http://localhost:3000 shots ultra after
 ```
 
 After changing the walls, worktops or static furniture, run the surface-contact bake
@@ -539,6 +645,18 @@ The renderer loads `transport.bin` and the current bake runs without Godot.
   intensities. Turning a lamp up can reveal approximations where lights
   overlap. Reflections interpolate between the two captured lighting states
   and omit the walking avatar and individual changes to lamp power.
+- On Ultra only the fixed geometry (the static batches) and Chrisw's capsules are traced.
+  Anything that moves, and the reading lamp's shade, casts no traced shadow or bounce and
+  shows in no reflection. The glow of a fixed shade or screen is followed as it changes.
+- Ultra's speed has been measured only on a software GPU, where a frame takes seconds.
+  Use the per-pass GPU timings on real hardware. The probe budget (2,048 a frame) and the
+  half-resolution reflections and haze are the levers if a GPU can't keep up.
+- Ultra's bounced light can still look faintly mottled near small, very bright sources
+  (a sunlit patch of floor, a window onto the sky). Each probe traces 96 rays a pass,
+  and more rays a probe is the lever, at a matching cost on the GPU.
+- On Ultra, the dust motes are lit by the sun only, so they vanish after dark. Glass and
+  other transparent surfaces ignore normal and roughness maps; the studio's glass has
+  none.
 - The sun is fixed at one hour of one afternoon. There is no time-of-day cycle.
 - The framed desktop shows the room as it was when you sat down; the scene is paused
   behind it, as it was when the desktop covered the whole screen.
