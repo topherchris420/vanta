@@ -145,6 +145,29 @@ const capture = (page) =>
     fs.writeFileSync(screenshot.replace(/\.png$/, "-night.png"), Buffer.from(night.png.split(",")[1], "base64"));
     console.log(`ok night: mean ${day.mean.toFixed(1)} -> ${night.mean.toFixed(1)}; saved ${screenshot}`);
 
+    // GI: the probe volume comes up, the probes buried in walls switch off,
+    //    and the reading lamp's bounced light leaves with the lamp.
+    const gi = () => page.evaluate(() => window.__vantaStudio.debug().ultra.stats.gi);
+    const afterUpdates = async (count) => {
+      const start = (await gi()).updates;
+      await until(async () => (await gi()).updates >= start + count, `${count} probe updates`, 600000);
+    };
+    await until(async () => (await gi()).ready, "the probe volume is ready", 600000);
+    const volume = await gi();
+    const lamp = await page.evaluate(() => Array.from(window.__vantaStudio.debug().lamp.matrixWorld.elements.slice(12, 15)));
+    const nearLamp = () => page.evaluate((near) => window.__vantaStudio.debug().ultra.probeStats(near), { point: lamp, radius: 1.5 });
+    await page.evaluate(() => window.__vantaStudio.setLamp(true));
+    await afterUpdates(8);
+    const lit = await nearLamp();
+    assert.ok(lit.active > 0 && lit.inactive > 0, `probes are active (${lit.active}) and some switched off (${lit.inactive})`);
+    assert.equal(lit.untraced, 0, "every probe has been traced");
+    assert.ok(lit.counted > 0, "probes surround the reading lamp");
+    await page.evaluate(() => window.__vantaStudio.setLamp(false));
+    await afterUpdates(8);
+    const dark = await nearLamp();
+    assert.ok(dark.meanIrradiance < lit.meanIrradiance * 0.7, `the lamp's bounced light leaves with it (${lit.meanIrradiance.toFixed(2)} -> ${dark.meanIrradiance.toFixed(2)} nits)`);
+    console.log(`ok GI: ${volume.triangles} triangles, ${volume.probes} probes (${lit.active} active, ${lit.inactive} off); near the lamp ${lit.meanIrradiance.toFixed(2)} -> ${dark.meanIrradiance.toFixed(2)} nits`);
+
     // 4. Ultra -> Light -> Ultra mid-walk: one canvas at a time, and Ultra
     //    starts again.
     await (await graphics(page)).selectOption("low");
