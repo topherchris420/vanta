@@ -157,11 +157,32 @@ const capture = (page) =>
     const gi = () => page.evaluate(() => window.__vantaStudio.debug().ultra.stats.gi);
     // The volume keeps part of the old light at each update of every probe
     // and bounces the rest from the last answer, so a change in the light
-    // takes a few full cycles of updates to settle.
+    // takes a few full cycles of updates to settle. Eight cycles after the
+    // light last changed the picture is finished, and a still room (these
+    // pages ask for reduced motion) draws no more frames: the volume has
+    // settled as far as it will.
     const settled = async (cycles = 4) => {
       const { updates: start, probes, perUpdate } = await gi();
       const count = cycles * Math.ceil(probes / perUpdate);
-      await until(async () => (await gi()).updates >= start + count, `${count} probe updates`, 600000);
+      await until(async () => {
+        const { updates, finished } = await page.evaluate(() => {
+          const ultra = window.__vantaStudio.debug().ultra;
+          return { updates: ultra.stats.gi.updates, finished: ultra.settled };
+        });
+        return updates >= start + count || (finished && updates > start);
+      }, `${count} probe updates`, 600000);
+    };
+    // A finished picture, drawn after the given frame.
+    const pictureSettles = async (when) => {
+      const { frame: from } = await ultraStats();
+      await until(
+        () => page.evaluate((from) => {
+          const ultra = window.__vantaStudio.debug().ultra;
+          return ultra.settled && ultra.stats.frame > from;
+        }, from),
+        `the picture settles ${when}`,
+        600000,
+      );
     };
     // The meter reads the picture a frame or two late, and a still frame
     // (these pages ask for reduced motion) takes its exposure at once, so
@@ -188,9 +209,9 @@ const capture = (page) =>
     fs.writeFileSync(screenshot.replace(/\.png$/, "-night.png"), Buffer.from(night.png.split(",")[1], "base64"));
     console.log(`ok night: mean ${day.mean.toFixed(1)} -> ${night.mean.toFixed(1)}; saved ${screenshot}`);
     // The day's light leaves the probes over a few cycles, and the meter
-    // follows the room as it darkens: judge the exposure once it has gone.
-    await settled(8);
-    await exposureSettles("by night");
+    // follows the room as it darkens: judge the exposure once the picture
+    // is finished, which puts the exposure on its target.
+    await pictureSettles("by night");
     const nightCamera = await ultraStats();
     assert.ok(
       nightCamera.exposure.ev < dayCamera.exposure.ev,
@@ -205,7 +226,9 @@ const capture = (page) =>
     const lamp = await page.evaluate(() => Array.from(window.__vantaStudio.debug().lamp.matrixWorld.elements.slice(12, 15)));
     const probesNearLamp = () => page.evaluate((near) => window.__vantaStudio.debug().ultra.probeStats(near), { point: lamp, radius: 1.5 });
     // Each probe ray lights its hit with one lamp, chosen by its share, so
-    // one reading is noisy: average five, a full cycle apart.
+    // one reading is noisy: average five, a full cycle apart, from the
+    // third cycle after the switch to the seventh, while the volume still
+    // updates.
     const nearLamp = async () => {
       const readings = [];
       for (let i = 0; i < 5; i += 1) {
@@ -216,13 +239,13 @@ const capture = (page) =>
       return { ...readings.at(-1), meanIrradiance: values.reduce((sum, value) => sum + value, 0) / values.length, values };
     };
     await page.evaluate(() => window.__vantaStudio.setLamp(true));
-    await settled();
+    await settled(2);
     const lit = await nearLamp();
     assert.ok(lit.active > 0 && lit.inactive > 0, `probes are active (${lit.active}) and some switched off (${lit.inactive})`);
     assert.equal(lit.untraced, 0, "every probe has been traced");
     assert.ok(lit.counted > 0, "probes surround the reading lamp");
     await page.evaluate(() => window.__vantaStudio.setLamp(false));
-    await settled();
+    await settled(2);
     const dark = await nearLamp();
     // At night the reading lamp is one of the studio's nineteen lights: a
     // seventh to two fifths of the bounced light near it is its own.
