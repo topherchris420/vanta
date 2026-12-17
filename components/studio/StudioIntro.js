@@ -33,7 +33,7 @@ export default function StudioIntro({ onEnter, onTour, lightControl, soundContro
             {webgl === "fallback"
               ? "This browser cannot draw the 3D studio, so it opens as a text index with every room, instrument and work."
               : <>
-                  <span className={styles.keysHint}>Walk with WASD or arrows. Drag to look. Press M for the map.</span>
+                  <span className={styles.keysHint}>Walk with WASD or arrows. Drag to look, or press L for mouse look. M opens the map.</span>
                   <span className={styles.tapHint}>Move with the pad, drag to look and tap an object to use it.</span>
                 </>}
           </p>

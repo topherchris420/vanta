@@ -13,6 +13,10 @@
 
 **Try one note.** In the Hall, press <kbd>3</kbd> or tap **E4**. Watch the Workbench’s note travel across the monitor and trace a shape on the floor. The studio starts silent. Turn on **Sound** and play it again. You can also explore every room through the text index.
 
+**Walk in first person.** Use WASD or the arrow keys and drag to look. Press <kbd>L</kbd> for free mouse look, <kbd>Esc</kbd> to release the mouse and <kbd>M</kbd> for the map. On a phone, walk with the thumb pad and drag to turn.
+
+**Try the lighting.** Press <kbd>G</kbd> as you walk to compare direct lighting with global illumination. In the Library, switch on the reading lamp and look at the wall beside it. Open **Help → Diffuse lighting** and switch between **Global illumination** and **Direct only**. On supported browsers, **Balanced** and **High** also meter the scene in HDR. The [lighting notes](docs/studio.md#light-transport) explain how Vanta’s path tracer computes the bounce and how the browser relights the room.
+
 ## What does sound look like?
 
 I make music as [Indigo People](https://chriswoodyard.bandcamp.com/) and run [Vers3Dynamics](https://vers3dynamics.com/), an independent, open-source research lab. I keep coming back to sound, perception, and the ways an instrument can help us notice something we missed.
@@ -86,7 +90,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The [project guide](docs/PROJECT_GUIDE.md) covers the static build, code map, and research sources. The [studio notes](docs/studio.md) and [experience design](docs/EXPERIENCE_DESIGN.md) explain how the rooms and instruments work. On browsers with WebGPU, the studio's Ultra graphics tier is drawn by Obscura, the project's own engine, with light in physical units and bounced light computed live.
+Open the [studio](http://localhost:3000/studio) or [portfolio](http://localhost:3000). The [project guide](docs/PROJECT_GUIDE.md) covers the static build, code map, and research sources. The [studio notes](docs/studio.md) and [experience design](docs/EXPERIENCE_DESIGN.md) explain how the rooms and instruments work. On browsers with WebGPU, the studio's Ultra graphics tier is drawn by Obscura, the project's own engine, with light in physical units and bounced light computed live.
 
 ---
 

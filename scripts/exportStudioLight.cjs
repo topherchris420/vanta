@@ -76,7 +76,13 @@ async function exportScene(origin, folder) {
       const opaque = (m) => m && !m.isShaderMaterial && !m.isPointsMaterial && !m.isLineBasicMaterial && !m.isSpriteMaterial &&
         !(m.transparent && (m.opacity ?? 1) < 0.9) && !(m.transmission > 0) && m.visible !== false &&
         !(m.isMeshBasicMaterial && m.blending > 1) && m.colorWrite !== false;
-      const visible = (object) => { for (let o = object; o; o = o.parent) if (!o.visible) return false; return true; };
+      // The avatar has rigid accessories as well as skinned meshes. If
+      // the book loads before the room, it must not cast a permanent
+      // shadow in the empty Hall. Respect exclusions on ancestors too.
+      const visible = (object) => {
+        for (let o = object; o; o = o.parent) if (!o.visible || o.userData.noProbe) return false;
+        return true;
+      };
       scene.traverse((object) => {
         if (!object.isMesh || object.isSkinnedMesh || object.isInstancedMesh && !object.count) return;
         if (!visible(object) || object.userData.noOcclusion || !object.geometry?.attributes.position) return;

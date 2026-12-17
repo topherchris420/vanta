@@ -93,7 +93,13 @@ export default function StudioStage({
     });
 
     // Pointer: drag to look, tap or click to use what is under it.
-    const drag = { id: null, x: 0, y: 0, startX: 0, startY: 0, time: 0, moved: 0 };
+    const drag = { id: null, x: 0, y: 0, time: 0, moved: 0 };
+    const locked = () => document.pointerLockElement === host;
+    const pick = (x, y) => {
+      const note = controlsRef.current && studio.pickMobile(x, y);
+      if (note) call("onMobileNote", note);
+      else call("onPick", studio.pick(x, y));
+    };
     const toNdc = (event) => {
       const bounds = host.getBoundingClientRect();
       return {
@@ -102,15 +108,16 @@ export default function StudioStage({
       };
     };
     const onPointerDown = (event) => {
-      if (event.button !== 0) return;
+      if (event.button !== 0 || locked()) return;
       drag.id = event.pointerId;
-      drag.x = drag.startX = event.clientX;
-      drag.y = drag.startY = event.clientY;
+      drag.x = event.clientX;
+      drag.y = event.clientY;
       drag.time = performance.now();
       drag.moved = 0;
       host.setPointerCapture?.(event.pointerId);
     };
     const onPointerMove = (event) => {
+      if (locked()) return;
       if (event.pointerType === "mouse" && drag.id === null) {
         const point = toNdc(event);
         studio.hover(point.x, point.y);
@@ -134,13 +141,7 @@ export default function StudioStage({
       const quick = performance.now() - drag.time < 600;
       if (event.type !== "pointercancel" && drag.moved < 8 && quick) {
         const { x, y } = toNdc(event);
-        const note = controlsRef.current && studio.pickMobile(x, y);
-        if (note) {
-          call("onMobileNote", note);
-          return;
-        }
-        const object = studio.pick(x, y);
-        call("onPick", object);
+        pick(x, y);
       }
     };
     const onPointerLeave = () => studio.hover(null);
@@ -150,7 +151,43 @@ export default function StudioStage({
     host.addEventListener("pointercancel", onPointerUp);
     host.addEventListener("pointerleave", onPointerLeave);
 
-    // Keyboard: walking only. Everything else is the page's.
+    // Mouse capture is opt-in. Dragging still works in embedded browsers
+    // that disallow pointer lock. Only the lockchange event grants capture.
+    const unlock = () => {
+      if (locked()) document.exitPointerLock();
+    };
+    const onLockChange = () => {
+      if (locked() && (!controlsRef.current || !document.hasFocus())) {
+        unlock();
+        return;
+      }
+      drag.id = null;
+      studio.setMouseLook(locked());
+      call("onMouseLook", locked() ? "locked" : null);
+    };
+    const onLockError = () => {
+      if (!cancelled && controlsRef.current && !locked()) call("onMouseLook", "denied");
+    };
+    const toggleLock = async () => {
+      if (locked()) return unlock();
+      try {
+        await host.requestPointerLock();
+      } catch {
+        onLockError();
+      }
+    };
+    const onMouseMove = (event) => {
+      if (locked() && controlsRef.current) studio.look(event.movementX * 0.55, event.movementY * 0.55);
+    };
+    const onClick = () => {
+      if (locked() && controlsRef.current) pick(0, 0);
+    };
+    document.addEventListener("pointerlockchange", onLockChange);
+    document.addEventListener("pointerlockerror", onLockError);
+    host.addEventListener("mousemove", onMouseMove);
+    host.addEventListener("click", onClick);
+
+    // Keyboard: walking and looking. Everything else is the page's.
     const held = new Map();
     const syncInput = () => {
       const intent = { forward: 0, strafe: 0, turn: 0 };
@@ -160,7 +197,12 @@ export default function StudioStage({
       studio.setInput({ ...intent, run: held.has("ShiftLeft") || held.has("ShiftRight") });
     };
     const onKeyDown = (event) => {
+      if (locked() && (event.key === "Escape" || event.key === "Tab")) unlock();
       if (!controlsRef.current || isTypingTarget(event.target) || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key.toLowerCase() === "l") {
+        if (!event.repeat) toggleLock();
+        return;
+      }
       if (event.code === "ShiftLeft" || event.code === "ShiftRight") {
         held.set(event.code, ["forward", 0]);
         syncInput();
@@ -178,6 +220,8 @@ export default function StudioStage({
       syncInput();
     };
     const releaseAll = () => {
+      unlock();
+      drag.id = null;
       held.clear();
       syncInput();
     };
@@ -188,7 +232,12 @@ export default function StudioStage({
 
     return () => {
       cancelled = true;
+      unlock();
       releaseInputRef.current = null;
+      document.removeEventListener("pointerlockchange", onLockChange);
+      document.removeEventListener("pointerlockerror", onLockError);
+      host.removeEventListener("mousemove", onMouseMove);
+      host.removeEventListener("click", onClick);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", releaseAll);

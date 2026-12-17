@@ -11,8 +11,15 @@ Choose **After dark** at the door or inside the studio. The moon rises over the 
 the hills go dark, and the reading lamps pick out the desk and the bookshelves.
 The switch returns you to afternoon light without moving you.
 
-Use **M** to open the map. Select a room on the plan or in the list. Press **V** or
-tap the eye to switch between following Chrisw and seeing the room through his eyes.
+**Enter the Studio** starts in first person. Walk with WASD or the arrow keys. Drag to
+look around, or press **L** for free mouse look and **Esc** to release the pointer.
+**M** opens the map. **V** or the eye switches to the view over Chrisw’s shoulder.
+
+To see indirect light at work, visit the Library and switch on the reading lamp.
+Press **G** while walking or use **Help → Diffuse lighting** to switch between **Global illumination** and
+**Direct only** while looking at the nearby wall. Reflections stay on in both modes.
+For a second comparison, return to the Hall and press **3**. The monitor casts the
+note’s colour onto the desk. [How the lighting works](#light-transport)
 
 ![Chrisw in front of the Archive with five wave traces to the left and a rosette to the right.](screenshots/studio/after-dark-archive.webp)
 
@@ -46,7 +53,7 @@ studio does with each part.
 - The sound contract. Every visit starts silent, nothing creates an `AudioContext` until
   the visitor asks for sound, chords are voiced and capped by `createChordVoicing` and
   `createStrum`, and the Green Machine excerpt never preloads or autoplays.
-- The runtime contract: the pixel ratio is capped at 2 on desktop and 1.5 on phones,
+- The runtime contract: the pixel ratio is capped at 1.5 on High and Balanced and 1 on Light,
   hidden tabs pause, reduced motion gets a still scene, and a WebGL failure falls back to
   text.
 - The static export. Nothing new needs a server. `getStaticProps` reads the catalog and
@@ -85,7 +92,11 @@ studio does with each part.
 | Sandboxed terminal and its file tree | `lib/studio/terminal.js` |
 | Everything the page shows, assembled | `lib/studio/content.js` |
 | Renderer, lights, camera, picking, frame loop | `lib/studio/scene/index.js` |
-| Walls, windows, sky, light shafts | `lib/studio/scene/architecture.js` |
+| Walls, windows, sky, lake and light shafts | `lib/studio/scene/architecture.js`, `lib/studio/scene/lakeside.js` |
+| Triangle tracing and light transport bake | `scripts/studioTracer.cjs`, `scripts/bakeStudioTransport.cjs` |
+| Probe grid and live relighting | `lib/studio/transport.js`, `lib/studio/scene/daylightVolume.js` |
+| Lightmaps and reflections | `lib/studio/scene/surfaceLight.js`, `lib/studio/scene/roomProbes.js` |
+| HDR camera and lens | `lib/studio/exposure.js`, `lib/studio/scene/post.js`, `lib/studio/scene/lensScatter.js` |
 | What is in each room | `lib/studio/scene/rooms.js` |
 | Turned, bevelled and upholstered furniture | `lib/studio/scene/furniture.js` |
 | Page state, panels, sound, tour | `pages/studio.js` |
@@ -123,9 +134,17 @@ square root of its frequency.
 
 In the Hall, face the five chimes on the walnut wall or choose **Play the Chord Press** from the Index. Each room contributes a note and a different ink. Switch notes in or out to watch the brass pen trace the new figure. **Pull a print** plays the selection again. **Save print (PNG)** gives you the same design at 1600 × 2000 pixels, with the notes and edition printed in the margins.
 
+Every print is also an edition, in three files that come from the same chord:
+
+- **Save print (PNG)**, the sheet as above.
+- **Save sound (WAV)**, the chord as the press strums it: the studio's own `createStrum` voicing, rendered sample for sample by `lib/studio/chordEdition.js` (sines rolled 45 ms apart from the lowest note, a linear attack to the capped chord level, a half-second hold, an exponential ring). It is 44.1 kHz, 16-bit, mono and dry, because the room's spatial panning depends on where a listener stands. The panel describes the file in words beside the button.
+- **Save edition**, a small `.edition.json` record of the notes, frequencies and strum settings.
+
+The record is also written into the PNG (a `tEXt` chunk named `Vanta Edition`) and the WAV (its `LIST/INFO` comment), so **Reopen an edition** accepts any of the three. Reopening presses the chord again: the pen redraws it, and it sounds only if sound is already on. An edition made before a retuning opens with today's notes, and says so. Files are made and read in the browser. Nothing is uploaded, and an edition holds no date, device or visitor details, so the same chord always makes the same bytes. `tests/studioChordEdition.test.js` checks the strum against `hooks/useStudioAudio.js`.
+
 ![Five tuned chimes beside the framed plotter and its finished five-voice print in the Hall.](screenshots/studio/chord-press.webp)
 
-The pen works with sound off. Reduced motion shows the finished sheet immediately. The text studio also displays the print and offers the same download.
+The pen works with sound off. Reduced motion shows the finished sheet immediately. The text studio also displays the print and offers the same downloads and reopening.
 
 ## Musical structure
 
@@ -151,16 +170,25 @@ The pen works with sound off. Reduced motion shows the finished sheet immediatel
 
 ## Getting around
 
-- **Desktop:** WASD or the arrow keys, Shift to hurry, drag to look. Click an object to
-  walk to it and use it, or press E for whatever is in front of you. M opens the map and
-  Escape always returns you to your feet.
-- **Phone:** a thumb pad to walk, drag to look, tap to use. The prompt is a button, panels
-  are bottom sheets, and the desktop shows one window at a time.
-- **Never stuck:** the HUD always shows where you are. The map sends you to any room, the
-  index lists everything as text, and every panel has a Back to the studio button.
-- Walking accelerates and coasts, and slides along walls. Routes to objects come from A*
-  over the floor plan, then are straightened. When a panel is open, the camera's optical
-  centre moves into the part of the room still visible, so the object stays in view.
+- **Walk** with WASD or the arrow keys. Hold Shift to hurry. On a phone, use the
+  thumb pad. Drag the scene to turn or tilt the camera.
+- **Press L** while walking to capture the mouse. The controls disappear, leaving
+  a small centre dot. Aim and click, or press E when the object’s prompt appears.
+  Esc, L or Tab releases the mouse. Opening a panel or map also releases it.
+  If the browser blocks pointer lock, drag to look as usual.
+- **Click or tap** an object to approach it. Its prompt also works as a button.
+  Press Esc or use **Back to the studio** to return to walking.
+- **M** opens the map. Choose a room on the floor plan or in the list. **Index**
+  lists the rooms and objects as text and works without WebGL.
+- **V**, the eye button and **Help → Walking view** switch between first person
+  and the shoulder camera. On narrow screens you arrive one step further back
+  so all five hanging shapes fit in view.
+
+The walker integrates acceleration and braking over each step, slides along walls
+and raises the camera slightly with each footfall. Reduced motion keeps the eye
+height steady and cuts directly to destinations. Automatic routes use A* on a
+quarter-metre grid, then remove unnecessary turns. When an object panel opens,
+the camera’s optical centre shifts to the part of the room still visible.
 
 ## Honesty rules the studio keeps
 
@@ -189,11 +217,13 @@ The pen works with sound off. Reduced motion shows the finished sheet immediatel
 
 The studio is a creative loft in the last hour of afternoon light.
 
-![The Library from the same camera on the Balanced graphics tier, before and after the lighting and materials update.](screenshots/studio/daylight-comparison.jpg)
+![The Hall in first person on High, from beside the desk.](screenshots/studio/studio-hall.webp)
+
+| Afternoon in the Library | After dark |
+| --- | --- |
+| ![Afternoon light through the Library windows](screenshots/studio/studio-library.webp) | ![The same room lit by the pendant, table lamp and reading lamp](screenshots/studio/studio-library-night.webp) |
 
 ![The Hall, Recording Studio and Gallery in the walkable studio.](screenshots/studio/studio-details.jpg)
-
-![The Recording Studio and Gallery on the High tier, before (left) and after (right) the Blender and Godot global-illumination bake.](screenshots/studio/baked-gi.jpg)
 
 - In the Recording Studio, the 25-note keyboard has full-size keys, a sloped instrument
   panel and four working knobs. The monitor cones travel along their voice coils. The
@@ -211,19 +241,11 @@ The studio is a creative loft in the last hour of afternoon light.
   detail at a fixed scale in metres. Separate roughness maps control the finish on wood.
   The walnut grain follows long rails and vertical stiles. Woven seats and the pleated
   linen at the window have a fine normal map and a soft grazing highlight.
-- **Windows.** Steel frames and a stone terrace stand in front of a photographed lakeshore.
-  The sun in the panorama sits 8.44° above the horizon. Its position sets the direct light
-  and the shafts through the panes.
-- **Global illumination, baked in Blender and Godot.** Walls, ceiling, worktops, the
-  floor and the rugs carry two light atlases path-traced in Blender Cycles from the real
-  studio geometry: a day layer (skylight through the openings plus every bounce of the
-  sun) and a lamp layer (every bounce of the pendants, lamps and LED strips). Each is
-  denoised with Open Image Denoise and stored as a lossless WebP. After dark the day
-  layer fades to moonlight and the lamp layer rises. The 1,995-probe grid that lights
-  furniture, figures and anything that moves comes from a Godot 4 LightmapGI bake of the
-  same scene and sky, calibrated against the Cycles floor so the two agree. A separate
-  one-time height capture gives nearby furniture soft contact shadows on the floor and
-  all three rugs, and the short-range visibility atlas still shapes reflections.
+- **Windows.** The sun in the Lakes panorama sits 8.44° above the horizon.
+  The shader adds a bright 0.53° solar disc in the direction that sets the
+  shadows. Below the horizon the view ray meets a lake plane. Three scales of
+  ripples steer the reflection, and a Fresnel term makes the water more
+  reflective at grazing angles. The waves stay still under reduced motion.
 - **Light sources.** The sun, long and gold, laying the window grids across the floor and
   up the archive bay's east wall; recessed downlights, the ones near a wall throwing a
   scallop down the plaster; a spun charcoal-and-brass dome pendant in each room; a
@@ -231,36 +253,10 @@ The studio is a creative loft in the last hour of afternoon light.
   the Library table; a drum lamp in the Recording Studio; warm LED strips under shelves
   and along the walnut slat walls. Lamps near pale walls sit inside their shades, toward
   the room, so they don't burn hot spots into the plaster.
-- **Bounced light and reflections.** A few frames after load, a probe in the middle of
-  the Hall photographs the lit studio in every direction. On Balanced and High every
-  other room then photographs itself from its own probe, one room per tick, nearest
-  first (`roomProbes.js`); the seven pictures share one atlas, so a material still has
-  one program. Each fragment takes the probe of the room it stands in, cross-fading
-  across doorways and the nave's open seams, so the Library's brass shows the Library
-  and the Recording Studio is not lit by the Hall's windows. Reflections are
-  box-projected: the reflected ray is traced to the room's walls, floor and ceiling and
-  the probe is sampled toward that point, so a window's reflection stays under the
-  window as you walk. Room assignment and the projection are checked in node
-  (`lib/studio/reflectionProbes.js`). Light keeps the single Hall probe. The hemisphere
-  fill is kept low so rooms keep their falloff: bright by the glass and the lamps,
-  darker in the corners.
 - **Reflections and wall displays.** The oak shader intersects a reflected ray
   with the north windows and softens the highlight with the board roughness.
   The two screens in `resonance.js` read the same ordered pitches and active
   channels as the mobile. Each screen uses one plane and a fragment shader.
-- **Exposure and film.** Balanced and High render to a half-float HDR buffer and
-  expose it like a camera (`post.js`, maths in `lib/studio/exposure.js`). The frame is
-  metered on the GPU, centre-weighted, into a 128×64 grid reduced to one texel. Its
-  log average sets the exposure, which adapts in a 1×1 ping-pong target: quickly toward
-  bright, slower toward dark, and immediately under reduced motion. Exposure stays
-  between −2.5 and +3 stops. After dark it is held 1.4 stops lower and limited to
-  +1.5, so night still looks like night. The sky and lake through the glass are drawn
-  3.5× brighter in HDR, so daylit windows glow past the interior. A tight bloom (threshold 1.4) gives lamps and glass a
-  lens glow, a faint cos⁴ vignette darkens the corners, and Khronos PBR Neutral
-  tone-maps the result: it keeps warm sun patches their hue where ACES turned them
-  yellow-grey. High adds ground-truth ambient occlusion. Light has no composer and
-  uses a fixed exposure for day and night. The archive's shaders write display-ready
-  colour, so the pipeline converts them to linear on the way out.
 - **Materials.** The oak floor carries a satin varnish and the walnut a lacquer, so the
   pendants reflect in the Hall floor at night. Brass, steel and aluminium are fully
   metallic, with a procedural wear map breaking up their gloss. Sofa, linen, curtains
@@ -270,8 +266,6 @@ The studio is a creative loft in the last hour of afternoon light.
   (`lib/studio/sunShaft.js`). Downlight scallops follow a wall-wash profile
   (`lib/studio/wallWash.js`). Light drops the varnish, lacquer and cover glass.
 
-![The Hall, Recording Studio and Library by day on High, before (left) and after (right) metered HDR exposure, room reflection probes and the material pass.](screenshots/studio/hdr-gi.jpg)
-
 - **Furniture.** `furniture.js` builds pieces the way they are made: tub chairs whose
   barrel is an extruded, bevelled arc wrapping into the arms; a three-seat sofa with loose
   cushions; bent-back side chairs; a leather gallery bench; turned pedestal tables with
@@ -280,10 +274,106 @@ The studio is a creative loft in the last hour of afternoon light.
   is static, so it joins the merged batches and costs no extra draw calls per piece.
 - **Interaction.** The use prompt sits on the object it's about, a ring marks anything
   nearby that can be used, and viewfinder corners frame the thing in reach.
+  Free mouse look replaces these cues with the centre dot and a bottom prompt.
 - **The computer.** Sitting down glides the camera to the desk. On a screen at least
   1100 × 680 the desktop then grows out of the monitor into a bezelled screen with a faint
   glass sheen, and the room stays visible round it, held still and dimmed. On smaller
   screens it fills the view, one window at a time, as before.
+
+## Light transport
+
+The studio uses Three.js for WebGL 2 rendering, physical materials and scene
+geometry. Vanta supplies the ray tracer, the light transport model, the material
+shaders that apply its results, and the camera’s exposure and lens pipeline.
+The expensive ray queries run when the studio is built into lighting assets.
+The browser can then change the power and colour of lights as you play.
+
+### Diffuse bounce
+
+The offline tracer builds a bounding volume hierarchy over the exported opaque
+triangles. It chooses splits by surface area and tests rays against triangles
+with the two-sided Möller–Trumbore algorithm. Each of **6,272 probes** on a
+32 × 7 × 28 grid starts 512 rays on a rotated Fibonacci sphere at the default
+settings. That gives 3,211,264 primary rays. Each path can scatter up to three
+times. At a bounce, the tracer tests visibility to the sun and nearby lamps,
+weights their contribution by the surface colour and angle, then samples the
+next direction from a cosine-weighted hemisphere.
+
+The tracer keeps nine contributions separate along each path. They cover sky
+and sun, fixed fixtures, five room pendants, the Library reading lamp and the
+Hall monitor. For each source and colour channel it stores four first-order
+spherical harmonic coefficients, one constant and three directional terms,
+convolved with the receiving surface’s cosine response. The resulting
+`transport.bin` uses 16-bit floats and occupies about 1.29 MiB.
+
+When the lighting changes, the browser weights the source contributions by
+their current intensities and the monitor’s RGB colour. It skips small changes
+to avoid uploading the volume for every flicker. The shader samples the
+resulting 3D texture with trilinear filtering and uses the surface normal to
+evaluate the incoming light. A small offset along that normal reduces leakage
+through walls.
+
+Furniture and the avatar receive the full directional field. Walls, ceiling,
+worktops, floor and rugs already have detailed daylight and lamp lightmaps
+baked in Blender Cycles. Those surfaces get a **signed correction** for changes
+from the lamp and monitor settings used in the bake. A dimmer lamp can take
+light away, and the resting lamp contributes only once. Direct sun and lamp
+lighting are evaluated in WebGL. **Direct only** turns off indirect diffuse
+light on the studio’s shaded materials while keeping specular reflections,
+emissive surfaces and the camera pipeline active.
+
+### Direct shadows
+
+The tracer also estimates the visibility of the local lights from each
+lightmap texel. For each of two groups, point lights and spotlights, it
+chooses 12 samples in proportion to the irradiance each lamp could deliver.
+The samples cover a small spherical diffuser so the edge of a shadow softens
+as the distance between object and receiver increases.
+
+Two 1024 × 1024 maps store the resulting fractions in red and green. One
+covers the floor and rugs, the other the walls, ceiling and worktops. The
+shader applies them to the corresponding groups of lights while evaluating
+the materials. The sun and the High tier’s key light use their own shadow
+maps. The local light loops skip out-of-range fixtures before evaluating
+the physical material.
+
+### Reflections
+
+Each of the seven rooms has a day and a night view captured in WebGL. The
+bake prefilters each 128-pixel cube face for different surface roughnesses
+and packs the results into `room-reflections.webp`, a lossless WebP with
+logarithmically encoded radiance. The shader decodes each lighting state
+before blending between them. A reflected ray intersects the room’s bounding
+box so a window highlight moves across the floor as you walk. Views blend
+across doorways. The browser loads one atlas and can start walking without
+rendering fourteen sets of cube faces.
+
+### HDR camera
+
+On Balanced and High, the scene renders into a linear RGBA16F target. A
+128 × 64 grid measures centre-weighted log luminance on the GPU, then reduces
+the result to one texel. Exposure follows a brighter scene faster than a
+darker one. Reduced motion makes the adjustment immediate. The meter’s range
+is −2.5 to +3 stops. After dark, the target drops by 1.4 stops and the upper
+limit becomes +1.5.
+
+**Help → Exposure** adds up to three stops in either direction in quarter-stop
+steps, after metering. At +1 EV twice as much light reaches the tone mapper.
+**Reset exposure** returns to zero. The adjustment also works with the fixed
+day and night exposures on Light.
+
+The lens redistributes 6.8% of the image through a pyramid of increasingly
+broad blurs. This lets bright sources glow without a brightness threshold
+and preserves a uniform grey field. A gentle cos⁴ falloff follows the lens
+axis, including when the view shifts for an open panel. The camera scales
+RGB together to hold hue. A soft toe preserves shadow detail, then a smooth
+shoulder compresses peaks above 0.36 toward display white. After sRGB
+conversion, a small dither limits banding. The canvas uses standard display
+range. Light uses Khronos PBR Neutral at a fixed exposure. If floating-point
+render targets are unavailable, the renderer also uses this direct path.
+
+Earlier comparisons show the [first lighting bake](screenshots/studio/baked-gi.jpg)
+and the [first metered camera](screenshots/studio/hdr-gi.jpg).
 
 ## Ultra: live light on WebGPU
 
@@ -303,10 +393,11 @@ they do on High.
   drops the studio to High and announces it. The frame governor steps down from Ultra
   to High as it does from any tier. Obscura is a separate download, fetched only when
   Ultra is chosen.
-- **What gives way.** On Ultra the WebGL post chain, room probes, baked atlases, the
-  hand-tuned window sheen, Chrisw's rim light, the painted sun shafts and the contact
-  shadows are not drawn, because the engine computes what they imitate. They stay built,
-  so stepping down is instant.
+- **What gives way.** On Ultra the WebGL post chain, the traced transport volume and
+  local visibility maps, the baked room reflections and atlases, the hand-tuned window
+  sheen, Chrisw's rim light, the painted sun shafts and the contact shadows are not
+  drawn, because the engine computes what they imitate. They stay built, so stepping
+  down is instant.
 - **Units.** Obscura's units are in `lib/obscura/units.js`, and the studio's choices
   are in `lib/studio/scene/ultra.js`:
 
@@ -394,11 +485,11 @@ Their backgrounds were removed and the images resized for the studio.
 | Tier | Pixel ratio | Shadows | Post-processing | Bounced light | Accent lights | Plate grains | Frame cap |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Ultra (WebGPU) | ≤ 1.5 | sun 4096 × 2048, soft; lamps traced | TAA, metered exposure, bloom, haze | live probes, traced | every lamp | 9,000 | none |
-| High | ≤ 1.5, 2× MSAA | sun 2048 and key light 1024, soft | AO and bloom | 1 bounce | yes | 9,000 | none |
-| Balanced | ≤ 1.5 | sun 1024, soft | bloom and FXAA | 1 bounce | yes | 5,000 | none |
-| Light | 1 | cached sun 1024 | none | 1 bounce | gallery track and record shelf | 2,200 | 30 fps |
+| High | ≤ 1.5, 2× MSAA | sun 2048 and key light 1024, soft | GTAO, metering and lens scatter | up to 3 bounces | yes | 9,000 | none |
+| Balanced | ≤ 1.5 | sun 1024, soft | metering, lens scatter and FXAA | up to 3 bounces | yes | 5,000 | none |
+| Light | 1 | cached sun 1024 | none | up to 3 bounces | gallery track and record shelf | 2,200 | 30 fps |
 
-- Phones start on Light. Machines with 4 GB of memory or 4 cores start on Balanced.
+- Phones start on Light. On desktop, reduced motion, at most 4 GB of memory or at most 4 cores selects Balanced.
 - Ultra is never chosen automatically. It needs WebGPU, and any failure, including a
   lost device, steps it down to High.
 - A frame governor steps down a tier after a sustained run of slow frames, never on a
@@ -406,7 +497,7 @@ Their backgrounds were removed and the images resized for the studio.
 - Graphics can be set by hand under Help.
 - Rendering stops while the tab is hidden or the desktop covers the room. Under reduced
   motion it draws only when something changes.
-- All shaders are compiled before the first frame.
+- The renderer requests shader compilation for the initial scene before the first frame.
 - Static geometry is merged by material. The library's shelf books share one texture atlas
   for cloth covers, cut page edges and stamped spines. All tiers reuse the static architectural shadow maps
   while the camera moves. High computes screen-space ambient occlusion at half resolution.
@@ -420,9 +511,9 @@ Their backgrounds were removed and the images resized for the studio.
   scene is static merged geometry, so a reconciler would add a second rendering model and
   bundle weight without much benefit. Glides follow routed paths with their own easing,
   which GSAP wouldn't simplify.
-- **Post-processing by tier.** The first version had none, and it looked flat next to the
-  reference: no contact shadows, no glow off the lamps. High now runs ambient occlusion
-  and bloom, Balanced runs bloom and FXAA, and Light renders straight to the screen as before.
+- **Post-processing by tier.** High and Balanced share the HDR camera. High
+  uses half-resolution ground-truth ambient occlusion and multisampling where
+  available. Balanced uses FXAA. Light renders straight to the canvas.
   Transparent and additive layers (glass, light shafts, the archive's platter and
   lensing) are left out of the occlusion so they don't darken what's behind them.
 - **The atlas is the atlas.** The computer's Atlas window is `/research` in a frame, not a
@@ -440,6 +531,8 @@ node scripts/studioBrowserChecks.js http://localhost:3000 --reduced-motion
 node scripts/studioBrowserChecks.js http://localhost:3000 --mobile
 node scripts/studioEntryChecks.js http://localhost:3000
 node scripts/studioHallChecks.js http://localhost:3000
+node scripts/studioLightingChecks.js http://localhost:3000
+node scripts/studioExposureChecks.js
 node scripts/studioUltraChecks.js http://localhost:3000 ultra.png
 ```
 
@@ -448,6 +541,11 @@ its sandbox, the atlas window, the instruments with and without sound, the conse
 contract, the threads, the chord, the record, the archive, the map, the tour, horizontal
 overflow, and page errors. They run on the Light tier and wait on positions rather than
 timings, because software rendering can manage only a frame or two a second.
+
+The lighting check compares pre-exposure luminance, turns global illumination
+off and on, changes exposure, toggles daylight and plays a note. The standalone
+exposure check renders known luminances in WebGL, tests the lens response
+and verifies that switching tiers releases the render targets.
 
 The Hall check taps the rendered shapes, plays the keyboard and touch controls,
 checks the oscillator frequency after consent, switches between light settings and
@@ -487,18 +585,40 @@ development tools for this step. Visitors download a single greyscale WebP.
 node scripts/bakeStudioContact.cjs http://localhost:3000
 ```
 
-After moving walls, windows, lamps or static furniture, rebake the global illumination
-with `scripts/bakeStudioLight.cjs`. It exports the static scene from `/studio?inspect`,
-bakes the surface atlases in Blender Cycles, bakes the probe volume in Godot 4.5's
-LightmapGI (through a small editor plugin in `scripts/godot-light`) and resamples the
-probes onto the runtime grid. Blender 4.2+ (or the `bpy` Python module with NumPy,
-SciPy and Pillow) and the Godot 4.5 editor binary are development tools only; visitors
-download four WebP atlases and the probe grid. Without a display it runs Godot under
-`xvfb-run`. Expect roughly half an hour on a CPU.
+### Rebuilding the lighting
+
+The lighting assets are checked in. A normal site build needs no baker.
+To regenerate the transport, shadow and reflection assets, start a current
+build or development server. Use Node with `playwright-core`, Chromium,
+`sharp` and the repository dependencies installed. Set `CHROMIUM_PATH` if
+the browser is outside Playwright’s normal installation.
 
 ```sh
-BLENDER=blender GODOT=godot node scripts/bakeStudioLight.cjs http://localhost:3000
+node scripts/bakeStudioLight.cjs http://localhost:3000 --reuse-surfaces
 ```
+
+The command first exports the materials, triangles, light positions and UV
+charts from `/studio?inspect`. It runs the CPU tracer, computes both visibility
+maps and captures the room reflections. It supplies the fresh maps to the
+capture browser even if the server still serves the previous static build.
+Run `npm run build` again to include the new assets in the export.
+
+To work on a single stage, keep the exported geometry and run these steps
+from the repository root.
+
+```sh
+node scripts/exportStudioLight.cjs http://localhost:3000 .next/studio-light
+node scripts/bakeStudioTransport.cjs .next/studio-light 512
+node scripts/bakeStudioVisibility.cjs .next/studio-light
+node scripts/bakeStudioReflections.cjs http://localhost:3000
+```
+
+After moving walls, windows, lamps or static furniture, omit
+`--reuse-surfaces` to refresh the four detailed Cycles lightmaps as well.
+That step requires Blender with NumPy, SciPy and Pillow or a Python
+installation with those modules and `bpy` supplied through `BLENDER_PYTHON`.
+The old Godot probe converter and `daylight.bin` remain for reference.
+The renderer loads `transport.bin` and the current bake runs without Godot.
 
 ## Known limitations
 
@@ -510,14 +630,15 @@ BLENDER=blender GODOT=godot node scripts/bakeStudioLight.cjs http://localhost:30
   The Atlas window has the full graph.
 - Spatial audio uses HRTF panning where the browser supports it. Elsewhere sounds play
   unplaced.
-- Frame rates have been measured only under software rendering (SwiftShader, 1–3 fps), and
-  those numbers say nothing about GPUs. Draw calls and triangle counts are the comparable
-  figures. Ambient occlusion is the most expensive addition. If High struggles on a given
-  GPU, the frame governor drops to Balanced, which has no ambient occlusion.
-- The room probes update after the surface assets load and when the graphics tier changes. Furniture and figures are not in the reflection boxes, so their reflections in a floor or a vitrine have no parallax. The pendants brightening as you
-  walk, and the reading lamp, change the direct light but not the bounced light. The
-  baked atlases assume every lamp is on and the sun is where it is now. Ultra computes
-  its bounced light live, so there the lamps and night change it too.
+- Browser checks use Chromium’s software renderer. Real GPU performance
+  varies with screen area, device and graphics tier.
+- The tracer assumes static geometry. Moving a lamp requires another bake.
+  Changing its power in place can relight the field. Close surfaces on
+  opposite sides of a wall can share a sample on the coarse grid.
+- Local shadow maps average visibility within each light group at reference
+  intensities. Turning a lamp up can reveal approximations where lights
+  overlap. Reflections interpolate between the two captured lighting states
+  and omit the walking avatar and individual changes to lamp power.
 - On Ultra only the fixed geometry (the static batches) and Chrisw's capsules are traced.
   Anything that moves, and the reading lamp's shade, casts no traced shadow or bounce and
   shows in no reflection. The glow of a fixed shade or screen is followed as it changes.
@@ -536,11 +657,12 @@ BLENDER=blender GODOT=godot node scripts/bakeStudioLight.cjs http://localhost:30
 
 ### Walking as Chrisw
 
-Enter the Studio to walk as Christopher Woodyard’s 6 ft 1 in avatar. He reads G. I. Gurdjieff’s *Beelzebub’s Tales to His Grandson* by the desk
-in the opening shot. Once you enter, your movement drives his stride and your look direction
-guides his gaze. Walk to the glass to look outside, open a work in the Library, or sit at the
-Hall computer. Object views keep the framing of the book, screen, or instrument.
-Help → Walking view switches between the shoulder camera and first person.
+The opening shot shows Christopher Woodyard’s 6 ft 1 in avatar reading
+G. I. Gurdjieff’s *Beelzebub’s Tales to His Grandson* by the desk. Choose
+**Enter the Studio** to walk in first person. Press **V**, tap the eye or
+use **Help → Walking view** to switch to the shoulder camera. Your movement
+drives his stride and your look direction guides his gaze. Object views
+keep the framing of the book, screen or instrument.
 
 The studio likeness uses the portrait-based face, 32-joint skeleton, and four texture atlases
 from [the Pine Gap character](https://github.com/topherchris420/satellite-vision-scape/tree/49626bf71f56cf6db84c669e6a04accdb5a77865/gta-sa-99-9-percent-sure/assets/character).

@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "../../../styles/Studio.module.css";
-import { composePrint, drawInk, INKS, PAPER, preparePaper, saveChordPrint } from "../../../lib/studio/chordPrint";
+import {
+  composePrint, drawInk, INKS, PAPER, preparePaper, saveChordEdition, saveChordPrint, saveChordSound,
+} from "../../../lib/studio/chordPrint";
+import chordEdition from "../../../lib/studio/chordEdition";
 import archiveModels from "../../../lib/displayPedestalModels.json";
 import WorkDetail from "../WorkDetail";
 import Reader from "../Reader";
@@ -86,6 +89,35 @@ function PaperPreview({ channels, ids }) {
     role="img" aria-label={`Chord print for ${channels.filter(c => ids.includes(c.id)).map(c => c.note).join(", ")}`} />;
 }
 
+// Reopening reads the file here, in the browser. Nothing is sent anywhere.
+function ReopenEdition({ practice, onOpen }) {
+  const input = useRef(null);
+  const [status, setStatus] = useState("");
+  const read = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      const opened = chordEdition.readEdition(new Uint8Array(await file.arrayBuffer()), practice.channels);
+      onOpen(opened.ids);
+      setStatus(`Reopened ${opened.edition}: ${opened.notes.join(" · ")}.`
+        + (opened.retuned ? " The press has been retuned since; it plays today’s notes." : ""));
+    } catch (error) {
+      setStatus(error.message || "This file could not be read.");
+    }
+  };
+  return (
+    <>
+      <div className={styles.buttonRow}>
+        <button type="button" onClick={() => input.current?.click()}>Reopen an edition</button>
+        <input ref={input} type="file" hidden tabIndex={-1} aria-hidden="true" onChange={read}
+          accept=".json,.png,.wav,application/json,image/png,audio/wav,audio/x-wav" />
+      </div>
+      <p className={styles.meta} role="status" aria-live="polite">{status}</p>
+    </>
+  );
+}
+
 export function CodaPanel({ content, practice, state, actions }) {
   const voices = [...practice.channels].sort((a, b) => a.frequency - b.frequency);
   return (
@@ -105,8 +137,22 @@ export function CodaPanel({ content, practice, state, actions }) {
       {state.fallback && <PaperPreview channels={practice.channels} ids={state.printIds} />}
       <div className={styles.buttonRow}>
         <button type="button" onClick={actions.pullPrint}>Pull a print</button>
-        <button type="button" onClick={() => saveChordPrint(practice.channels, state.printIds)}>Save print (PNG)</button>
       </div>
+      <h3 className={styles.subhead}>Take the edition home</h3>
+      <p className={styles.meta}>
+        The print, the chord as the press strums it, and a small record that reopens the press at this chord.
+        The print and the sound carry the record too. Files are made on this device; saving one plays nothing.
+      </p>
+      <div className={styles.buttonRow} role="group" aria-label={`Edition V–${composePrint(practice.channels, state.printIds).edition}`}>
+        <button type="button" onClick={() => saveChordPrint(practice.channels, state.printIds)}>Save print (PNG)</button>
+        <button type="button" onClick={() => saveChordSound(practice.channels, state.printIds)}>Save sound (WAV)</button>
+        <button type="button" onClick={() => saveChordEdition(practice.channels, state.printIds)}>Save edition</button>
+      </div>
+      <p className={styles.meta}>
+        <span className={styles.visuallyHidden}>The sound file holds </span>
+        {chordEdition.describeSound(practice.channels, state.printIds)}
+      </p>
+      <ReopenEdition practice={practice} onOpen={actions.reopenEdition} />
       <h3 className={styles.subhead}>Intervals</h3>
       <p className={styles.meta}>
         Choose a question to print the notes of the rooms that share it.

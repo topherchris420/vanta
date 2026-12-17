@@ -22,6 +22,9 @@ const base = (process.argv[2] || "http://localhost:3000").replace(/\/$/, "");
       reducedMotion: "reduce",
     });
     const page = await context.newPage();
+    // SwiftShader can block the first animation frames while compiling
+    // the HDR and Light variants. Wait for events, with a bounded budget.
+    page.setDefaultTimeout(180000);
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     const studio = `${base}/studio`;
@@ -58,19 +61,22 @@ const base = (process.argv[2] || "http://localhost:3000").replace(/\/$/, "");
     assert.ok(queued.length > 0, "at least one lazy 3D script is deliberately held");
     release();
 
-    await page.waitForFunction(() => window.__vantaStudio?.mode === "walk", null, { timeout: 60000 });
+    await page.waitForFunction(() => window.__vantaStudio?.mode === "walk");
     await page.evaluate(() => window.__vantaStudio.setTier("low"));
     assert.equal(await root.getAttribute("data-phase"), "studio");
     const pose = () => page.evaluate(() => window.__vantaStudio.getPose());
     const before = await pose();
+    const firstPerson = page.getByRole("button", { name: "First-person view" });
+    assert.equal(await firstPerson.getAttribute("aria-pressed"), "true");
     const indexButton = page.getByRole("button", { name: "Index", exact: true });
     await indexButton.click();
     await page.waitForFunction(() => document.activeElement?.id === "studio-index");
+    await page.keyboard.press("l");
     await page.keyboard.down("ArrowDown");
-    await page.waitForTimeout(2000);
+    await page.waitForFunction(() => document.getElementById("studio-index").scrollTop > 0);
     await page.keyboard.up("ArrowDown");
+    assert.ok(await page.evaluate(() => !document.pointerLockElement), "the index does not capture the mouse");
     assert.equal((await pose()).z, before.z, "reading the index does not move the visitor");
-    assert.ok(await page.locator("#studio-index").evaluate((element) => element.scrollTop > 0));
 
     await page.keyboard.press("Escape");
     assert.equal(await indexButton.getAttribute("aria-pressed"), "false");
@@ -78,8 +84,19 @@ const base = (process.argv[2] || "http://localhost:3000").replace(/\/$/, "");
     await page.keyboard.down("KeyW");
     await page.waitForFunction((z) => window.__vantaStudio.getPose().z < z - 0.25, before.z, { timeout: 30000 });
     await page.keyboard.up("KeyW");
+    await page.mouse.move(460, 320);
+    await page.keyboard.press("l");
+    await page.waitForFunction(() => document.pointerLockElement === document.querySelector("[data-studio-canvas]"));
+    await firstPerson.waitFor({ state: "hidden" });
+    await page.mouse.move(530, 320);
+    await page.waitForFunction((yaw) => window.__vantaStudio.getPose().yaw < yaw - 0.05, before.yaw);
+    await page.keyboard.press("m");
+    await page.getByRole("dialog", { name: "Choose a room" }).waitFor();
+    await page.waitForFunction(() => !document.pointerLockElement);
+    await page.keyboard.press("Escape");
+    await firstPerson.waitFor();
     assert.deepEqual(errors, []);
-    console.log("ok studio cold entry, index scroll and focus, return to walking");
+    console.log("ok studio cold entry, index focus, first-person walking, mouse look and map release");
   } finally {
     await browser.close();
   }

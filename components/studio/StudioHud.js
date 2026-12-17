@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "../../styles/Studio.module.css";
 import HorizonMark from "../HorizonMark";
 
@@ -75,6 +75,42 @@ function AnchoredPrompt({ apiRef, label, onInteract, touch }) {
   );
 }
 
+// The scene keeps these choices when Help closes or the graphics tier
+// changes. Read back the current values when reopening the controls.
+function LightingControls({ apiRef }) {
+  const scene = apiRef.current;
+  const [ev, setEv] = useState(() => scene.getLighting().compensation);
+  const [indirect, setIndirect] = useState(() => scene.getLighting().indirect);
+  const adjust = (value) => {
+    scene.setExposureCompensation(value);
+    setEv(value);
+  };
+  return (
+    <>
+      <div className={styles.control}>
+        <label htmlFor="studio-indirect">Diffuse lighting</label>
+        <select id="studio-indirect" value={indirect ? "global" : "direct"} onChange={event => {
+          const enabled = event.target.value === "global";
+          scene.setIndirect(enabled);
+          setIndirect(enabled);
+        }}>
+          <option value="global">Global illumination</option>
+          <option value="direct">Direct only</option>
+        </select>
+      </div>
+      <div className={styles.control}>
+        <label htmlFor="studio-ev">
+          Exposure
+          <output htmlFor="studio-ev">{ev > 0 ? "+" : ""}{ev.toFixed(2)} EV</output>
+        </label>
+        <input type="range" id="studio-ev" min="-3" max="3" step="0.25" value={ev}
+          onChange={event => adjust(Number(event.target.value))} />
+        {ev !== 0 && <button type="button" className={styles.textButton} onClick={() => adjust(0)}>Reset exposure</button>}
+      </div>
+    </>
+  );
+}
+
 const TIER_OPTIONS = [
   { value: "auto", label: "Auto" },
   // Obscura, the studio's own WebGPU engine. Offered only where it can run.
@@ -108,9 +144,13 @@ export default function StudioHud({
   onAvatarView,
   touch,
   showPrompt,
+  mouseLook,
   canMap = true,
   apiRef,
 }) {
+  if (showPrompt && mouseLook) {
+    return target ? <p className={styles.mousePrompt}><kbd>E</kbd> {interactLabel}</p> : null;
+  }
   const tuned = zone?.kind === "channel";
   return (
     <>
@@ -215,7 +255,11 @@ export default function StudioHud({
           <h2 id="help-title">Getting around</h2>
           <dl>
             <div><dt>Walk</dt><dd>Use WASD or arrows. Hold Shift to hurry. On a phone, use the pad.</dd></div>
+            {!touch && <div><dt>Light</dt><dd>Press G while walking to compare direct lighting with global illumination.</dd></div>}
             <div><dt>Look</dt><dd>Drag to look around. Press V or use the eye to switch views.</dd></div>
+            {canMap && !touch && (
+              <div><dt>Mouse</dt><dd>While walking, press L to hide the controls and look freely. Click at the centre dot to use an object. Escape releases the mouse.</dd></div>
+            )}
             <div><dt>Use</dt><dd>Click or tap what you want, or press E for what is in front of you.</dd></div>
             <div><dt>Play</dt><dd>In the Hall, tap a hanging shape or press 1 to 5. Watch the monitor and the two wall displays. Turn sound on to hear it.</dd></div>
             <div><dt>Leave</dt><dd>Escape, or Back to the studio, always returns you to your feet.</dd></div>
@@ -229,7 +273,10 @@ export default function StudioHud({
             </select>
           </div>}
           <div className={styles.control}>
-            <label htmlFor="studio-quality">Graphics</label>
+            <label htmlFor="studio-quality">
+              Graphics
+              {canMap && <output>{apiRef.current.getLighting().hdr ? "Metered HDR" : "Fixed exposure"}</output>}
+            </label>
             <select id="studio-quality" value={tierChoice} onChange={(event) => onTier(event.target.value)}>
               {TIER_OPTIONS.filter((option) => !option.webgpu || webgpu).map((option) => (
                 <option key={option.value} value={option.value}>
@@ -238,6 +285,7 @@ export default function StudioHud({
               ))}
             </select>
           </div>
+          {canMap && <LightingControls apiRef={apiRef} />}
           <button type="button" className={styles.textButton} onClick={() => onToggle("help")}>
             Close
           </button>

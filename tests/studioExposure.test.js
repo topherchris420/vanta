@@ -6,6 +6,7 @@ const {
   METER,
   adapt,
   adaptationRate,
+  compensationEV,
   fixedExposure,
   heldEv100,
   logAverage,
@@ -113,4 +114,15 @@ test("Ultra holds the metered EV100 as the eye would: partly, night held back, c
   close(heldEv100(-20, 0, hold), hold - EXPOSURE.maxEV);
   close(heldEv100(-20, 1, hold), hold - EXPOSURE.nightMaxEV);
   close(heldEv100(40, 0, hold), hold - EXPOSURE.minEV);
+});
+
+test("iris compensation adjusts either exposure in stops without altering adaptation", () => {
+  for (const stops of [0, 0.25, -1.5, 2]) assert.equal(compensationEV(stops), stops);
+  assert.equal(compensationEV(-100), -3);
+  assert.equal(compensationEV(100), 3);
+  for (const invalid of [NaN, Infinity, undefined, "1"]) assert.equal(compensationEV(invalid), 0);
+  for (const base of [fixedExposure(0), fixedExposure(1), 2 ** targetEV(0.12)]) {
+    assert.equal(base * 2 ** compensationEV(1), base * 2);
+    assert.equal(base * 2 ** compensationEV(-1), base / 2);
+  }
 });

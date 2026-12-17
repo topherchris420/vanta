@@ -71,6 +71,8 @@ export default function Studio({ documents, notes }) {
   const [night, setNight] = useState(false);
   // Walking is through Chrisw's eyes; V or the Help menu follows him instead.
   const [avatarView, setAvatarView] = useState(false);
+  const [mouseLook, setMouseLook] = useState(null);
+  const [lightingHint, setLightingHint] = useState("");
   // Whether the browser can run Ultra (WebGPU with an adapter): null until known.
   const [webgpu, setWebgpu] = useState(null);
   const [tierChoice, setTierChoice] = useState("auto");
@@ -577,6 +579,9 @@ export default function Studio({ documents, notes }) {
       if (ids.length) pullPrint(ids);
     },
     pullPrint: () => pullPrint(impression.ids),
+    // A reopened edition is pressed like any other choice: the pen redraws it,
+    // and it sounds only if sound is already on.
+    reopenEdition: (ids) => pullPrint(ids),
     tuneThread: (id) => {
       const next = threadChord(id);
       if (chord?.id === next.id) {
@@ -613,6 +618,18 @@ export default function Studio({ documents, notes }) {
   );
 
   /* ------------------------------------------------------------- input */
+
+  useEffect(() => {
+    if (mouseLook !== "denied") return;
+    const timer = window.setTimeout(() => setMouseLook(null), 3600);
+    return () => window.clearTimeout(timer);
+  }, [mouseLook]);
+
+  useEffect(() => {
+    if (!lightingHint) return;
+    const timer = window.setTimeout(() => setLightingHint(""), 1600);
+    return () => window.clearTimeout(timer);
+  }, [lightingHint]);
 
   const onSoundToggle = useCallback(async () => {
     const on = await audio.toggleSound();
@@ -684,6 +701,14 @@ export default function Studio({ documents, notes }) {
         return;
       }
       if (typing || !canWalk) return;
+      if (live && event.key.toLowerCase() === "g") {
+        if (!event.repeat && apiRef.current) {
+          const enabled = !apiRef.current.getLighting().indirect;
+          apiRef.current.setIndirect(enabled);
+          setLightingHint(enabled ? "Global illumination" : "Direct only");
+        }
+        return;
+      }
       if (live && event.key.toLowerCase() === "v") {
         if (!event.repeat) changeView(!avatarView);
         return;
@@ -731,6 +756,13 @@ export default function Studio({ documents, notes }) {
       }
     },
     onTarget: setTarget,
+    onMouseLook: (state) => {
+      setMouseLook(state);
+      if (state === "locked") {
+        mainRef.current?.focus({ preventScroll: true });
+        announce("Mouse look on. Press Escape to release the pointer.");
+      }
+    },
     onMobileNote: playMobile,
     onPick: (object) => {
       if (phase !== "studio" || !object || desktop || overlayOpen) return;
@@ -795,6 +827,7 @@ export default function Studio({ documents, notes }) {
       data-night={night}
       data-mode={mode}
       data-webgl={webgl}
+      data-mouse-look={canWalk && live ? mouseLook : null}
       data-panel={panelObject ? "true" : "false"}
     >
       <Head>
@@ -822,6 +855,12 @@ export default function Studio({ documents, notes }) {
         />
       )}
       <div className={styles.vignette} aria-hidden="true" />
+      {lightingHint && canWalk && live && (
+        <p className={styles.mouseHint} role="status">{lightingHint}</p>
+      )}
+      {!lightingHint && mouseLook === "denied" && canWalk && live && (
+        <p className={styles.mouseHint} role="status">Mouse look unavailable. Drag to look around.</p>
+      )}
 
       <main
         id="studio-main"
@@ -866,6 +905,7 @@ export default function Studio({ documents, notes }) {
             onAvatarView={changeView}
             touch={env.touch}
             showPrompt={canWalk && live}
+            mouseLook={mouseLook === "locked"}
             canMap={live}
             apiRef={apiRef}
           />
