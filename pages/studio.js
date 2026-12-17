@@ -30,7 +30,7 @@ const StudioStage = dynamic(() => import("../components/studio/StudioStage"), { 
 
 const { buildStudioContent } = studioContent;
 const { createTerminal } = terminalModel;
-const { TIERS, initialTier } = quality;
+const { TIERS, initialTier, resolveRequestedTier } = quality;
 const { CHLADNI_MODES, SYNTH_DEFAULTS, normalizeSynth, midiToFrequency } = instruments;
 
 const FOUND_KEY = "vanta:studio:found:v1";
@@ -69,7 +69,10 @@ export default function Studio({ documents, notes }) {
   const [apiReady, setApiReady] = useState(false);
   const [tierId, setTierId] = useState(null);
   const [night, setNight] = useState(false);
-  const [avatarView, setAvatarView] = useState(true);
+  // Walking is through Chrisw's eyes; V or the Help menu follows him instead.
+  const [avatarView, setAvatarView] = useState(false);
+  // Whether the browser can run Ultra (WebGPU with an adapter): null until known.
+  const [webgpu, setWebgpu] = useState(null);
   const [tierChoice, setTierChoice] = useState("auto");
   const [phase, setPhase] = useState("intro");
   const [enterRequested, setEnterRequested] = useState(false);
@@ -114,13 +117,23 @@ export default function Studio({ documents, notes }) {
     const supported = supportsWebGL();
     if (!supported) setWebgl("fallback");
     setTierId(
-      initialTier({
-        isMobile: isMobileDevice(),
-        reducedMotion: motion.matches,
-        deviceMemory: navigator.deviceMemory,
-        hardwareConcurrency: navigator.hardwareConcurrency,
-      })
+      resolveRequestedTier(
+        window.location.search,
+        initialTier({
+          isMobile: isMobileDevice(),
+          reducedMotion: motion.matches,
+          deviceMemory: navigator.deviceMemory,
+          hardwareConcurrency: navigator.hardwareConcurrency,
+        }),
+        false
+      )
     );
+    // Ultra needs WebGPU. Ask for an adapter once; the Graphics menu offers
+    // Ultra only if one is given.
+    if (navigator.gpu?.requestAdapter) {
+      navigator.gpu.requestAdapter({ powerPreference: "high-performance" })
+        .then((adapter) => setWebgpu(Boolean(adapter)), () => setWebgpu(false));
+    } else setWebgpu(false);
     try {
       const stored = JSON.parse(window.localStorage.getItem(FOUND_KEY) || "[]");
       const known = new Set(layout.discoveries.map((entry) => entry.id));
@@ -726,6 +739,10 @@ export default function Studio({ documents, notes }) {
     onTierChange: (next, reason) => {
       setTierId(next);
       if (reason === "auto") announce(`Graphics lowered to ${TIERS[next].label} to keep the studio smooth.`);
+      if (reason === "engine") {
+        setTierChoice((choice) => (choice === "ultra" ? next : choice));
+        announce(`Ultra could not run here, so the studio is drawn on ${TIERS[next].label}.`);
+      }
     },
   };
 
@@ -738,6 +755,17 @@ export default function Studio({ documents, notes }) {
       setTierId(choice);
     }
   };
+
+  // `?tier=ultra` waits for the scene and the adapter, then chooses Ultra as
+  // the visitor would.
+  const requestedTier = useRef(false);
+  useEffect(() => {
+    if (!apiReady || !webgpu || requestedTier.current) return;
+    requestedTier.current = true;
+    if (resolveRequestedTier(window.location.search, "high", true) === "ultra") onTier("ultra");
+    // onTier only reaches the scene and state setters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apiReady, webgpu]);
 
   const panelObject = panelId ? objectsById.get(panelId) : null;
   const panelZone = panelObject ? zonesById.get(panelObject.room) : null;
@@ -833,6 +861,7 @@ export default function Studio({ documents, notes }) {
             indexButtonRef={indexButtonRef}
             tierChoice={tierChoice}
             onTier={onTier}
+            webgpu={webgpu}
             avatarView={avatarView}
             onAvatarView={changeView}
             touch={env.touch}

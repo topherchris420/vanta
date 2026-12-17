@@ -117,11 +117,13 @@ const base = process.argv[2] || "http://localhost:3000";
     await page.keyboard.press("Escape");
     await plan.waitFor({ state: "hidden" });
     assert.ok(await map.evaluate(el => el === document.activeElement));
+    // Walking starts through Chrisw's eyes; V follows him, the button returns.
     const camera = button("First-person view");
-    await page.keyboard.press("v");
     assert.equal(await camera.getAttribute("aria-pressed"), "true");
-    await camera.tap();
+    await page.keyboard.press("v");
     assert.equal(await camera.getAttribute("aria-pressed"), "false");
+    await camera.tap();
+    assert.equal(await camera.getAttribute("aria-pressed"), "true");
     await page.keyboard.press("m");
     await plan.getByRole("button", { name: /Event Horizon Archive/ }).tap();
     await page.waitForFunction(() => window.__vantaStudio.getPose().zone === "archive");
