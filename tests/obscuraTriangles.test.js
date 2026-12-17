@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
-const { albedoPyramid, samplePyramid, packTriangles, reorderTriangles, unpackAlbedo, RECORD_WORDS } = require("../lib/obscura/triangles");
+const { albedoPyramid, samplePyramid, packTriangles, reorderTriangles, unpackAlbedo, groupByMaterial, setEmissive, RECORD_WORDS } = require("../lib/obscura/triangles");
 
 const close = (actual, expected, tolerance, label) =>
   actual.forEach((value, i) => assert.ok(Math.abs(value - expected[i]) <= tolerance, `${label}[${i}]: ${value} vs ${expected[i]}`));
@@ -100,4 +100,26 @@ test("vertex colours tint the albedo by their mean over the triangle", () => {
   // Colours count only where the material asks for them.
   const plain = packTriangles([mesh], [{ color: [1, 1, 1] }]);
   close(unpackAlbedo(plain.records[0]), [1, 1, 1], 0.01, "ignored");
+});
+
+test("each triangle keeps its material's index, through the reordering", () => {
+  const packed = packTriangles([quad(0), quad(1)], [{ color: [1, 1, 1] }, { color: [1, 1, 1] }]);
+  assert.deepEqual([...packed.materialOf], [0, 0, 1, 1]);
+  const reordered = reorderTriangles(packed, new Uint32Array([2, 0, 3, 1]));
+  assert.deepEqual([...reordered.materialOf], [1, 0, 1, 0]);
+  assert.deepEqual(groupByMaterial(reordered.materialOf, 2).map((group) => [...group]), [[1, 3], [0, 2]]);
+});
+
+test("a material's glow can change after the build, returning the records to upload", () => {
+  const packed = packTriangles([quad(0), quad(1)], [{ color: [1, 1, 1], emissive: [1, 1, 1] }, { color: [0.5, 0.5, 0.5] }]);
+  const reordered = reorderTriangles(packed, new Uint32Array([2, 0, 3, 1]));
+  const albedo = [...reordered.records].filter((_, i) => i % RECORD_WORDS === 0);
+  const groups = groupByMaterial(reordered.materialOf, 2);
+  // A lamp shade lights up: its triangles (0 and 2 after the reordering) glow.
+  assert.deepEqual(setEmissive(reordered.records, groups[1], [5, 4, 3]), { first: 0, last: 2 });
+  const floats = new Float32Array(reordered.records.buffer);
+  const glow = (t) => [...floats.slice(t * RECORD_WORDS + 1, t * RECORD_WORDS + 4)];
+  assert.deepEqual([0, 1, 2, 3].map(glow), [[5, 4, 3], [1, 1, 1], [5, 4, 3], [1, 1, 1]]);
+  assert.deepEqual([...reordered.records].filter((_, i) => i % RECORD_WORDS === 0), albedo, "albedo and flags are untouched");
+  assert.equal(setEmissive(reordered.records, new Uint32Array(0), [1, 1, 1]), null, "no triangles, nothing to upload");
 });

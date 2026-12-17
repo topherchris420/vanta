@@ -152,8 +152,12 @@ const capture = (page) =>
     // GI: the probe volume comes up, the probes buried in walls switch off,
     //    and the reading lamp's bounced light leaves with the lamp.
     const gi = () => page.evaluate(() => window.__vantaStudio.debug().ultra.stats.gi);
-    const afterUpdates = async (count) => {
-      const start = (await gi()).updates;
+    // The volume keeps part of the old light at each update of every probe
+    // and bounces the rest from the last answer, so a change in the light
+    // takes a few full cycles of updates to settle.
+    const settled = async (cycles = 4) => {
+      const { updates: start, probes, perUpdate } = await gi();
+      const count = cycles * Math.ceil(probes / perUpdate);
       await until(async () => (await gi()).updates >= start + count, `${count} probe updates`, 600000);
     };
     await until(async () => (await gi()).ready, "the probe volume is ready", 600000);
@@ -161,13 +165,13 @@ const capture = (page) =>
     const lamp = await page.evaluate(() => Array.from(window.__vantaStudio.debug().lamp.matrixWorld.elements.slice(12, 15)));
     const nearLamp = () => page.evaluate((near) => window.__vantaStudio.debug().ultra.probeStats(near), { point: lamp, radius: 1.5 });
     await page.evaluate(() => window.__vantaStudio.setLamp(true));
-    await afterUpdates(8);
+    await settled();
     const lit = await nearLamp();
     assert.ok(lit.active > 0 && lit.inactive > 0, `probes are active (${lit.active}) and some switched off (${lit.inactive})`);
     assert.equal(lit.untraced, 0, "every probe has been traced");
     assert.ok(lit.counted > 0, "probes surround the reading lamp");
     await page.evaluate(() => window.__vantaStudio.setLamp(false));
-    await afterUpdates(8);
+    await settled();
     const dark = await nearLamp();
     assert.ok(dark.meanIrradiance < lit.meanIrradiance * 0.7, `the lamp's bounced light leaves with it (${lit.meanIrradiance.toFixed(2)} -> ${dark.meanIrradiance.toFixed(2)} nits)`);
     console.log(`ok GI: ${volume.triangles} triangles, ${volume.probes} probes (${lit.active} active, ${lit.inactive} off); near the lamp ${lit.meanIrradiance.toFixed(2)} -> ${dark.meanIrradiance.toFixed(2)} nits`);
