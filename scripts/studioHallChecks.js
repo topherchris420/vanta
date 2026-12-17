@@ -47,7 +47,11 @@ const base = process.argv[2] || "http://localhost:3000";
     await button("Enter the Studio").tap();
     await page.waitForFunction(() => window.__vantaStudio.mode === "walk");
     assert.equal(await night.getAttribute("aria-pressed"), "true");
-    await page.waitForFunction(() => window.__vantaStudio.debug().scene.getObjectByName("Chrisw")?.parent.visible);
+    // Chrisw loads, and walking starts through his eyes: his body is hidden.
+    await page.waitForFunction(() => {
+      const chrisw = window.__vantaStudio.debug().scene.getObjectByName("Chrisw");
+      return chrisw && !chrisw.parent.visible;
+    });
     const keys = page.getByRole("group", { name: "Play the hanging mobile" });
     assert.equal(await keys.getByRole("button").count(), 5);
     // Hit-test the mesh itself at its live projection, including the hollow forms.

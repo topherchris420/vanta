@@ -1,0 +1,168 @@
+// The Ultra tier on /studio. Run against `npm run build && npm start` with
+// Playwright installed outside the site:
+// CHROMIUM_PATH=/path/to/chromium node scripts/studioUltraChecks.js http://localhost:3000 [ultra.png]
+//
+// Headless Chromium runs WebGPU on SwiftShader but cannot present a WebGPU
+// canvas, so the page is asked to read Ultra's frames back into a 2D canvas
+// (window.__obscuraReadback). Everything else is the visitor's path.
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const { chromium } = require("playwright-core");
+
+const base = process.argv[2] || "http://localhost:3000";
+const screenshot = process.argv[3] || "studio-ultra.png";
+
+const until = async (check, what, timeout = 120000) => {
+  const end = Date.now() + timeout;
+  for (;;) {
+    if (await check()) return;
+    if (Date.now() > end) throw new Error(`Timed out: ${what}`);
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+};
+
+const open = async (browser, init) => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+  page.setDefaultTimeout(120000);
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  if (init) await page.addInitScript(init);
+  return { page, errors };
+};
+
+const enter = async (page) => {
+  await page.waitForFunction(() => !!window.__vantaStudio);
+  await page.getByRole("button", { name: "Enter the Studio" }).click();
+  await page.waitForFunction(() => window.__vantaStudio.mode === "walk", null, { timeout: 120000 });
+};
+
+// The Graphics menu lives in the Help card.
+const graphics = async (page) => {
+  const help = page.getByRole("button", { name: "Help", exact: true });
+  if ((await help.getAttribute("aria-pressed")) !== "true") await help.click();
+  return page.locator("#studio-quality");
+};
+const closeHelp = async (page) => {
+  const help = page.getByRole("button", { name: "Help", exact: true });
+  if ((await help.getAttribute("aria-pressed")) === "true") await help.click();
+};
+const graphicsOptions = async (page) =>
+  (await graphics(page)).locator("option").evaluateAll((options) => options.map((option) => option.value));
+
+// Mean luminance of a frame Ultra reads back, and the frame as a PNG.
+const capture = (page) =>
+  page.evaluate(async () => {
+    const image = await window.__vantaStudio.debug().ultra.capture();
+    const canvas = document.createElement("canvas");
+    canvas.width = image.width;
+    canvas.height = image.height;
+    canvas.getContext("2d").putImageData(new ImageData(image.data, image.width, image.height), 0, 0);
+    let sum = 0;
+    for (let i = 0; i < image.data.length; i += 4) sum += 0.2126 * image.data[i] + 0.7152 * image.data[i + 1] + 0.0722 * image.data[i + 2];
+    return { mean: sum / (image.data.length / 4), png: canvas.toDataURL("image/png") };
+  });
+
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH || undefined,
+    args: ["--enable-unsafe-webgpu", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
+  });
+  try {
+    // 1. A browser without WebGPU is not offered Ultra, and ?tier=ultra
+    //    leaves it on its usual tier without an error.
+    {
+      const { page, errors } = await open(browser, () => {
+        Object.defineProperty(Navigator.prototype, "gpu", { get: () => undefined });
+      });
+      await page.goto(base + "/studio?tier=ultra&inspect", { waitUntil: "domcontentloaded" });
+      await enter(page);
+      assert.ok(!(await graphicsOptions(page)).includes("ultra"), "Ultra is not offered without WebGPU");
+      await page.waitForTimeout(1500);
+      assert.notEqual(await page.evaluate(() => window.__vantaStudio.getTier()), "ultra");
+      assert.deepEqual(errors, []);
+      console.log("ok no WebGPU: Ultra not offered, ?tier=ultra ignored");
+      await page.close();
+    }
+
+    // 2. When the GPU will not give Ultra a device, the studio stays on High
+    //    and says so.
+    {
+      const { page } = await open(browser, () => {
+        if (window.GPUAdapter) GPUAdapter.prototype.requestDevice = () => Promise.reject(new Error("no device (check)"));
+      });
+      await page.goto(base + "/studio?inspect", { waitUntil: "domcontentloaded" });
+      await enter(page);
+      await (await graphics(page)).selectOption("ultra");
+      await page.getByText(/Ultra could not run here, so the studio is drawn on High/).waitFor();
+      assert.equal(await page.evaluate(() => window.__vantaStudio.getTier()), "high");
+      assert.equal(await (await graphics(page)).inputValue(), "high");
+      assert.equal(await page.locator('canvas[data-engine="obscura"]').count(), 0, "no Ultra canvas left behind");
+      console.log("ok failed device: back on High with an announcement");
+      await page.close();
+    }
+
+    // 3. Ultra itself: it starts, the visitor walks, picks and turns the
+    //    lights down, and a frame is saved.
+    const { page, errors } = await open(browser, () => {
+      window.__obscuraReadback = true;
+    });
+    await page.goto(base + "/studio?tier=ultra&inspect", { waitUntil: "domcontentloaded" });
+    await enter(page);
+    await until(() => page.evaluate(() => window.__vantaStudio.debug().ultra?.active === true), "Ultra starts", 180000);
+    assert.equal(await page.evaluate(() => window.__vantaStudio.getTier()), "ultra");
+    assert.ok((await graphicsOptions(page)).includes("ultra"));
+    assert.equal(await (await graphics(page)).inputValue(), "ultra");
+    assert.equal(await page.locator('canvas[data-engine="obscura"]:visible').count(), 1, "Obscura's picture is shown");
+    const stats = await page.evaluate(() => window.__vantaStudio.debug().ultra.stats);
+    assert.ok(stats.draws > 50, `the room is drawn natively (${stats.draws} draws)`);
+    assert.ok(stats.lights > 0, "the lamps are lit");
+    console.log(`ok Ultra starts: ${stats.draws} draws, ${stats.lights} lights, ${stats.size.join("x")}`);
+
+    await closeHelp(page);
+    const pose = () => page.evaluate(() => window.__vantaStudio.getPose());
+    const before = await pose();
+    await page.keyboard.down("KeyW");
+    await until(async () => (await pose()).z < before.z - 0.6, "W walks north on Ultra", 90000);
+    await page.keyboard.up("KeyW");
+    const picked = await page.evaluate(() => {
+      const api = window.__vantaStudio;
+      const { camera } = api.debug();
+      const ahead = camera.position.clone().add(camera.getWorldDirection(camera.position.clone()).multiplyScalar(3));
+      const p = ahead.project(camera);
+      return { centre: api.pick(p.x, p.y)?.id ?? null, sky: api.pick(0, 0.98) };
+    });
+    console.log(`ok walking and picking on Ultra (centre: ${picked.centre ?? "nothing in reach"})`);
+
+    const day = await capture(page);
+    fs.writeFileSync(screenshot, Buffer.from(day.png.split(",")[1], "base64"));
+    await page.evaluate(() => window.__vantaStudio.setNight(true));
+    await until(() => page.evaluate(() => window.__vantaStudio.debug().night === 1), "night falls", 60000);
+    const night = await capture(page);
+    assert.ok(night.mean < day.mean, `night is darker than day (${night.mean.toFixed(1)} < ${day.mean.toFixed(1)})`);
+    fs.writeFileSync(screenshot.replace(/\.png$/, "-night.png"), Buffer.from(night.png.split(",")[1], "base64"));
+    console.log(`ok night: mean ${day.mean.toFixed(1)} -> ${night.mean.toFixed(1)}; saved ${screenshot}`);
+
+    // 4. Ultra -> Light -> Ultra mid-walk: one canvas at a time, and Ultra
+    //    starts again.
+    await (await graphics(page)).selectOption("low");
+    await until(() => page.evaluate(() => window.__vantaStudio.debug().ultra === null), "Ultra stops on Light");
+    assert.equal(await page.locator('canvas[data-engine="obscura"]').count(), 0);
+    assert.ok(await page.locator('canvas[data-painted]:not([data-engine="obscura"])').isVisible(), "the WebGL canvas is back");
+    await (await graphics(page)).selectOption("ultra");
+    await until(() => page.evaluate(() => window.__vantaStudio.debug().ultra?.active === true), "Ultra starts again", 180000);
+    assert.equal(await page.locator('canvas[data-engine="obscura"]:visible').count(), 1);
+    console.log("ok Ultra -> Light -> Ultra");
+
+    const unexpected = errors.filter((error) => !/Failed to load resource/.test(error));
+    assert.deepEqual(unexpected, [], "no page errors");
+    console.log("ok no errors");
+  } finally {
+    await browser.close();
+  }
+})().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

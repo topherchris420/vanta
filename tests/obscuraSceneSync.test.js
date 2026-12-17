@@ -30,3 +30,39 @@ test("the draw range clips every range", () => {
   assert.equal(range.start, 6);
   assert.equal(range.count, 12);
 });
+
+// A device that accepts uploads and keeps nothing: sync's answer is what's checked.
+const sink = () => {
+  globalThis.GPUBufferUsage ??= { STORAGE: 128, COPY_DST: 8, UNIFORM: 64 };
+  const buffer = (size) => ({ size, destroy() {} });
+  return { createBuffer: ({ size }) => buffer(size), queue: { writeBuffer() {} } };
+};
+
+test("only foreign objects in the camera's view are handed to the foreign layer", () => {
+  const { Scene, PerspectiveCamera, Points, BufferGeometry, Float32BufferAttribute, PointsMaterial, Sprite, SpriteMaterial } = require("three");
+  const { SceneSync, defaultBridge } = require("../lib/obscura/sceneSync.js");
+  const scene = new Scene();
+  const cloud = (z) => {
+    const geometry = new BufferGeometry();
+    geometry.setAttribute("position", new Float32BufferAttribute([-0.1, 0, 0, 0.1, 0, 0, 0, 0.1, 0], 3));
+    const points = new Points(geometry, new PointsMaterial());
+    points.position.set(0, 0, z);
+    scene.add(points);
+    return points;
+  };
+  const ahead = cloud(-5);
+  const behind = cloud(5);
+  const everywhere = cloud(5);
+  everywhere.frustumCulled = false;
+  const marker = new Sprite(new SpriteMaterial());
+  marker.position.set(0, 0, 6);
+  scene.add(marker);
+  scene.updateMatrixWorld(true);
+  const camera = new PerspectiveCamera(60, 1, 0.1, 100);
+  camera.updateMatrixWorld();
+  const sync = new SceneSync(sink(), {});
+  const { foreign } = sync.sync(scene, camera, defaultBridge);
+  assert.deepEqual(new Set(foreign), new Set([ahead, everywhere]));
+  assert.ok(!foreign.includes(behind));
+  assert.ok(!foreign.includes(marker));
+});
