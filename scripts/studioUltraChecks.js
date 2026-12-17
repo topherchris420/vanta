@@ -108,6 +108,17 @@ const capture = (page) =>
     //    lights down, and a frame is saved.
     const { page, errors } = await open(browser, () => {
       window.__obscuraReadback = true;
+      // Keep each WebGPU device the page is given, so the check can lose
+      // Ultra's mid-walk.
+      window.__gpuDevices = [];
+      if (window.GPUAdapter) {
+        const requestDevice = GPUAdapter.prototype.requestDevice;
+        GPUAdapter.prototype.requestDevice = async function (...args) {
+          const device = await requestDevice.apply(this, args);
+          window.__gpuDevices.push(device);
+          return device;
+        };
+      }
     });
     await page.goto(base + "/studio?tier=ultra&inspect", { waitUntil: "domcontentloaded" });
     // Ultra starts behind the entry screen. On a software GPU the WebGL
@@ -212,6 +223,33 @@ const capture = (page) =>
     await until(() => page.evaluate(() => window.__vantaStudio.debug().ultra?.active === true), "Ultra starts again", 180000);
     assert.equal(await page.locator('canvas[data-engine="obscura"]:visible').count(), 1);
     console.log("ok Ultra -> Light -> Ultra");
+
+    // 5. The archive draws with its own WebGL shaders; on Ultra it reaches
+    //    the picture through the foreign layer.
+    const root = page.locator("[data-studio-root]");
+    await closeHelp(page);
+    if ((await page.locator("#studio-index").getAttribute("data-open")) !== "true") {
+      await page.getByRole("button", { name: "Index", exact: true }).click();
+    }
+    await page.locator("#studio-index").getByRole("button", { name: "Approach the Event Horizon Archive", exact: true }).click();
+    await until(async () => (await root.getAttribute("data-panel")) === "true", "the archive's panel opens", 180000);
+    await page.keyboard.press("Escape");
+    await until(async () => (await root.getAttribute("data-panel")) === "false", "Escape closes the panel");
+    await until(async () => {
+      const { foreign, foreignDrawn } = await page.evaluate(() => window.__vantaStudio.debug().ultra.stats);
+      return foreign > 0 && foreignDrawn;
+    }, "the archive is drawn through the foreign layer", 180000);
+    const archive = await page.evaluate(() => window.__vantaStudio.debug().ultra.stats);
+    console.log(`ok the archive through the foreign layer (${archive.foreign} foreign objects in view)`);
+
+    // 6. A device lost mid-walk drops the studio to High, with the same
+    //    announcement as a failed start.
+    await page.evaluate(() => window.__gpuDevices.at(-1).destroy());
+    await page.getByText(/Ultra could not run here, so the studio is drawn on High/).waitFor({ timeout: 120000 });
+    await until(() => page.evaluate(() => window.__vantaStudio.getTier() === "high"), "the studio steps down to High");
+    assert.equal(await page.locator('canvas[data-engine="obscura"]').count(), 0, "no Ultra canvas left behind");
+    assert.ok(await page.locator('canvas[data-painted]:not([data-engine="obscura"])').isVisible(), "the WebGL canvas is back");
+    console.log("ok lost device: back on High with an announcement");
 
     const unexpected = errors.filter((error) => !/Failed to load resource/.test(error));
     assert.deepEqual(unexpected, [], "no page errors");
