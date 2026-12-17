@@ -123,9 +123,17 @@ square root of its frequency.
 
 In the Hall, face the five chimes on the walnut wall or choose **Play the Chord Press** from the Index. Each room contributes a note and a different ink. Switch notes in or out to watch the brass pen trace the new figure. **Pull a print** plays the selection again. **Save print (PNG)** gives you the same design at 1600 × 2000 pixels, with the notes and edition printed in the margins.
 
+Every print is also an edition, in three files that come from the same chord:
+
+- **Save print (PNG)**, the sheet as above.
+- **Save sound (WAV)**, the chord as the press strums it: the studio's own `createStrum` voicing, rendered sample for sample by `lib/studio/chordEdition.js` (sines rolled 45 ms apart from the lowest note, a linear attack to the capped chord level, a half-second hold, an exponential ring). It is 44.1 kHz, 16-bit, mono and dry, because the room's spatial panning depends on where a listener stands. The panel describes the file in words beside the button.
+- **Save edition**, a small `.edition.json` record of the notes, frequencies and strum settings.
+
+The record is also written into the PNG (a `tEXt` chunk named `Vanta Edition`) and the WAV (its `LIST/INFO` comment), so **Reopen an edition** accepts any of the three. Reopening presses the chord again: the pen redraws it, and it sounds only if sound is already on. An edition made before a retuning opens with today's notes, and says so. Files are made and read in the browser. Nothing is uploaded, and an edition holds no date, device or visitor details, so the same chord always makes the same bytes. `tests/studioChordEdition.test.js` checks the strum against `hooks/useStudioAudio.js`.
+
 ![Five tuned chimes beside the framed plotter and its finished five-voice print in the Hall.](screenshots/studio/chord-press.webp)
 
-The pen works with sound off. Reduced motion shows the finished sheet immediately. The text studio also displays the print and offers the same download.
+The pen works with sound off. Reduced motion shows the finished sheet immediately. The text studio also displays the print and offers the same downloads and reopening.
 
 ## Musical structure
 
