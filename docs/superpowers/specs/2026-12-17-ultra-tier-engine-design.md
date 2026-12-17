@@ -129,10 +129,13 @@ once (deferred), so twenty lights cost one pass.
 
 1. **Scene sync.** Walk the three.js graph: update world matrices and bone matrices, upload
    any changed geometry, material or texture (three.js `version` counters), cull to the frustum.
-2. **Sun shadow.** Cascaded shadow maps (3 cascades, 2048², depth32float) of everything that
-   casts, Chrisw included even when he is hidden from the camera. Filtering is
-   percentage-closer soft shadows with the sun's real angular radius (0.27°), so a shadow is
-   sharp at the foot of a chair leg and soft at the top of a wall.
+2. **Sun shadow.** One shadow map (4096 × 2048, depth32float) fitted to the studio as the sun
+   sees it, of everything that casts, Chrisw included even when he is hidden from the camera.
+   The sun is 8.44° up and the room enclosed, so the whole studio fits in a narrow band and
+   one map gives under a centimetre a texel; the same map serves the GI rays, where cascades
+   around the camera would not. It is redrawn only when the sun or a casting moving object
+   changes. Filtering is percentage-closer soft shadows with the sun's real angular radius
+   (0.27°), so a shadow is sharp at the foot of a chair leg and soft at the top of a wall.
 3. **G-buffer.** Depth; base colour; octahedral normal with roughness and metalness; emissive
    radiance; motion vectors; a material id for sheen and clearcoat. Normal maps, alpha test,
    GPU skinning and the TAA jitter happen here.
