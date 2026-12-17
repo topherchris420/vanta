@@ -154,10 +154,16 @@ const capture = (page) =>
     // The camera: the meter reads the picture and the exposure settles on
     //    it; the sunlit air and the dust are drawn.
     const ultraStats = () => page.evaluate(() => window.__vantaStudio.debug().ultra.stats);
-    const exposureSettles = (when) => until(async () => {
-      const { exposure } = await ultraStats();
-      return exposure.readings > 0 && Math.abs(exposure.ev - exposure.target) < 0.05;
-    }, `the exposure settles ${when}`, 180000);
+    // The meter reads the picture a frame or two late, and a still frame
+    // (these pages ask for reduced motion) takes its exposure at once, so
+    // a few new readings come before the exposure is judged.
+    const exposureSettles = async (when) => {
+      const { exposure: { readings: from } } = await ultraStats();
+      await until(async () => {
+        const { exposure } = await ultraStats();
+        return exposure.readings >= from + 4 && Math.abs(exposure.ev - exposure.target) < 0.05;
+      }, `the exposure settles ${when}`, 180000);
+    };
     await exposureSettles("by day");
     const dayCamera = await ultraStats();
     assert.equal(dayCamera.haze, true, "the sunlit air is drawn");
@@ -191,7 +197,18 @@ const capture = (page) =>
     await until(async () => (await gi()).ready, "the probe volume is ready", 600000);
     const volume = await gi();
     const lamp = await page.evaluate(() => Array.from(window.__vantaStudio.debug().lamp.matrixWorld.elements.slice(12, 15)));
-    const nearLamp = () => page.evaluate((near) => window.__vantaStudio.debug().ultra.probeStats(near), { point: lamp, radius: 1.5 });
+    const probesNearLamp = () => page.evaluate((near) => window.__vantaStudio.debug().ultra.probeStats(near), { point: lamp, radius: 1.5 });
+    // Each probe ray lights its hit with one lamp, chosen by its share, so
+    // one reading is noisy: average five, a full cycle apart.
+    const nearLamp = async () => {
+      const readings = [];
+      for (let i = 0; i < 5; i += 1) {
+        await settled(1);
+        readings.push(await probesNearLamp());
+      }
+      const values = readings.map((reading) => reading.meanIrradiance);
+      return { ...readings.at(-1), meanIrradiance: values.reduce((sum, value) => sum + value, 0) / values.length, values };
+    };
     await page.evaluate(() => window.__vantaStudio.setLamp(true));
     await settled();
     const lit = await nearLamp();
@@ -203,8 +220,9 @@ const capture = (page) =>
     const dark = await nearLamp();
     // At night the reading lamp is one of the studio's nineteen lights: a
     // seventh to two fifths of the bounced light near it is its own.
-    assert.ok(dark.meanIrradiance < lit.meanIrradiance * 0.9, `the lamp's bounced light leaves with it (${lit.meanIrradiance.toFixed(2)} -> ${dark.meanIrradiance.toFixed(2)} nits)`);
-    console.log(`ok GI: ${volume.triangles} triangles, ${volume.probes} probes (${lit.active} active, ${lit.inactive} off); near the lamp ${lit.meanIrradiance.toFixed(2)} -> ${dark.meanIrradiance.toFixed(2)} nits`);
+    const shown = (state) => `${state.meanIrradiance.toFixed(2)} [${state.values.map((value) => value.toFixed(2)).join(" ")}]`;
+    assert.ok(dark.meanIrradiance < lit.meanIrradiance * 0.9, `the lamp's bounced light leaves with it (${shown(lit)} -> ${shown(dark)} nits)`);
+    console.log(`ok GI: ${volume.triangles} triangles, ${volume.probes} probes (${lit.active} active, ${lit.inactive} off); near the lamp ${shown(lit)} -> ${shown(dark)} nits`);
 
     // Reflections and glass: once the scene is traced, every frame traces
     //    its reflections, and the glass in view is drawn over the picture.
