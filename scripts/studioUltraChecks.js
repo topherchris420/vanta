@@ -154,6 +154,15 @@ const capture = (page) =>
     // The camera: the meter reads the picture and the exposure settles on
     //    it; the sunlit air and the dust are drawn.
     const ultraStats = () => page.evaluate(() => window.__vantaStudio.debug().ultra.stats);
+    const gi = () => page.evaluate(() => window.__vantaStudio.debug().ultra.stats.gi);
+    // The volume keeps part of the old light at each update of every probe
+    // and bounces the rest from the last answer, so a change in the light
+    // takes a few full cycles of updates to settle.
+    const settled = async (cycles = 4) => {
+      const { updates: start, probes, perUpdate } = await gi();
+      const count = cycles * Math.ceil(probes / perUpdate);
+      await until(async () => (await gi()).updates >= start + count, `${count} probe updates`, 600000);
+    };
     // The meter reads the picture a frame or two late, and a still frame
     // (these pages ask for reduced motion) takes its exposure at once, so
     // a few new readings come before the exposure is judged.
@@ -178,22 +187,19 @@ const capture = (page) =>
     assert.ok(night.mean < day.mean, `night is darker than day (${night.mean.toFixed(1)} < ${day.mean.toFixed(1)})`);
     fs.writeFileSync(screenshot.replace(/\.png$/, "-night.png"), Buffer.from(night.png.split(",")[1], "base64"));
     console.log(`ok night: mean ${day.mean.toFixed(1)} -> ${night.mean.toFixed(1)}; saved ${screenshot}`);
+    // The day's light leaves the probes over a few cycles, and the meter
+    // follows the room as it darkens: judge the exposure once it has gone.
+    await settled(8);
     await exposureSettles("by night");
     const nightCamera = await ultraStats();
-    assert.ok(nightCamera.exposure.ev < dayCamera.exposure.ev, `the camera opens up after dark (EV100 ${dayCamera.exposure.ev.toFixed(2)} -> ${nightCamera.exposure.ev.toFixed(2)})`);
+    assert.ok(
+      nightCamera.exposure.ev < dayCamera.exposure.ev,
+      `the camera opens up after dark (metered ${dayCamera.exposure.metered.toFixed(2)} -> ${nightCamera.exposure.metered.toFixed(2)} nits, EV100 ${dayCamera.exposure.ev.toFixed(2)} -> ${nightCamera.exposure.ev.toFixed(2)})`,
+    );
     console.log(`ok camera by night: metered ${nightCamera.exposure.metered.toFixed(2)} nits, EV100 ${nightCamera.exposure.ev.toFixed(2)}`);
 
     // GI: the probe volume comes up, the probes buried in walls switch off,
     //    and the reading lamp's bounced light leaves with the lamp.
-    const gi = () => page.evaluate(() => window.__vantaStudio.debug().ultra.stats.gi);
-    // The volume keeps part of the old light at each update of every probe
-    // and bounces the rest from the last answer, so a change in the light
-    // takes a few full cycles of updates to settle.
-    const settled = async (cycles = 4) => {
-      const { updates: start, probes, perUpdate } = await gi();
-      const count = cycles * Math.ceil(probes / perUpdate);
-      await until(async () => (await gi()).updates >= start + count, `${count} probe updates`, 600000);
-    };
     await until(async () => (await gi()).ready, "the probe volume is ready", 600000);
     const volume = await gi();
     const lamp = await page.evaluate(() => Array.from(window.__vantaStudio.debug().lamp.matrixWorld.elements.slice(12, 15)));
