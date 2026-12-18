@@ -1,8 +1,24 @@
-# <img src="public/icon.svg" width="36" height="36" align="top" alt=""> Vanta
+# Vanta
 
-**Five notes. One chord.** Vanta is Christopher Woodyard’s interactive portfolio. Writing, instruments, simulated worlds, art, and music each have a room in the studio and a note in the chord.
+**A studio you can play.**
+
+Vanta is Christopher Woodyard’s interactive portfolio. Writing, instruments, simulated worlds, art, and music each have a room in the studio and a note in the chord.
 
 [**Enter the studio**](https://mitpress.vercel.app/studio) · [Portfolio](https://mitpress.vercel.app/) · [Research atlas](https://mitpress.vercel.app/research)
+
+## A picture that keeps a sound
+
+[![Watch A Picture That Keeps a Sound: a Vanta chord print hangs beside the title Save the Print.](public/films/a-picture-that-keeps-a-sound.webp)](https://mitpress.vercel.app/films/a-picture-that-keeps-a-sound.mp4)
+
+Two notes become a print. Change one, then reopen the original PNG and hear the first chord return. In the demonstration, a second PNG with identical pixels cannot reopen the chord because its note record is missing.
+
+[**Watch the 31-second film with sound**](https://mitpress.vercel.app/films/a-picture-that-keeps-a-sound.mp4) · [Open the MP4 from GitHub](public/films/a-picture-that-keeps-a-sound.mp4?raw=true)
+
+**Try it yourself.** Enter the studio, open **Index**, and choose **Play the Chord Press**. Pick two notes, save the print, then use **Reopen an edition** on the original PNG. You can make and reopen a print in the text studio, with sound off.
+
+<sub>A Vers3Dynamics film from <a href="https://github.com/topherchris420/topherchris420/blob/main/docs/atlas.md">Projects Beyond Art</a>, inspired by the demonstration films of Bell Labs and the work of Experiments in Art and Technology.</sub>
+
+## Inside the studio
 
 <a href="https://mitpress.vercel.app/studio">
   <picture>
@@ -13,9 +29,14 @@
 
 **Try one note.** In the Hall, press <kbd>3</kbd> or tap **E4**. Watch the Workbench’s note travel across the monitor and trace a shape on the floor. The studio starts silent. Turn on **Sound** and play it again. You can also explore every room through the text index.
 
+<details>
+<summary><strong>Controls and lighting</strong></summary>
+
 **Walk in first person.** Use WASD or the arrow keys and drag to look. Press <kbd>L</kbd> for free mouse look, <kbd>Esc</kbd> to release the mouse and <kbd>M</kbd> for the map. On a phone, walk with the thumb pad and drag to turn.
 
 **Try the lighting.** Press <kbd>G</kbd> as you walk to compare direct lighting with global illumination. In the Library, switch on the reading lamp and look at the wall beside it. Open **Help → Diffuse lighting** and switch between **Global illumination** and **Direct only**. On supported browsers, **Balanced** and **High** also meter the scene in HDR. The [lighting notes](docs/studio.md#light-transport) explain how Vanta’s path tracer computes the bounce and how the browser relights the room.
+
+</details>
 
 ## What does sound look like?
 
@@ -26,7 +47,7 @@ I make music as [Indigo People](https://chriswoodyard.bandcamp.com/) and run [Ve
   <a href="https://mitpress.vercel.app/#signal-music"><img src="public/work/green-machine-cover.webp" width="44%" alt="Green Machine cover painting. Red and teal brushstrokes sweep across a field of bright green."></a>
 </p>
 
-On the left, a 432 Hz tone arranges simulated particles into a circular bloom. Hum a note in **[Cymatics](https://huggingface.co/spaces/ciaochris/vers3dynamics-cymatics)** to see your own pattern. On the right is my cover painting for **[Green Machine](https://mitpress.vercel.app/#signal-music)**. The same album plays on the car radio in [Pine Gap](https://mitpress.vercel.app/#work-pine-gap).
+On the left, a 432 Hz tone arranges simulated particles into a circular bloom. Hum a note in **[Cymatics](https://huggingface.co/spaces/ciaochris/vers3dynamics-cymatics)** to see your own pattern. On the right is the cover of **[Green Machine](https://mitpress.vercel.app/#signal-music)**. The same album plays on the car radio in [Pine Gap](https://mitpress.vercel.app/#work-pine-gap).
 
 ## Research and instruments
 
