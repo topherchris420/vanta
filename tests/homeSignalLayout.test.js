@@ -300,6 +300,8 @@ test(
     );
     assert.match(studioHtml, /<a[^>]*href="\/"[^>]*>Explore the Original Portfolio<\/a>/);
     assert.match(studioHtml, /href="#studio-index"/, "a skip link reaches the text index");
+    const studioIntro = studioHtml.match(/<section[^>]*aria-labelledby="studio-title"[\s\S]*?<\/section>/)?.[0] ?? "";
+    assert.match(studioIntro, /<button[^>]*>Play the Chord Press<\/button>/, "the instrument is available from the opening screen");
     assert.match(studioHtml, /<link rel="canonical" href="https:\/\/mitpress\.vercel\.app\/studio"/);
     const index = studioHtml.match(/<section[^>]*id="studio-index"[\s\S]*?<\/section>/)?.[0] ?? "";
     assert.ok(index, "the studio index is server-rendered");
