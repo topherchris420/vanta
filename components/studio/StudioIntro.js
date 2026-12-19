@@ -1,9 +1,9 @@
 import styles from "../../styles/Studio.module.css";
 import HorizonMark from "../HorizonMark";
 
-// The first screen: the room, dimly lit, behind three plain choices. It asks
+// The first screen: the room, dimly lit, behind a few plain choices. It asks
 // for nothing and plays nothing; it is gone the moment a choice is made.
-export default function StudioIntro({ onEnter, onTour, lightControl, soundControl, webgl, entering }) {
+export default function StudioIntro({ onEnter, onTour, onChordPress, lightControl, soundControl, webgl, entering }) {
   return (
     <section className={styles.intro} aria-labelledby="studio-title" data-webgl={webgl}>
       {lightControl}
@@ -21,6 +21,7 @@ export default function StudioIntro({ onEnter, onTour, lightControl, soundContro
             Enter the Studio <span className={styles.entryArrow} aria-hidden="true" />
           </button>
           <button type="button" className={styles.tourLink} onClick={onTour}>Guided Tour</button>
+          <button type="button" className={styles.tourLink} onClick={onChordPress}>Play the Chord Press</button>
         </div>
         {entering && <p className={styles.introLoading} role="status">Opening the studio…</p>}
         <nav className={styles.introLinks} aria-label="Elsewhere in Vanta">
