@@ -384,6 +384,12 @@ export function ArtworkPanel({ object, content }) {
       <button type="button" className={styles.textButton} aria-pressed={zoom} onClick={() => setZoom(!zoom)}>
         {zoom ? "Step back" : "Look closer"}
       </button>
+      {object.id === "art-0" && (
+        <p>
+          In <a href="/autopoiesis#viii">Borrowed Consonants</a> the red band separates the strike of a note from its voice.
+          {" "}<a href="/autopoiesis">Enter Autopoiesis →</a>
+        </p>
+      )}
       {related && (
         <>
           <h3 className={styles.subhead}>Associated work</h3>

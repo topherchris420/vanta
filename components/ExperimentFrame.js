@@ -5,7 +5,7 @@ import styles from "../styles/ExperimentFrame.module.css";
 
 // The open experiments are one series. Every page opens with the same bar
 // (where the shelf is, which plate this is, the two other ways in) and closes
-// by handing on to the next plate, so a visitor can read all seven in order
+// by handing on to the next plate, so a visitor can read the series in order
 // without going back to the shelf. Both read their place from the shelf.
 //
 // Plain anchors on purpose: every experiment owns an AudioContext, and a full

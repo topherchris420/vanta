@@ -5,6 +5,11 @@ const wave = (frequency, y, amplitude, phase = 0) =>
   }).join(" ");
 
 const etchings = {
+  "/autopoiesis": [
+    "M13 27 26 14 42 7 67 19 54 32 38 39ZM13 27l16-6 17-6-4-8m25 12-16 6-17 6 4 8M26 14l20 1 5 10m3 7-20-1-5-10",
+    "M29 21l15-2-10 12m17-6-15 2 10-12M5 34 21 28m38-10 16-6",
+    "M4 17Q16 1 26 12 18 19 4 17Zm72 12Q64 45 54 34q8-7 22-5M16 10v6m48 14v6",
+  ],
   "/monochord": ["M4 23H76M4 12v22m72-22v22M45 15v16", wave(4,23,8), wave(2,23,11)],
   "/second-hearing": [wave(10,14,7), wave(10,34,7,1.2), "M40 3v42"],
   "/returning-note": [wave(6,14,6), wave(8,34,7), "M32 8V40m15-7 7 7 7-7m-7 7V23"],

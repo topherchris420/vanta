@@ -1092,10 +1092,9 @@
   color: var(--signal);
 }
 
-/* The open experiments are a numbered series of seven plates. Each plate
+/* The open experiments are a numbered series of plates. Each plate
    carries its etching on a graticule, the same number it shows in its own
-   bar (ExperimentNav), and the line that says what to do there. The eighth
-   cell says how the series is played. */
+   bar (ExperimentNav), and the line that says what to do there. */
 .experimentSeries nav {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1227,7 +1226,12 @@
 }
 
 .seriesLoop {
+  grid-column: 1 / -1;
+  grid-template-columns: auto 1fr;
   grid-template-rows: none;
+  align-items: baseline;
+  column-gap: 1rem;
+  padding-block: 1rem;
   margin: 0;
   color: var(--muted);
   font-size: 0.85rem;
@@ -1236,7 +1240,7 @@
 
 .seriesLoop strong {
   display: block;
-  margin-bottom: 0.35rem;
+  white-space: nowrap;
   color: var(--amber);
   font: 600 0.7rem / 1.4 var(--font-mono);
   letter-spacing: 0.08em;

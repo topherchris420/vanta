@@ -65,6 +65,7 @@ export default function StudioIndex({ content, practice, onOpen, open, fallback,
                       {object.verb}
                     </button>
                     {object.id === "coda" && <div className={styles.indexWork}><a href="/held-note">Try The Held Note</a></div>}
+                    {object.id === "art-0" && <div className={styles.indexWork}><a href="/autopoiesis">Play Autopoiesis</a></div>}
                     {work && (
                       <span className={styles.indexWork}>
                         {work.title} · <span className={styles.status}>{work.status.join(" · ")}</span>

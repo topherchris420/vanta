@@ -91,7 +91,7 @@ The interface is a dark, sharp-edged signal instrument, not a card-grid portfoli
 - Display: Syne. Body: Space Grotesk. Metadata: the system monospace stack.
 - Works are ruled lists with mono metadata, not cards. Statuses are amber mono text, not pills.
 - Amber marks the practice's connective tissue: statuses, the Now line, threads, and the chord on the rail.
-- The open experiments are seven etched plates on a graticule, numbered in series order, with an eighth cell that says how the series loops. Choosing a plate passes the artifacts' scan line over it once.
+- The open experiments are etched plates on a graticule, numbered in series order, with a final line that says how the series loops. Choosing a plate passes the artifacts' scan line over it once.
 - The hero has the page's one arrival: the notes set, then "One chord." comes into tune (its letters drawing together out of a soft spread) while the archive surfaces from the dark. It is CSS only and absent for reduced motion.
 
 The hero stage is the Event Horizon Archive: the whole practice written to one surface. Its caption counts what it holds (works on the page and sources in the atlas). Layers:
@@ -184,7 +184,9 @@ The site is a static export (`output: "export"`): `next build` writes `out/` (in
 
 Every page names its canonical address and unfolds into a share card (its own title and description over `og-vanta.jpg`). The open experiments take their title, description and shelf line from `data/experiments.js`, and `public/sitemap.xml` lists every page. A page is either a core page (`/`, `/studio`, `/research`) or on that shelf; the tests refuse one that is neither, or missing from the sitemap.
 
-The shelf is also a series, read in its listed order. Every experiment opens with the same bar (`ExperimentNav`: back to the shelf, its place as `04 / 07`, Studio and the atlas) and closes with the same hand-off (`ExperimentNext`: the next plate's title and shelf line, then all seven with the current one marked). The last plate begins again at the first. Both read their place from `seriesAt`, so reordering the shelf renumbers every page; no page carries a number or a navigation bar of its own. The frame uses plain links so each experiment still begins silent, and it sits in the site tokens whatever palette the plate uses in between.
+The shelf is also a series, read in its listed order. Every experiment opens with the same bar (`ExperimentNav`: back to the shelf, its place as `04 / 08`, Studio and the atlas) and closes with the same hand-off (`ExperimentNext`: the next plate's title and shelf line, then all the plates with the current one marked). The last plate begins again at the first. Both read their place from `seriesAt`, so reordering the shelf renumbers every page; no page carries a number or a navigation bar of its own. The frame uses plain links so each experiment still begins silent, and it sits in the site tokens whatever palette the plate uses in between.
+
+The Gallery also opens [Autopoiesis](docs/autopoiesis.md) from its painted head. The collection shares two SuperCollider reels between studies. Images stay in the browser and a saved score can be read from its visible ink alone.
 
 ## Maintenance
 
