@@ -153,6 +153,7 @@ export function CodaPanel({ content, practice, state, actions }) {
         {chordEdition.describeSound(practice.channels, state.printIds)}
       </p>
       <ReopenEdition practice={practice} onOpen={actions.reopenEdition} />
+      <p className={styles.meta}><a href="/held-note">Try The Held Note →</a> Hear what the next note inherits from the last.</p>
       <h3 className={styles.subhead}>Intervals</h3>
       <p className={styles.meta}>
         Choose a question to print the notes of the rooms that share it.
