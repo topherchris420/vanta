@@ -7,7 +7,7 @@ const { experiments, experimentAt, seriesAt } = require("../data/experiments");
 const ROOT = path.resolve(__dirname, "..");
 const SITE = "https://mitpress.vercel.app";
 const CORE = ["/", "/studio", "/research"];
-const COMPANIONS = { "/returning-note": "/second-hearing" };
+const COMPANIONS = { "/returning-note": "/second-hearing", "/held-note": "/studio" };
 const UNLISTED = ["/altma", "/umbra"];
 
 // Every page file the static export writes, as the address a visitor types.
@@ -32,7 +32,8 @@ test("every page is a core page, an open experiment, a companion or an unlisted 
 test("each companion is discoverable from its parent and links back", () => {
   for (const [child, parent] of Object.entries(COMPANIONS)) {
     const childPage = fs.readFileSync(path.join(ROOT, "pages", `${child}.js`), "utf8");
-    const parentPage = fs.readFileSync(path.join(ROOT, "pages", `${parent}.js`), "utf8");
+    const parentFile = parent === "/studio" ? "components/studio/StudioIndex.js" : `pages${parent}.js`;
+    const parentPage = fs.readFileSync(path.join(ROOT, parentFile), "utf8");
     assert.ok(parentPage.includes(`href="${child}"`), `${parent} links to ${child}`);
     assert.ok(childPage.includes(`href="${parent}"`), `${child} links to ${parent}`);
   }

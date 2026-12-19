@@ -1,0 +1,22 @@
+.page{background:#111814;color:#f4ead3;min-height:100vh;padding:clamp(1.25rem,4vw,4rem);font:400 1rem/1.6 system-ui,sans-serif}
+.page>nav,.header,.spread,.note{max-width:1160px;margin-inline:auto}
+.page>nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.65rem;border-bottom:1px solid #718478;padding-bottom:.8rem;font-size:.85rem}
+.page a{color:#d7ebd6;text-underline-offset:.22em}
+.page>nav span,.label,.paper figcaption,.note{font:500 .78rem/1.6 ui-monospace,monospace;letter-spacing:.045em;color:#c9d3bc}
+.header{margin-block:clamp(2rem,5vw,4.2rem) 2rem}
+.header h1{font:400 clamp(3.2rem,9vw,7.6rem)/.95 Georgia,serif;letter-spacing:-.055em;margin:.4rem 0 .85rem}
+.header p,.card p{margin:0 0 .9rem}
+.spread{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:clamp(1.2rem,3vw,3rem);align-items:start}
+.paper{margin:0}
+.paper img{display:block;width:100%;height:auto;border:1px solid #909882}
+.paper figcaption{margin-top:.6rem}
+.card{border-top:1px solid #718478;padding:.7rem 0 0}
+.card h2{font:400 2rem/1.2 Georgia,serif;margin:0 0 .6rem}
+.buttons,.download{display:flex;flex-wrap:wrap;gap:.55rem;margin:.55rem 0}
+.buttons button,.download button,.download a{border:1px solid #809881;background:#1a2820;color:#f4ead3;border-radius:2px;min-height:44px;padding:.4rem .7rem;font:inherit;cursor:pointer}
+.buttons button:hover,.download button:hover,.download a:hover,.buttons button[aria-pressed="true"]{background:#e4ead7;color:#162119}
+.page :focus-visible{outline:2px solid #d6f1b0;outline-offset:3px}
+.status{border-left:2px solid #bba486;padding-left:.7rem;min-height:2.8rem}
+.download{border-top:1px solid #718478;padding-top:.65rem}
+.note{margin-top:2.4rem;border-top:1px solid #718478;padding-top:.7rem}
+@media(max-width:760px){.spread{grid-template-columns:minmax(0,1fr)}}
