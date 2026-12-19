@@ -414,6 +414,18 @@ export default function Studio({ documents, notes }) {
 
   const enter = useCallback(() => setEnterRequested(true), []);
 
+  const pressEntryWaitingForScene = useRef(false);
+
+  // Open the instrument even if the 3D scene is still loading or unavailable.
+  const startChordPress = useCallback(() => {
+    setEnterRequested(false);
+    setPhase("studio");
+    const scene = api();
+    pressEntryWaitingForScene.current = !scene && webgl === "pending";
+    scene?.enter();
+    openObject("coda");
+  }, [live, webgl, openObject]);
+
   // Enter is a visitor choice, not a renderer-readiness signal: a slow 3D
   // chunk must not strand the camera in its opening shot.
   useEffect(() => {
@@ -732,12 +744,18 @@ export default function Studio({ documents, notes }) {
   const stageEvents = {
     onReady: (scene) => {
       scene.setAvatarView(avatarView);
+      if (pressEntryWaitingForScene.current) {
+        pressEntryWaitingForScene.current = false;
+        scene.enter();
+        if (panelId === "coda") scene.focus("coda");
+      }
       setWebgl("active");
       setApiReady(true);
       // Browser checks drive the camera through this; visitors never need it.
       if (/[?&]inspect\b/.test(window.location.search)) window.__vantaStudio = scene;
     },
     onFailure: () => {
+      pressEntryWaitingForScene.current = false;
       setOverlays(current => ({ ...current, map: false }));
       setWebgl("fallback");
       setApiReady(false);
@@ -875,6 +893,7 @@ export default function Studio({ documents, notes }) {
           <StudioIntro
             onEnter={enter}
             onTour={startTour}
+            onChordPress={startChordPress}
             lightControl={lightControl}
             soundControl={soundControl}
             webgl={webgl}

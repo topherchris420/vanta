@@ -14,7 +14,7 @@ Two notes become a print. Change one, then reopen the original PNG and hear the 
 
 [**Watch the 31-second film with sound**](https://mitpress.vercel.app/films/a-picture-that-keeps-a-sound.mp4) · [Open the MP4 from GitHub](public/films/a-picture-that-keeps-a-sound.mp4?raw=true)
 
-**Try it yourself.** Enter the studio, open **Index**, and choose **Play the Chord Press**. Pick two notes, save the print, then use **Reopen an edition** on the original PNG. You can make and reopen a print in the text studio, with sound off.
+**Try it yourself.** Open the studio and choose **Play the Chord Press** on the opening screen. You can also find it in the **Index** under **The Hall**. Pick two notes, save the print, then use **Reopen an edition** on the original PNG. You can make and reopen a print in the text studio, with sound off.
 
 <sub>A Vers3Dynamics film from <a href="https://github.com/topherchris420/topherchris420/blob/main/docs/atlas.md">Projects Beyond Art</a>, inspired by the demonstration films of Bell Labs and the work of Experiments in Art and Technology.</sub>
 
