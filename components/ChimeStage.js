@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import signal from "../lib/signalExperience";
 import styles from "../styles/ChimeStage.module.css";
 
 // Each slice is one pendant in the same orthographic render. Keep the material
@@ -26,16 +27,34 @@ function Resonance({ channel }) {
 }
 
 export default function ChimeStage({ channels, worksById, soundEnabled, soundAvailable,
-  onEnable, onStrike, children, className }) {
+  onEnable, onStrike, coda, onChord, recordingPlaying, children, className }) {
+  const keys = useRef([]);
   const [archive, setArchive] = useState(false);
   const [ready, setReady] = useState(false);
   const [strike, setStrike] = useState({ channel: null, count: 0 });
   const selected = strike.channel;
+  const rolled = !selected && strike.count > 0;
+  const voices = signal.createStrum(coda.frequencies).voices;
   useEffect(() => setReady(true), []);
 
   function play(channel) {
     setStrike(previous => ({ channel, count: previous.count + 1 }));
     onStrike(channel);
+  }
+
+  function move(event, index) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const next = signal.resolveRailKeyIndex({ key: event.key, index, count: channels.length });
+    if (next === null) return;
+    event.preventDefault();
+    keys.current[next]?.focus();
+  }
+
+  function playAll() {
+    // Enabling audio already schedules the first strum in Home.
+    if (soundEnabled) onChord(coda.frequencies);
+    else onEnable();
+    setStrike(previous => ({ channel: null, count: previous.count + 1 }));
   }
 
   return (
@@ -53,14 +72,16 @@ export default function ChimeStage({ channels, worksById, soundEnabled, soundAva
         <div className={styles.instrument} style={{ "--tone": selected ? finishes[selected.id][1] : "#ffe3ab" }}>
           <div className={styles.keys}>
             {selected && <Resonance key={strike.count} channel={selected} />}
-            {channels.map(channel => {
+            {channels.map((channel, index) => {
               const [slot, color] = finishes[channel.id];
               const active = channel === selected;
+              const delay = rolled ? voices.find(voice => voice.frequency === channel.frequency)?.delay : 0;
               const content = (
                 <>
                   <span aria-hidden="true" className={styles.wire}>
-                    <span key={active ? strike.count : 0} className={styles.pendant}
-                      style={{ backgroundPosition: (slot * 25) + "% top" }} />
+                    <span key={active || rolled ? strike.count : 0} className={styles.pendant}
+                      data-roll={rolled || undefined}
+                      style={{ animationDelay: (delay || 0) + "s", backgroundPosition: (slot * 25) + "% top" }} />
                   </span>
                   <span className={styles.pitch}>{channel.note}</span>
                   <span className={styles.label}>{channel.title}</span>
@@ -68,6 +89,7 @@ export default function ChimeStage({ channels, worksById, soundEnabled, soundAva
               );
               return ready ? (
                 <button type="button" key={channel.id} className={styles.key} style={{ "--glow": color }}
+                  ref={node => { keys.current[index] = node; }} onKeyDown={event => move(event, index)}
                   onClick={() => play(channel)} aria-pressed={active} aria-controls="chime-works">
                   {content}
                 </button>
@@ -91,14 +113,14 @@ export default function ChimeStage({ channels, worksById, soundEnabled, soundAva
               </>
             ) : (
               <p className={styles.invitation}>
-                Choose a chime to find a piece.
+                {rolled && coda.chordName ? coda.chordName + ". " : ""}Choose a chime to find a piece.
               </p>
             )}
           </div>
           <div className={styles.foot}>
-            {ready && soundAvailable && !soundEnabled
-              ? <button type="button" onClick={onEnable}>Turn sound on</button>
-              : <span>{soundEnabled ? "Sound on" : "Silent"}</span>}
+            {ready && soundAvailable && !recordingPlaying
+              ? <button type="button" onClick={playAll}>{soundEnabled ? "Play chord" : "Turn sound on"}</button>
+              : <span>{recordingPlaying ? "Recording" : "Silent"}</span>}
             <a href="#experiments">Open experiments ↓</a>
           </div>
         </div>

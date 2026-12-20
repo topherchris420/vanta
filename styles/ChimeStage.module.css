@@ -153,7 +153,7 @@
   .key:hover .label { color: var(--glow); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .key[aria-pressed="true"] .pendant { animation: strike 1.65s ease-in-out; }
+  .pendant[data-roll], .key[aria-pressed="true"] .pendant { animation: strike 1.65s ease-in-out; }
   .trace { animation: sound 1.8s ease-out; }
 }
 @keyframes strike {

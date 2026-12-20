@@ -393,6 +393,9 @@ export default function Home() {
             soundEnabled={soundEnabled}
             soundAvailable={soundAvailable}
             onEnable={enableSound}
+            coda={coda}
+            onChord={strumChord}
+            recordingPlaying={recordingPlaying}
             onStrike={channel => {
               if (!recordingPlaying) strumChord([channel.frequency]);
               window.dispatchEvent(new CustomEvent("vanta:resonance", {
