@@ -403,13 +403,15 @@ def spline(keys, values, y):
 
 
 def neck():
-    # A fuller neck that stays inside the shirt collar, leans back to meet
-    # the skull behind the ears, and carries the larynx, the
-    # sternocleidomastoid bands and the trapezius at the nape.
+    # A fuller neck that stays inside the shirt collar and carries the
+    # larynx, the sternocleidomastoid bands and the trapezius at the nape.
+    # The nape rises nearly straight and broad into the base of the skull,
+    # tucked under the occiput. Leaning it back to the line of the skull
+    # left a ridge below the head that swelled when he looked down to read.
     keys = [1.49, 1.52, 1.545, 1.57, 1.595, 1.62, 1.645, 1.675]
     fronts = [.036, .0365, .042, .045, .041, .031, .023, .012]
-    backs = [-.056, -.056, -.066, -.074, -.08, -.086, -.09, -.083]
-    widths = [.046, .049, .052, .048, .045, .044, .042, .034]
+    backs = [-.056, -.056, -.063, -.067, -.069, -.071, -.074, -.077]
+    widths = [.046, .049, .052, .050, .049, .048, .043, .035]
     binds = [(1.4922, {3: .5, 4: .5}), (1.553, {4: 1.}), (1.5894, {4: .5, 5: .5}),
              (1.6112, {4: .12, 5: .88}), (1.64, {5: 1.})]
     rings, segments = 26, 40

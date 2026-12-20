@@ -783,10 +783,13 @@ with a fan whose hub rose back into the skull, which read as a long sloping unde
 The hub now sits level with the chin, so the chin meets the throat. The source neck was an
 eight-sided tube, thinner than the collar, with the head perched on it. The new neck is
 lofted through spline profiles. It is squarer low down and stays inside the shirt
-collar, then turns elliptical and leans back to meet the skull behind the ears. It
+collar, then turns elliptical. The nape rises broad and nearly straight into the base of
+the skull, tucked under the occiput, so no ridge shows below the head when he reads. It
 carries the larynx, the sternocleidomastoid bands and the trapezius either side of the
 nape. Its skin blends between the spine, neck and head joints as the source neck did. Its
 UVs keep the atlas's painted shadow under the chin only.
+
+![Before and after the nape fix, from behind and the side, walking, reading and in the portrait.](screenshots/studio/chrisw-neck-before-after.webp)
 
 The same 32 joints drive the new surfaces. The four painted atlases stay embedded.
 The GLB has 64,296 vertices and 121,022 triangles. UVs and weights use normalized
