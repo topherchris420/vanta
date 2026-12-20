@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Head from "next/head";
+import ChimeStage from "../components/ChimeStage";
 import CustomCursor from "../components/CustomCursor";
 import ErrorBoundary from "../components/ErrorBoundary";
 import { ExperimentEtching } from "../components/ExperimentEtching";
@@ -385,18 +386,33 @@ export default function Home() {
               <span id="sound-entry-hint">Play the chord, then each channel&rsquo;s note.</span>
             </div>
           </div>
-          <ErrorBoundary className={styles.heroStage}>
-            <DisplayPedestalNoSSR
-              className={styles.heroStage}
-              workCount={works.length}
-              recordCount={curatedKnowledge.documents.length}
-              onResonance={(detail) =>
-                window.dispatchEvent(
-                  new CustomEvent("vanta:resonance", { detail })
-                )
-              }
-            />
-          </ErrorBoundary>
+          <ChimeStage
+            className={styles.heroStage}
+            channels={projectSections}
+            worksById={worksById}
+            soundEnabled={soundEnabled}
+            soundAvailable={soundAvailable}
+            onEnable={enableSound}
+            onStrike={channel => {
+              if (!recordingPlaying) strumChord([channel.frequency]);
+              window.dispatchEvent(new CustomEvent("vanta:resonance", {
+                detail: createResonanceDetail(channel),
+              }));
+            }}
+          >
+            <ErrorBoundary className={styles.heroStage}>
+              <DisplayPedestalNoSSR
+                className={styles.heroStage}
+                workCount={works.length}
+                recordCount={curatedKnowledge.documents.length}
+                onResonance={(detail) =>
+                  window.dispatchEvent(
+                    new CustomEvent("vanta:resonance", { detail })
+                  )
+                }
+              />
+            </ErrorBoundary>
+          </ChimeStage>
           <a className={styles.editionCue} href="#practice">Scroll to tune <span aria-hidden="true">↓</span></a>
         </section>
 

@@ -28,3 +28,17 @@ test("Explore ranks titles first and accepts acronyms, mixed case and multiple t
   assert.deepEqual(search("我"), []);
   assert.deepEqual(search("not-found-58269"), []);
 });
+
+test("scopes preserve search ranking and include companions with the playable pieces", () => {
+  const work = searchDirectory(directory, "", "work");
+  const playable = searchDirectory(directory, "", "experiments");
+  assert.equal(work.length, practice.works.length);
+  assert.equal(playable.length + work.length, directory.length);
+  assert.deepEqual(searchDirectory(directory, "note returning", "work"), []);
+  assert.equal(searchDirectory(directory, "note returning", "experiments")[0].href, "/returning-note");
+  assert.equal(searchDirectory(directory, "D.R.R.", "work")[0].href, "#work-drr");
+  assert.equal(searchDirectory(directory, "note returning", "all").length, 1);
+  assert.ok(directory.every(entry => entry.summary.trim()));
+  assert.ok(playable.every(entry => entry.href.startsWith("/")));
+  assert.ok(work.every(entry => entry.href.startsWith("#work-")));
+});
