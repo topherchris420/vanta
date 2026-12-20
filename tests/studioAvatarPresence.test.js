@@ -59,3 +59,25 @@ test("writing and music include a rest instead of strobing indefinitely", () => 
   assert.ok(step(update, point, 101).weights.writing < 0.002);
   assert.ok(step(update, point, 44).weights.writing > 0.9);
 });
+
+test("reading tracks a line, the portrait looks up and reduced motion suppresses blinks", () => {
+  const { Vector3 } = require("three");
+  const { readingGaze } = require("../lib/studio/avatarPresence");
+  const gaze = (time, portrait = false, reduced = false) => {
+    const eyes = new Vector3();
+    readingGaze(eyes, time, time, 1, 0, 0, 0, portrait, reduced);
+    return eyes;
+  };
+  assert.ok(gaze(0).x < 0 && gaze(2.7).x > 0 && gaze(3.125).x < 0);
+  assert.ok(gaze(1).y > 0);
+  assert.deepEqual(gaze(1, true).toArray(), [0, 0, 0]);
+  let closed = 0;
+  for (let i = 0; i < 2000; i++) {
+    const t = i / 100, eye = gaze(t);
+    assert.ok(Math.abs(eye.x) <= .0065 && eye.z >= 0 && eye.z <= 1);
+    if (eye.z > .9) closed++;
+    assert.deepEqual(gaze(t, false, true), gaze(0, false, true));
+    assert.equal(gaze(t, true, true).z, 0);
+  }
+  assert.ok(closed > 0 && closed < 125);
+});

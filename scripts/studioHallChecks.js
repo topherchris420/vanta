@@ -41,8 +41,34 @@ const base = process.argv[2] || "http://localhost:3000";
     await page.waitForFunction(() => !!window.__vantaStudio);
     const root = page.locator("[data-studio-root]");
     assert.match(await root.evaluate(el => getComputedStyle(el).backgroundImage), /studio\/opening-phone\.webp/);
+    const portrait = button("Artist portrait");
+    await portrait.tap();
+    const back = button("Back to the Hall");
+    await back.waitFor();
+    await page.waitForFunction(() => window.__vantaStudio.debug().camera.position.z < 2);
+    assert.equal(await button("Enter the Studio").isVisible(), false);
+    const view = () => page.evaluate(() => {
+      const { scene, camera, renderer } = window.__vantaStudio.debug();
+      const head = scene.getObjectByName("Head");
+      const centre = head.getWorldPosition(camera.position.clone()).project(camera);
+      let gaze;
+      scene.getObjectByName("Chrisw").traverse(part => {
+        if (part.material?.userData.eyes) gaze = part.material.userData.eyes.toArray();
+      });
+      return { gaze, x: centre.x, y: centre.y, error: renderer.getContext().getError() };
+    });
+    const day = await view();
+    assert.ok(Math.abs(day.x) < .5 && Math.abs(day.y) < .5);
+    assert.deepEqual(day.gaze, [0,0,0], "portrait looks up, reduced motion leaves eyes open");
+    assert.equal(day.error, 0);
     await night.tap();
     await page.waitForFunction(() => window.__vantaStudio?.debug().night === 1);
+    assert.deepEqual(await view(), day, "switching lights holds the portrait still");
+    await page.keyboard.press("Escape");
+    await portrait.waitFor();
+    await page.waitForFunction(() => window.__vantaStudio.debug().camera.position.z > 3);
+    assert.ok((await view()).gaze[1] > 0, "the reader returns to the page");
+    console.log("ok · portrait, day and night, reduced motion and return to reading");
     await page.waitForSelector("canvas[data-painted]", { state: "visible" });
     const avatarVisible = visible => page.waitForFunction(visible =>
       window.__vantaStudio.debug().scene.getObjectByName("Chrisw")?.parent.visible === visible, visible);

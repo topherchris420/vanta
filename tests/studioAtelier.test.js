@@ -44,9 +44,24 @@ test("Chrisw's four surfaces share a valid rig with exact packed skin weights", 
   const positions = stream(attrs.POSITION);
   const count = positions.length / 3;
   assert.ok(positions.every(Number.isFinite));
+  assert.ok(count < 65536, "the shared mesh fits the 16-bit index space");
+  const occlusion = stream(attrs.COLOR_0);
+  assert.ok(occlusion instanceof Uint8Array && model.accessors[attrs.COLOR_0].normalized);
+  assert.equal(occlusion.length, 4 * count);
+  let deepest = 255, brightest = 0;
+  for (let i = 0; i < occlusion.length; i += 4) {
+    const level = occlusion[i];
+    assert.equal(level, occlusion[i + 1]);
+    assert.equal(level, occlusion[i + 2]);
+    assert.equal(occlusion[i + 3], 255);
+    deepest = Math.min(deepest, level);
+    brightest = Math.max(brightest, level);
+  }
+  assert.ok(deepest > 0 && deepest < 128 && brightest === 255, "contact to open sky");
   for (const primitive of primitives) {
     assert.deepEqual(primitive.attributes, attrs);
     const indices = stream(primitive.indices);
+    assert.ok(indices instanceof Uint16Array);
     assert.equal(indices.length % 3, 0);
     assert.ok(indices.every(i => i < count));
   }
@@ -63,4 +78,32 @@ test("Chrisw's four surfaces share a valid rig with exact packed skin weights", 
     assert.equal(weights[w] + weights[w+1] + weights[w+2] + weights[w+3], 65535);
     assert.ok(Math.abs(Math.hypot(normals[n], normals[n+1], normals[n+2]) - 1) < .001);
   }
+});
+
+test("the joint shadows follow Chrisw, retain world scale and release a missing rig", async () => {
+  const { createBodyShadow } = await import("../lib/studio/scene/bodyShadow.js");
+  const { Group, Bone } = require("three");
+  const rig = new Group();
+  const shadow = createBodyShadow();
+  assert.equal(shadow.sample(null), null);
+  assert.equal(shadow.sample(new Group()), null);
+  const names = ["Pelvis", "Neck", "Head", ...["L", "R"].flatMap(side =>
+    ["UpperArm", "ForeArm", "Hand", "Thigh", "Calf", "Foot"].map(joint => side + "_" + joint))];
+  for (const name of names) {
+    const bone = new Bone();
+    bone.name = name;
+    rig.add(bone);
+  }
+  rig.getObjectByName("Neck").position.y = 1.47;
+  rig.getObjectByName("Head").position.y = 1.56;
+  const packed = shadow.sample(rig);
+  assert.equal(packed.length, 10 * 8);
+  assert.ok(Math.abs(packed[9] - 1.62) < 1e-6 && Math.abs(packed[13] - 1.72) < 1e-6);
+  const before = packed.slice();
+  rig.position.x = 3;
+  assert.equal(shadow.sample(rig), packed);
+  for (let i = 0; i < packed.length; i++) {
+    assert.equal(packed[i], before[i] + (i % 4 === 0 ? 3 : 0));
+  }
+  assert.equal(shadow.sample(null), null);
 });

@@ -737,19 +737,33 @@ The eyelid and iris textures exclude the colored screen glare, and the smoke-bro
 frames are separate geometry. The portrait guides the jaw taper, lip volume and grouped
 curls. His GTA-style character reference guides the clothing folds. The avatar scales to 1.8542 metres from the model’s bind-pose bounds.
 
-![Chrisw reading in the Hall with the window reflected in his glasses. Close-up from the WebGL scene.](screenshots/studio/chrisw-atelier.webp)
+Once the model loads, choose **Artist portrait** on the opening screen. Chrisw looks up
+from his book. The camera stays at eye level while **After dark** changes the light.
+Press **Esc** or choose **Back to the Hall** to see him reading again.
+
+| Daylight | After dark |
+| --- | --- |
+| ![Chrisw in window light with the Archive behind him](screenshots/studio/chrisw-atelier.webp) | ![Lamplight on the frames of Chrisw’s glasses at night](screenshots/studio/chrisw-night.webp) |
+
+Balanced and High sample the scene depth in the final WebGL pass. Twenty samples
+soften the background beyond the 1.5 m focal plane, rejecting nearer samples along
+the silhouette. The depth texture is allocated on the first close-up. Light and
+Ultra keep the scene in focus. On WebGL, a small shift in the eye texture follows
+the page and a lid moves over each eye. Reduced motion holds the gaze still.
 
 ### Rebuilding the portrait and Hall
 
 The Blender pass refines the face, glasses, neck and clothes in bind space.
-It wraps two fine strands around each of 106 original locks and sews four brass
-buttons onto the coat. It also replaces the source hands, which were a six-sided box with
+It follows the 106 original roots, growing a tapered curl and four fine coils from each.
+Rounded rims hold slightly convex lenses. The sweater has a rolled edge and the badge
+follows the folds of the jacket above four brass buttons. It also replaces the source hands, which were a six-sided box with
 four-sided spikes for fingers. Each new hand is a rounded palm with a thenar pad and knuckle
 bumps. Its four tapered fingers have joint swellings, fuller pads, nails and domed tips.
 They fan and arch slightly, and curve gently toward the palm. A thumb angles away from the
 index finger. Each finger is skinned across both finger joints, so it bends at the knuckle
 and again mid-finger. The darker back of the hand blends into a lighter palm, using the
-existing hand atlas.
+existing hand atlas. The open book follows a frame calculated from both wrists so
+the fingers stay on the cover as the reader breathes.
 
 The face is subdivided once more than the rest of the head, then sculpted from landmarks
 read off the painted atlas, so the shape lines up with the photograph. The soft pyramid
@@ -772,9 +786,11 @@ carries the larynx, the sternocleidomastoid bands and the trapezius either side 
 nape. Its skin blends between the spine, neck and head joints as the source neck did. Its
 UVs keep the atlas's painted shadow under the chin only.
 
-The same 32 joints drive the new surfaces. The four painted atlases stay embedded. The
-resulting GLB has 46,637 vertices and 86,794 triangles. UVs and weights use normalized
-16-bit components.
+The same 32 joints drive the new surfaces. The four painted atlases stay embedded.
+The GLB has 64,296 vertices and 121,022 triangles. UVs and weights use normalized
+16-bit components. Blender casts 32 short rays per vertex and saves the local
+occlusion as normalized bytes in `COLOR_0`. This preserves shade under the chin,
+inside the collar and between curls as the room moves from day to night.
 
 To rebuild from the original model, run from the repository root with Blender 4.3.2.
 The script checks the input digest because its pattern pieces depend on the source vertex order.
@@ -796,6 +812,12 @@ The surface shader measures the length of the visible ray inside each beam
 up to the object it hits. This approximates scattering without a full-screen
 ray march. After changing the woodwork, lamp or desk, rebuild surface contact
 with the bake command above.
+
+The WebGL floor and rugs use the same ten joint segments as Ultra to cast a
+moving body shadow. This attenuates direct light without redrawing the static
+shadow maps. The oak boards catch light along the joints, and light through the
+linen varies across each fold. A third maple leans over the terrace beside
+the window seat, leaving the path of the sun over the lake open.
 
 ![Moonlight and the fluted opal lamp at the Library doorway in the Hall.](screenshots/studio/atelier-night.webp)
 

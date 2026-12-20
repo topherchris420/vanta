@@ -12,6 +12,7 @@ from pathlib import Path
 import bpy
 import numpy as np
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 src, dst = map(Path, sys.argv[sys.argv.index("--") + 1:])
 raw = src.read_bytes()
@@ -82,6 +83,19 @@ def weld_normals(triangles):
                 normals[i] = avg
 
 
+# Turn down the outer edge of the stand collar onto the shoulder.
+for i in range(1038, 1077):
+    x, y, z = positions[i]
+    edge = i < 1051
+    positions[i].y -= (.038 if edge else .015) + max(z,0)*(.18 if edge else .08)
+    positions[i].x *= 1.055 if edge else .985
+    positions[i].z += .011 if z > 0 else 0
+# Keep the undershirt tucked in at the armholes.
+for i in range(655, 720):
+    x, y, z = positions[i]
+    if abs(x) > .1:
+        positions[i].x *= .87
+        positions[i].z *= .87
 weld_normals(faces[0])
 faces[0] = refine(refine(faces[0], .67), .63)
 weld_normals(faces[1])
@@ -121,15 +135,109 @@ for i in sorted({v for tri in face for v in tri}):
         positions[i].y = y - .006 * reach * smooth(.01, .035, abs(x))
 for i in range(203, 217):
     positions[i] = Vector((0, 1.585, .012))
-face = refine(refine(refine(face, .54), .5), .5)
+# Relax the coarse lower jaw before subdividing. Weld the split UV seams
+# during relaxation, keeping the lip landmarks and ears fixed.
+def soften_jaw(tris):
+    linked = {}
+    for tri in tris:
+        corners = [tuple(positions[i]) for i in tri]
+        for point in corners:
+            linked.setdefault(point, set()).update(corners)
+    replacements = {}
+    for point, adjacent in linked.items():
+        x, y, z = point
+        weight = (1-smooth(1.595,1.64,y))*(1-smooth(.047,.069,z))
+        if weight:
+            average = sum((Vector(q) for q in sorted(adjacent)),Vector()) / len(adjacent)
+            replacements[point] = Vector(point).lerp(average, .47*weight)
+    for i in {v for tri in tris for v in tri}:
+        positions[i] = replacements.get(tuple(positions[i]),positions[i]).copy()
+
+
+for strength in (.54, .5, .5):
+    face = refine(face, strength)
+    soften_jaw(face)
 faces[1] = hair + face + refine(hands_neck, .68)
-frames = [tri for tri in faces[2] if max(tri) < 585]
-# Tuck the temple tips in against the head so they pass behind the ears.
+# Follow the optician's two original 16-point contours with a periodic
+# spline. The acetate has a rounded bevel and an inner seat for the glass.
+# Set the bridge higher on the nose. Keep the arm ends behind the ears.
+for i in range(397, 619):
+    x, y, z = positions[i]
+    front = smooth(.01, .08, z)
+    positions[i].y += .0088*front
+    positions[i].z -= (.004 + .008*smooth(.012,.063,abs(x)))*front
+    if abs(x) > .063:
+        positions[i].x -= copysign(.002,x)*smooth(.063,.075,abs(x))
+frames = [tri for tri in faces[2] if 525 <= min(tri) < 585]
 for i in sorted({v for tri in frames for v in tri}):
     x, y, z = positions[i]
     if abs(x) > .06 and z < -.006:
         positions[i].x -= copysign(.009, x) * smooth(-.006, -.02, z)
 faces[2] = [tri for tri in faces[2] if min(tri) >= 585] + refine(frames, .66)
+faces[3] = []
+
+
+def vertex(point, normal, coords, source):
+    positions.append(point)
+    normals.append(normal.normalized())
+    uv.append(Vector(coords))
+    joints.append(joints[source])
+    weights.append(weights[source])
+    return len(positions) - 1
+
+
+def ring_point(start, k):
+    j, t = divmod(k, 4)
+    t /= 4
+    a, b, c, d = (positions[start+(j+i) % 16] for i in (-1, 0, 1, 2))
+    return b + .5*t*((c-a) + t*((2*a-5*b+4*c-d) + t*(3*(b-c)+d-a)))
+
+
+def connect_rings(tris, start, count):
+    for k in range(count):
+        a, b = start+k, start+(k+1) % count
+        tris.extend(((a,b,b+count), (a,b+count,a+count)))
+
+
+def eyewear(start, lens):
+    front = Vector((.071 if start == 461 else -.071, 0, 1)).normalized()
+    center = positions[lens]
+    outline = [(ring_point(start,k),ring_point(start+16,k)) for k in range(64)]
+    first = len(positions)
+    for k, (outer, inner) in enumerate(outline):
+        radial = (outer-inner).normalized()
+        for j in range(10):
+            angle = j*pi/5
+            n = radial*cos(angle) + front*sin(angle)
+            point = inner.lerp(outer, .5+.5*cos(angle)) + front*(.00125*sin(angle)-.001)
+            vertex(point, n, uv[start+k//4], start)
+    for k in range(64):
+        for j in range(10):
+            a = first + 10*k + j
+            b = first + 10*k + (j+1)%10
+            c = first + 10*((k+1)%64) + j
+            d = first + 10*((k+1)%64) + (j+1)%10
+            faces[2].extend(((a,b,c),(c,b,d)))
+    # The lens sits in the rim, with a very shallow convex outer face.
+    positions[lens] = center + .00165*front
+    normals[lens] = front
+    for j in range(1, 6):
+        t = j/5
+        base = len(positions)
+        for outer, inner in outline:
+            v = inner.lerp(outer, .12) - .001*front - center
+            n = front + 3.6*t*v
+            point = center + t*v + .00165*(1-t*t)*front
+            vertex(point, n, (.5-14*v.x*t, .5-18*v.y*t), lens)
+        if j == 1:
+            for k in range(64):
+                faces[3].append((lens, base+(k+1)%64, base+k))
+        else:
+            connect_rings(faces[3], base-64, 64)
+
+
+eyewear(397,585)
+eyewear(461,602)
 
 
 def bump(du, dv, su, sv):
@@ -160,11 +268,11 @@ def sculpt(u, v):
     # Brow ridge, glabella and the eye sockets under them.
     along += .0042 * bump(a-.083, v-.29, .05, .015)
     forward += .0012 * bump(du, v-.305, .02, .014)
-    along -= .006 * bump(a-.079, v-.334, .042, .026)
+    along -= .0038 * bump(a-.079, v-.334, .042, .026)
     along -= .003 * bump(a-.052, v-.35, .014, .02)
     along += .0032 * bump(a-.084, v-.344, .026, .012)
     # Cheekbones, with a soft hollow below them.
-    along += .0062 * bump(a-.155, v-.4, .048, .035)
+    along += .0041 * bump(a-.155, v-.4, .048, .035)
     # Temples recede and the jaw turns at the angle of the mandible.
     along -= .0035 * bump(a-.21, v-.29, .04, .05)
     along += .003 * bump(a-.2, v-.6, .045, .05)
@@ -204,7 +312,7 @@ skin = np.array([positions[i] for i in front], dtype=float)
 limit = np.full(len(front), np.inf)
 for tri in faces[2] + faces[3]:
     corner = glass[list(tri)]
-    if corner[:, 2].min() < .075:
+    if corner[:, 2].min() < .070:
         continue
     (x0, y0, z0), (x1, y1, z1), (x2, y2, z2) = corner
     area = (x1-x0)*(y2-y0) - (x2-x0)*(y1-y0)
@@ -301,7 +409,7 @@ def neck():
     keys = [1.49, 1.52, 1.545, 1.57, 1.595, 1.62, 1.645, 1.675]
     fronts = [.036, .0365, .042, .045, .041, .031, .023, .012]
     backs = [-.056, -.056, -.066, -.074, -.08, -.086, -.09, -.083]
-    widths = [.047, .048, .0515, .0525, .052, .049, .045, .034]
+    widths = [.046, .049, .052, .048, .045, .044, .042, .034]
     binds = [(1.4922, {3: .5, 4: .5}), (1.553, {4: 1.}), (1.5894, {4: .5, 5: .5}),
              (1.6112, {4: .12, 5: .88}), (1.64, {5: 1.})]
     rings, segments = 26, 40
@@ -327,7 +435,7 @@ def neck():
             radial = Vector((x/width, 0, (z-centre)/depth)).normalized()
             a = abs((theta + pi) % (2*pi) - pi)
             band = .4 + 1.45*smooth(1.505, 1.65, y)
-            relief = .0035 * exp(-((a-band)/.26)**2) * sternum
+            relief = .005 * exp(-((a-band)/.26)**2) * sternum
             relief += .0045 * exp(-(a/.28)**2 - ((y-1.565)/.009)**2)
             relief += (.002*exp(-((a-pi+.42)/.2)**2) - .0015*exp(-((pi-a)/.15)**2)) * nape
             positions.append(Vector((x, y, z)) + radial*relief)
@@ -354,6 +462,23 @@ def neck():
 
 throat = neck()
 
+# Close the shirt edge with a rolled binding, following the oval of the
+# collar and dipping slightly at the base of the throat.
+start = len(positions)
+for j in range(48):
+    t = 2*pi*j/48
+    radial = Vector((sin(t),0,cos(t)))
+    base = Vector((.059*sin(t),1.535-.006*cos(t),-.012+.065*cos(t)))
+    for side in range(8):
+        a = -side*pi/4
+        n = radial*cos(a)+Vector((0,sin(a),0))
+        vertex(base+.0055*n,n,(.17+.14*sin(t),.69+.014*cos(a)),739)
+    if j:
+        connect_rings(faces[0], len(positions)-16, 8)
+for j in range(8):
+    a, b = start+47*8+j, start+47*8+(j+1)%8
+    faces[0].extend(((a,b,start+(j+1)%8),(a,start+(j+1)%8,start+j)))
+
 # Pinch the wool at the elbow, knee and ankle. The folds move with the rig.
 for i in {v for tri in faces[0] for v in tri}:
     x, y, z = positions[i]
@@ -362,6 +487,13 @@ for i in {v for tri in faces[0] for v in tri}:
         k = a + .22*z + .11*(y-1.42)
         fold = .0053 * sin(k*129) * exp(-((a-.44)/.087)**2)
         fold += .0026 * sin(k*155) * exp(-((a-.58)/.03)**2)
+    elif .87 < y < 1.515 and z > .04:
+        # Pull lines above the waist, a shallower roll where wool drapes
+        # over the pectoral. Taper the offsets towards the opening.
+        t = y+.38*a+.008*sin(23*x)
+        fold = .005 * sin(t*79)*exp(-((y-1.09)/.158)**2)
+        fold += .003 * sin((y-.39*a)*78)*exp(-((y-1.35)/.11)**2)
+        fold *= smooth(.018,.108,a)
     elif .105 < y < .8:
         t = y + .21*z - .22*a
         fold = .005 * sin(86*t) * exp(-((y-.49)/.098)**2)
@@ -372,35 +504,74 @@ for i in {v for tri in faces[0] for v in tri}:
         continue
     positions[i] += normals[i] * fold
 
-# Two tapered strands around each of the 106 eleven-ring hair guides.
+# The enamel mark used to be a flat square suspended in front of the
+# chest. Sew a smaller patch to the actual cloth, matching its skinning.
+cloth = BVHTree.FromPolygons(positions, faces[0], all_triangles=True)
+faces[2] = [tri for tri in faces[2] if not 1254 <= min(tri) <= 1257]
+for j in range(9):
+    for k in range(9):
+        x, y = .076+.0048*k, 1.381+.005*j
+        point, n, index, _ = cloth.ray_cast(Vector((x,y,.3)),Vector((0,0,-1)))
+        source = min(faces[0][index], key=lambda i: (point-positions[i]).length)
+        if n.z < 0:
+            n.negate()
+        i = vertex(point+.0012*n,n,(.516+.0585*k,.984-.0585*j),source)
+        if j and k:
+            faces[2].extend(((i-10,i-9,i),(i-10,i,i-1)))
+
+# Keep the 106 roots and their growth directions. Replace the rigid cones
+# with curved, tapered bundles and fine coils, with rounded tips. Parallel
+# transport keeps the cross sections from flipping around a tight bend.
+faces[1] = [tri for tri in faces[1] if not (1845 <= min(tri) < original)]
+groom_start = len(positions)
+
+
+def tube(path, radii, sides, source, offset):
+    side = None
+    for j, (point, radius) in enumerate(zip(path, radii)):
+        axis = (path[min(len(path)-1,j+1)]-path[max(0,j-1)]).normalized()
+        side = axis.orthogonal() if side is None else side
+        across = axis.cross(side).normalized()
+        side = across.cross(axis)
+        t = j/(len(path)-1)
+        for k in range(sides):
+            a = 2*pi*k/sides
+            n = side*cos(a)+across*sin(a)
+            p = point + n*radius*(1+.10*sin(2*a+7*t+offset))
+            vertex(p, n, (.12+.21*k/sides+.06*sin(offset+6*t), .797+.149*t), source)
+        if j:
+            connect_rings(faces[1], len(positions)-2*sides, sides)
+
+
 for k, start in enumerate(range(1845, original, 77)):
-    rings = [positions[i:i+7] for i in range(start, start+77, 7)]
-    centers = [sum(ring, Vector()) / 7 for ring in rings]
-    for j in range(1,10):
-        for side in range(7):
-            i = start+j*7+side
-            positions[i] = positions[i]*.56 + (positions[i-7]+positions[i+7])*.22
-    for strand in range(2):
-        first = len(positions)
-        for j, center in enumerate(centers):
-            axis = (centers[min(j+1,10)]-centers[max(j-1,0)]).normalized()
-            u = (rings[j][0] - center).normalized()
-            v = axis.cross(u).normalized()
-            theta = k*2.4 + strand*pi + j*(.91+.25*sin(k))
-            radius = (rings[j][0]-center).length * 1.08 + .0017*sin(pi*j/10)
-            point = center + radius*(u*cos(theta)+v*sin(theta))
-            for side in range(3):
-                angle = side*2*pi/3
-                n = (u*cos(angle)+v*sin(angle)).normalized()
-                positions.append(point+n*(.00135-.0001*j))
-                normals.append(n)
-                uv.append(uv[start+j*7+side])
-                joints.append(joints[start])
-                weights.append(weights[start])
-                if j:
-                    a = first+(j-1)*3+side
-                    b = first+(j-1)*3+(side+1)%3
-                    faces[1].extend(((a,b,b+3),(a,b+3,a+3)))
+    root = sum(positions[start:start+7], Vector())/7
+    tip = sum(positions[start+70:start+77], Vector())/7
+    phase = k*2.39996
+    axis = (tip-root).normalized()
+    u = axis.orthogonal().normalized()
+    v = axis.cross(u)
+    # Shorter at the temples. Let the far end curl back towards the scalp.
+    reach = (tip-root).length * (.68+.126*sin(phase*3.5))
+    def strand(t, strand_id):
+        a = phase + t*(6.7+1.6*cos(k))
+        sweep = u*cos(a)+v*sin(a)
+        center = root + axis*(reach*(1-(1-t)**1.55)-.006*t**8-.004)
+        center += (.005+.003*t)*sweep + Vector((0,-.005*t*t,0))
+        if strand_id:
+            theta = a + strand_id*1.57 + (6+2.5*sin(k+strand_id))*t
+            center += (.008+.0035*sin(phase+strand_id+8*t))*(u*cos(theta)+v*sin(theta))
+        return center
+
+    for lock in range(5):
+        length = 15 if lock == 0 else 17
+        path, radii = [], []
+        for j in range(length):
+            t = j/(length-1)
+            path.append(strand(t, lock))
+            width = .0093 if not lock else (.0027 if lock < 3 else .00135)
+            radii.append(width*(1+.13*cos(phase+13*t))*(1-.31*t-.66*t**9))
+        tube(path, radii, 6 if not lock else 3, start, phase+lock)
+groom_end = len(positions)
 
 # Grow new hands. The palm is a rounded box from the wrist (inside the
 # sleeve) to a domed knuckle line, with a thenar pad and knuckle bumps. Each
@@ -610,6 +781,40 @@ for height in (.97, 1.077, 1.18, 1.28):
                 a, b = first+(ring-1)*12+k, first+(ring-1)*12+(k+1)%12
                 faces[2].extend(((a,b,b+12),(a,b+12,a+12)))
 
+# Compact the old guide points, discarded fingers and eyeglass templates.
+# Preserve the shared stream so neither the draw count nor the rig changes.
+used = sorted(set(i for tris in faces for tri in tris for i in tri))
+remap = {old: new for new,old in enumerate(used)}
+positions, normals, uv, joints, weights = ([attr[i] for i in used]
+    for attr in (positions, normals, uv, joints, weights))
+faces = [[tuple(remap[i] for i in tri) for tri in tris] for tris in faces]
+
+# Local visibility in bind space. Short rays catch the space below the
+# chin, the roots and the turned collar without baking in a light direction.
+# Skip the transparent lenses. Keep a floor on the occlusion: the pose moves.
+bvh = BVHTree.FromPolygons(positions, faces[0]+faces[1]+faces[2], all_triangles=True)
+samples = 32
+directions = [Vector((cos(j*2.39996)*((j+.5)/samples)**.5,
+                      sin(j*2.39996)*((j+.5)/samples)**.5,
+                      (1-(j+.5)/samples)**.5)) for j in range(samples)]
+colors = []
+for i, (p, n) in enumerate(zip(positions,normals)):
+    reach = .036 if groom_start <= used[i] < groom_end else .075
+    u = n.orthogonal().normalized()
+    v = n.cross(u)
+    total = 0.
+    for x, y, z in directions:
+        distance = bvh.ray_cast(p + n*.00045, u*x + v*y + n*z, reach)[3]
+        if distance is not None:
+            total += (1-distance/reach)**2
+    value = round(255*(1-.78*total/samples))
+    colors.append((value,value,value,255))
+for primitive in model['meshes'][0]['primitives']:
+    primitive['attributes']['COLOR_0'] = len(attributes)
+attributes.append(dict(bufferView=len(parts),componentType=5121,normalized=True,count=len(used),type='VEC4'))
+model["bufferViews"].append(dict(buffer=0,target=34962))
+parts.append(np.asarray(colors,dtype="u1").tobytes())
+
 assert len(positions) < 65536
 for i,n in enumerate(normals):
     if n.length < .5:
@@ -633,7 +838,7 @@ for i, triangles in enumerate(faces):
     attributes[6+i]["count"] = 3*len(triangles)
 for view in model["bufferViews"][:5]:
     view["target"] = 34962
-for view in model["bufferViews"][10:]:
+for view in model["bufferViews"][10:14]:
     view["target"] = 34963
 
 binary = bytearray()
