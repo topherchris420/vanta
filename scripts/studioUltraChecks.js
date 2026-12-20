@@ -126,6 +126,27 @@ const capture = (page) =>
     // visitor enters once Ultra has taken over.
     await page.waitForFunction(() => !!window.__vantaStudio, null, { timeout: 300000 });
     await until(() => page.evaluate(() => window.__vantaStudio.debug().ultra?.active === true), "Ultra starts", 420000);
+    // A WebGPU device stays alive across the WebGL portrait cut, including
+    // when the light changes. Never draw the Archive over the sitter.
+    const webgl = page.locator('canvas[data-painted]:not([data-engine="obscura"])');
+    const obscura = page.locator('canvas[data-engine="obscura"]:visible');
+    const devices = () => page.evaluate(() => window.__gpuDevices.length);
+    const initialDevices = await devices();
+    await page.getByRole("button", { name: "Artist portrait" }).click();
+    await webgl.waitFor({ state: "visible" });
+    assert.equal(await obscura.count(), 0);
+    const nightSwitch = page.getByRole("button", { name: "After dark", exact: true });
+    await nightSwitch.click();
+    await page.waitForFunction(() => window.__vantaStudio.debug().night === 1);
+    assert.ok(await webgl.isVisible());
+    await nightSwitch.click();
+    await page.waitForFunction(() => window.__vantaStudio.debug().night === 0);
+    await page.keyboard.press("Escape");
+    await obscura.waitFor();
+    assert.equal(await webgl.isVisible(), false);
+    assert.equal(await devices(), initialDevices);
+    assert.equal(await page.evaluate(() => window.__vantaStudio.getTier()), "ultra");
+    console.log("ok live portrait in both light settings and return to the same Ultra device");
     await enter(page);
     assert.equal(await page.evaluate(() => window.__vantaStudio.getTier()), "ultra");
     assert.ok((await graphicsOptions(page)).includes("ultra"));
