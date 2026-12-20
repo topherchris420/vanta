@@ -65,7 +65,12 @@ export default function ChimeStage({ channels, worksById, soundEnabled, soundAva
             <button type="button" aria-pressed={!archive} onClick={() => setArchive(false)}>Chimes</button>
             <button type="button" aria-pressed={archive} onClick={() => setArchive(true)}>Archive</button>
           </div>
-        ) : <a href="/research">Research atlas ↗</a>}
+        ) : (
+          <a className={styles.atlasLink} href="/research">
+            <span aria-hidden="true" style={{ backgroundImage: 'url("/event-horizon.webp")' }} />
+            Research atlas ↗
+          </a>
+        )}
         <span>{archive ? "Event Horizon" : "Deus sive Natura"}</span>
       </div>
       {archive ? <div className={styles.archive}>{children}</div> : (

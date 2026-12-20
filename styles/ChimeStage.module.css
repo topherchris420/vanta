@@ -42,6 +42,8 @@
   background: linear-gradient(105deg, #152122, #0b1214);
 }
 
+.atlasLink { display: flex; align-items: center; gap: .45rem; min-height: 2.75rem; }
+.atlasLink span { width: clamp(2rem, 10cqw, 4.5rem); height: 2.6rem; background: center / contain no-repeat; }
 .toolbar > div { display: flex; gap: clamp(.8rem, 4cqw, 2rem); }
 .toolbar button, .foot button { min-height: 3.25rem; text-transform: inherit; letter-spacing: inherit; }
 .toolbar button[aria-pressed="true"] { box-shadow: inset 0 -2px var(--amber); color: #ffe3ab; }
