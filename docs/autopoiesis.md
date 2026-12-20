@@ -114,3 +114,7 @@ Use new filenames. The checked-in image defines this edition because canvas and 
 ## Credits
 
 Christopher Woodyard supplied the direction, pictures, texts, listening material and the existing Vanta practice. The earlier SkyDive residency supplied the first seven study numbers and the opening contour. Codex authored these interpretations, both new scores, the SuperCollider instruments, the drawings, the three reversible lines on the paper, the gallery, the camera score, the tests and this account. A visitor determines the cuts, marks and route through the work. The earlier papers and recordings remain separate. The historical references imply no participation or endorsement.
+
+## Study IX on film
+
+[A Walk for Two Cards](/autopoiesis#ix-film) runs for 72 seconds. Opening it pauses the instrument and keeps the current pair in memory. The public 720p H.264 copy carries the original AAC packets. The full master stays outside the site. Codex prepared the web edition, English sound captions and film description.

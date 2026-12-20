@@ -112,6 +112,7 @@ export default function Screening({ film, ready, issue, receive, unsaved }) {
             <p>From Christopher Woodyard’s drawings, poetry and recordings. Codex wrote the new prints, score and camera movement. The simulated instrument was rendered in Higgsfield. Vers3Dynamics, 2026.</p>
           </div>
         </details>
+        {film.other && <div className={cut.reel}><a href={film.other}>IX · A Walk for Two Cards ↗</a></div>}
       </div>
     </section>
   );

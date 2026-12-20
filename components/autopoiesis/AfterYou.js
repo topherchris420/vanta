@@ -6,6 +6,7 @@ import pair from "../../lib/autopoiesis/pair";
 import resonance from "../../lib/autopoiesis/resonance";
 import { download, usePlayer } from "./player";
 import { Transport, SaveTake, StudyName } from "./shared";
+import CardFilm from "./CardFilm";
 import Room from "./Room";
 import Cards from "./Cards";
 import Photograph from "./Photograph";
@@ -57,7 +58,7 @@ function exportSide(sheet, filename) {
   }, "image/png");
 }
 
-export default function AfterYou({ assets, drawer }) {
+export default function AfterYou({ assets, drawer, screening }) {
   const plate = useRef(null);
   const photo = useRef(null);
   const file = useRef(null);
@@ -134,6 +135,14 @@ export default function AfterYou({ assets, drawer }) {
       refresh();
     },
   });
+
+  const pause = player.pause;
+  useEffect(() => {
+    if (screening) {
+      pause();
+      setExpanded(false);
+    }
+  }, [screening, pause]);
 
   function install(image, imported, corrected = false) {
     const pixels = corrected ? image : photograph(image);
@@ -308,7 +317,9 @@ export default function AfterYou({ assets, drawer }) {
       : "Touch a fold to give away its note. Turn the sheet to hear what the next listener receives.";
 
   return (
-    <section className={styles.work} aria-label="After You">
+    <>
+    {screening && <CardFilm />}
+    <section className={styles.work} aria-label="After You" style={screening ? { display: "none" } : undefined}>
       <div className={styles.image}>
         <div className={styles.square} role="group" aria-label="Ten playable folds. Use the arrow keys to move between them.">
           <img ref={photo} className={styles.plate} src={assets.image} width="1800" height="1800"
@@ -380,6 +391,7 @@ export default function AfterYou({ assets, drawer }) {
           <input type="file" accept="image/png,image/jpeg,image/webp" ref={file}
             hidden onChange={openFile} aria-label="Open a score or picture" />
           <SaveTake player={player} title="After You" />
+          {assets.walk && <a href="#ix-film">Watch film ↗</a>}
         </div>
         <div className={styles.status} role="status">{status}</div>
         {ready && active > 0 && active < 10 && (
@@ -441,5 +453,6 @@ export default function AfterYou({ assets, drawer }) {
         sideLabel={together ? "Duet" : sideLabel} active={active} ink={ink}
       />}
     </section>
+    </>
   );
 }

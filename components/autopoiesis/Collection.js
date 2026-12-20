@@ -5,7 +5,9 @@ import Consonants from "./Consonants";
 import styles from "../../styles/Autopoiesis.module.css";
 
 const studio = {
+  walk: true,
   film: {
+    other: "#ix-film",
     movie: "/autopoiesis/between-two-ears.mp4",
     poster: "/autopoiesis/between-two-ears.webp",
     sound: "/autopoiesis/between-two-ears.m4a",
@@ -26,7 +28,7 @@ export default function Collection({ assets = studio, initial = "ix" }) {
   useEffect(() => {
     const select = (event) => {
       const hash = location.hash.toLowerCase();
-      const current = ["#viii", "#ix", "#x", "#x-film"].includes(hash);
+      const current = ["#viii", "#ix", "#ix-film", "#x", "#x-film"].includes(hash);
       setStudy(current ? hash.slice(1) : initial);
       if (event && current) window.scrollTo(0, 0);
     };
@@ -41,10 +43,10 @@ export default function Collection({ assets = studio, initial = "ix" }) {
       <nav className={styles.studies} aria-label="Autopoiesis studies">
         <span>Studies in Recursive Expression</span>
         <a href="#viii" aria-current={earlier ? "true" : undefined}><b>VIII</b> Borrowed Consonants</a>
-        <a href="#ix" aria-current={study === "ix" ? "true" : undefined}><b>IX</b> After You</a>
+        <a href="#ix" aria-current={study === "ix" || study === "ix-film" ? "true" : undefined}><b>IX</b> After You</a>
         <a href="#x" aria-current={fifth ? "true" : undefined}><b>X</b> The Fifth String</a>
       </nav>
-      {fifth ? <FifthString assets={assets} drawer={drawer} screening={screening} /> : earlier ? <Consonants assets={assets} loan={drawer.current.loan} /> : <AfterYou assets={assets} drawer={drawer} />}
+      {fifth ? <FifthString assets={assets} drawer={drawer} screening={screening} /> : earlier ? <Consonants assets={assets} loan={drawer.current.loan} /> : <AfterYou assets={assets} drawer={drawer} screening={study === "ix-film" && assets.walk} />}
       <noscript>The print can be viewed here. Playing the studies and passing a fold require JavaScript.</noscript>
       <section className={styles.colophon} aria-label="About the collaboration">
         <div>
