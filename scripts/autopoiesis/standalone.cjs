@@ -10,6 +10,14 @@ const file = (p) => fs.readFileSync(path.resolve(root, p));
 const uri = (p, type) => "data:" + type + ";base64," + file(p).toString("base64");
 const initial = process.argv[3] === "x" ? "x" : "ix";
 const assets = {
+  // The screening master may sit beside the HTML. The soundtrack is
+  // embedded so its five readings still work without the companion movie.
+  film: initial === "x" ? {
+    movie: "./Between%20Two%20Ears.mp4",
+    poster: uri("public/autopoiesis/between-two-ears.webp", "image/webp"),
+    sound: uri("public/autopoiesis/between-two-ears.m4a", "audio/mp4"),
+    captions: uri("public/autopoiesis/between-two-ears.vtt", "text/vtt"),
+  } : null,
   Rosin: uri("public/autopoiesis/Rosin.wav", "audio/wav"),
   prints: [1,2,3,4,5].map(n => uri("public/autopoiesis/string-" + n + ".webp", "image/webp")),
   image: uri("public/autopoiesis/after-you.webp", "image/webp"),

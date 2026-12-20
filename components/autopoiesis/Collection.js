@@ -5,6 +5,12 @@ import Consonants from "./Consonants";
 import styles from "../../styles/Autopoiesis.module.css";
 
 const studio = {
+  film: {
+    movie: "/autopoiesis/between-two-ears.mp4",
+    poster: "/autopoiesis/between-two-ears.webp",
+    sound: "/autopoiesis/between-two-ears.m4a",
+    captions: "/autopoiesis/between-two-ears.vtt",
+  },
   Rosin: "/autopoiesis/Rosin.wav",
   prints: [1,2,3,4,5].map(n => "/autopoiesis/string-" + n + ".webp"),
   image: "/autopoiesis/after-you.webp", Mouth: "/autopoiesis/Mouth.wav", Petiole: "/autopoiesis/Petiole.wav",
@@ -13,12 +19,14 @@ const studio = {
 export default function Collection({ assets = studio, initial = "ix" }) {
   const [study, setStudy] = useState(initial);
   const earlier = study === "viii";
+  const screening = study === "x-film" && Boolean(assets.film);
+  const fifth = study === "x" || study === "x-film";
   // Keep the scores while changing studies in this tab.
   const drawer = useRef({ pair: null, loan: null, string: null });
   useEffect(() => {
     const select = (event) => {
       const hash = location.hash.toLowerCase();
-      const current = ["#viii", "#ix", "#x"].includes(hash);
+      const current = ["#viii", "#ix", "#x", "#x-film"].includes(hash);
       setStudy(current ? hash.slice(1) : initial);
       if (event && current) window.scrollTo(0, 0);
     };
@@ -34,9 +42,9 @@ export default function Collection({ assets = studio, initial = "ix" }) {
         <span>Studies in Recursive Expression</span>
         <a href="#viii" aria-current={earlier ? "true" : undefined}><b>VIII</b> Borrowed Consonants</a>
         <a href="#ix" aria-current={study === "ix" ? "true" : undefined}><b>IX</b> After You</a>
-        <a href="#x" aria-current={study === "x" ? "true" : undefined}><b>X</b> The Fifth String</a>
+        <a href="#x" aria-current={fifth ? "true" : undefined}><b>X</b> The Fifth String</a>
       </nav>
-      {study === "x" ? <FifthString assets={assets} drawer={drawer} /> : earlier ? <Consonants assets={assets} loan={drawer.current.loan} /> : <AfterYou assets={assets} drawer={drawer} />}
+      {fifth ? <FifthString assets={assets} drawer={drawer} screening={screening} /> : earlier ? <Consonants assets={assets} loan={drawer.current.loan} /> : <AfterYou assets={assets} drawer={drawer} />}
       <noscript>The print can be viewed here. Playing the studies and passing a fold require JavaScript.</noscript>
       <section className={styles.colophon} aria-label="About the collaboration">
         <div>
@@ -44,7 +52,7 @@ export default function Collection({ assets = studio, initial = "ix" }) {
           <p>Studies in Recursive Expression</p>
           <span>Vers3Dynamics · 2026</span>
         </div>
-        {study === "x" ? (
+        {fifth ? (
           <div>
             <p>In the fourth slide of <a href="https://www.instagram.com/ciao_chris/p/CDtfRzehv4X/">language</a>,
               Christopher Woodyard imagines a cello with an invisible fifth string. One slide later an idea slips through

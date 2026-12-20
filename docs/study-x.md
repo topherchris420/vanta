@@ -1,5 +1,23 @@
 # The Fifth String
 
+## Between Two Ears · a screening that can be played
+
+[Watch or read the film](https://mitpress.vercel.app/autopoiesis#x-film). This is a camera performance of Study X, rendered in Higgsfield. The hanging instrument is a computer simulation. Its five faces carry four hundred strips of paper. The two channels together bend a strip. The difference between them controls the duration of its turn. The red thread follows the vertical centre of the recovered ink. At 1:08 the shutters open wide enough to see two previous pages facing one another.
+
+**Stop at 1:09.** Choose **Read to 1:09**. When the instrument comes back, the fourth print ends in the middle of a word. Choose **Draw a part**. Continue the line across the empty space, then listen. The performance begins on page I. You can also read the whole film without playing it. Returning without a reading preserves a paused take.
+
+The 720p exhibition copy and the 1080p master carry identical AAC audio packets, as does the 3.8 MB audio-only copy. The reader downloads that smaller copy when asked, decodes both channels at 48 kHz and projects their difference onto the same two phases as the WAV reader. It uses no reference picture. In one measurement against the public WAV, the mean absolute difference across the 64,000 ink values before clipping was 0.022 on a scale of 0 to 1. Individual values departed by much more. The errors are a new impression. They belong to this particular encoding. The stricter WAV reader still expects an untouched stereo take.
+
+The [camera and paper](../scripts/autopoiesis/screening/film.cpp), [performance](../scripts/autopoiesis/screening/play.cjs), [caption score](../public/autopoiesis/between-two-ears.vtt) and [soundtrack reader](../lib/autopoiesis/soundtrack.js) are editable. The master was rendered on Linux in the Higgsfield media environment. To re-stage it locally, use a little-endian machine with Python 3, Pillow with WebP, Node 22, a C++17 compiler named g++ and FFmpeg with libx264, WebP and AAC. The first command needs only Python, Pillow and Node. Give each render a new destination. The last command replaces the screening files in your working copy and checks audio packet identity. Append `--check` for verification only.
+
+```sh
+python scripts/autopoiesis/screening/render.py --proof --dest proof
+python scripts/autopoiesis/screening/render.py --jobs 2 --dest cinema
+node scripts/autopoiesis/screening/edition.cjs "cinema/Between Two Ears.mp4"
+```
+
+For the single-file edition, keep the master named `Between Two Ears.mp4` next to the HTML for moving pictures. The audio and all five readings are embedded. If the movie is missing, you can still play the soundtrack and read the prints.
+
 Autopoiesis · Study X · Vers3Dynamics · 20 December 2026
 
 [Play on Vanta](https://mitpress.vercel.app/autopoiesis#x) · [Earlier studies](autopoiesis.md)

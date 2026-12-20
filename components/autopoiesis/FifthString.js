@@ -6,6 +6,7 @@ import writing from "../../lib/autopoiesis/byHand";
 import monitor from "../../lib/autopoiesis/listening";
 import proof from "../../lib/autopoiesis/movingProof";
 import { usePlayer, download } from "./player";
+import Screening from "./Screening";
 import { StudyName, Transport, SaveTake, Listen } from "./shared";
 import styles from "../../styles/Autopoiesis.module.css";
 import cut from "../../styles/FifthString.module.css";
@@ -45,7 +46,7 @@ function save(canvas, name) {
   canvas.toBlob((b) => b && download(b, name+".png"), "image/png");
 }
 
-export default function FifthString({ assets, drawer }) {
+export default function FifthString({ assets, drawer, screening }) {
   const face = useRef(null), desk = useRef(null), file = useRef(null), button = useRef(null);
   const plain = useRef(false), hand = useRef(home), ears = useRef(0);
   const run = useRef(null), at = useRef(0);
@@ -182,6 +183,14 @@ export default function FifthString({ assets, drawer }) {
       setMessage("Five impressions in the stereo take. Save it or play the prints it left.");
     },
   });
+  const pause = player.pause;
+  useEffect(() => {
+    if (!screening) return;
+    pause();
+    if (pen.current) silence();
+    setWide(false);
+  }, [screening, pause, silence]);
+
   const playing = player.state==="running";
   const busy = playing || player.state==="loading";
   const locked = busy || player.state==="paused" || reading;
@@ -290,6 +299,16 @@ export default function FifthString({ assets, drawer }) {
     }
   }
 
+  function takeFilm({ pages, count }) {
+    const next = originals.current.slice();
+    pages.forEach((ink,i) => { next[i] = fromInk(ink); });
+    const last = count < COUNT ? pages.length - 1 : 0;
+    put(next, last, count === COUNT ?
+      "Five pages read from the film’s music. Draw a part or listen to the new score." :
+      "Read "+pages.length+" of 5 pages from the film. Draw into the silence. Listen starts on page I.");
+    location.hash = "x";
+  }
+
   function replay() {
     const next = run.current.proofs.map(p=>fromInk(p.ink));
     put(next,0,"These are the five prints the music made. Listen again to pass them on.");
@@ -380,7 +399,13 @@ export default function FifthString({ assets, drawer }) {
   );
 
   return (
-    <section className={styles.work+" "+cut.stage} aria-label="The Fifth String">
+    <>
+    {screening && (
+      <Screening film={assets.film} receive={takeFilm} ready={loaded && !reading} issue={issue}
+        unsaved={returning || locked || wave || draft.current.some(row => row.some(Boolean))} />
+    )}
+    <section className={styles.work+" "+cut.stage} aria-label="The Fifth String"
+      style={screening ? { display: "none" } : undefined}>
       <div className={wide ? cut.cinema : cut.desk} ref={desk}
         role={wide?"dialog":undefined} aria-modal={wide?true:undefined} aria-label={wide?"Full print":undefined}>
         <div className={cut.paper} data-drawing={drawing || undefined}>
@@ -434,6 +459,7 @@ export default function FifthString({ assets, drawer }) {
           <button type="button" disabled={!loaded} onClick={savePage}>Save print ↓</button>
           <SaveTake player={player} title="The Fifth String" />
           <button type="button" disabled={!loaded || busy || reading} onClick={()=>file.current.click()}>Open WAV or picture</button>
+          {assets.film && <a className={cut.film} href="#x-film">Watch film ↗</a>}
           <input hidden type="file" ref={file} accept=".wav,audio/wav,image/jpeg,image/png,image/webp" aria-label="Open Study X take or picture" onChange={open} />
         </div>
         {wave && <button type="button" className={cut.back} onClick={replay}>Use the five returns as a new score →</button>}
@@ -454,5 +480,6 @@ export default function FifthString({ assets, drawer }) {
         </details>
       </div>
     </section>
+    </>
   );
 }
