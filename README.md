@@ -27,6 +27,8 @@ Two notes become a print. Change one, then reopen the original PNG and hear the 
   </picture>
 </a>
 
+**Take a seat.** Open **Map → Window seat** to sit beside the lake. Choose **After dark** to see the moon between the peaks. Press <kbd>Esc</kbd> or tap **Stand up** when you're ready to walk again.
+
 **Try one note.** In the Hall, press <kbd>3</kbd> or tap **E4**. Watch the Workbench’s note travel across the monitor and trace a shape on the floor. The studio starts silent. Turn on **Sound** and play it again. You can also explore every room through the text index.
 
 <details>

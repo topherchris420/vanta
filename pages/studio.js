@@ -398,15 +398,17 @@ export default function Studio({ documents, notes }) {
       if (panelId) releaseInstrument(objectsById.get(panelId));
       setPanelId(null);
       setTourIndex(null);
-      setMode("walk");
+      const seated = roomId === "window-seat";
+      setMode(seated ? "seated" : "walk");
       setOverlays((current) => ({ ...current, map: false }));
       mainRef.current?.focus({ preventScroll: true });
       const room = zonesById.get(roomId);
-      announce(`Walking to ${room?.name ?? roomId}.`);
+      announce(seated ? "Window seat. Press Escape to stand up." : `Walking to ${room?.name ?? roomId}.`);
       const scene = api();
       if (scene) {
         flashCut();
-        scene.goto(roomId);
+        if (seated) scene.focus("north-window", { seated: true });
+        else scene.goto(roomId);
       }
     },
     [desktop, panelId, objectsById, zonesById, releaseInstrument, announce, live, flashCut]
@@ -703,7 +705,7 @@ export default function Studio({ documents, notes }) {
       if (event.key === "Escape") {
         if (overlays.help || overlays.found) {
           setOverlays((current) => ({ ...current, help: false, found: false }));
-        } else if (panelId) {
+        } else if (panelId || mode === "seated") {
           closePanel();
         } else if (tourIndex !== null) {
           endTour();
@@ -739,7 +741,7 @@ export default function Studio({ documents, notes }) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [desktop, overlays, panelId, tourIndex, canWalk, target, live, fallback, closePanel, closeIndex, endTour, openObject, selectOverlay, mobileAvailable, playMobile, changeView, avatarView]);
+  }, [desktop, overlays, panelId, tourIndex, mode, canWalk, target, live, fallback, closePanel, closeIndex, endTour, openObject, selectOverlay, mobileAvailable, playMobile, changeView, avatarView]);
 
   const stageEvents = {
     onReady: (scene) => {
@@ -757,6 +759,7 @@ export default function Studio({ documents, notes }) {
     onFailure: () => {
       pressEntryWaitingForScene.current = false;
       setOverlays(current => ({ ...current, map: false }));
+      setMode(current => current === "seated" ? "walk" : current);
       setWebgl("fallback");
       setApiReady(false);
       announce("The 3D studio is unavailable here, so it is shown as a text index.");
@@ -901,7 +904,17 @@ export default function Studio({ documents, notes }) {
           />
         )}
 
-        {phase === "studio" && (
+        {phase === "studio" && mode === "seated" && live && (
+          <div className={styles.windowSeat} role="group" aria-label="Window seat">
+            {lightControl}
+            {soundControl}
+            <button autoFocus type="button" onClick={closePanel} className={styles.hudButton} aria-keyshortcuts="Escape">
+              Stand up
+            </button>
+          </div>
+        )}
+
+        {phase === "studio" && (mode !== "seated" || !live) && (
           <StudioHud
             zone={zone}
             chord={chord}

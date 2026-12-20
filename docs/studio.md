@@ -15,6 +15,15 @@ The switch returns you to afternoon light without moving you.
 look around, or press **L** for free mouse look and **Esc** to release the pointer.
 **M** opens the map. **V** or the eye switches to the view over Chrisw’s shoulder.
 
+Choose **Map → Window seat** for a quiet view from the armchair in the Archive.
+The camera settles at sitting height and only the light, sound and **Stand up**
+controls remain. Press **Esc** or choose **Stand up** to return to the Archive.
+Sitting down leaves your sound preference alone.
+
+| Afternoon | After dark |
+| --- | --- |
+| ![Soft sunlight on the lake below two snow-capped peaks](screenshots/studio/window-seat.webp) | ![The moon and the lights of the far shore reflected in the lake](screenshots/studio/window-seat-night.webp) |
+
 To see indirect light at work, visit the Library and switch on the reading lamp.
 Press **G** while walking or use **Help → Diffuse lighting** to switch between **Global illumination** and
 **Direct only** while looking at the nearby wall. Reflections stay on in both modes.
@@ -241,11 +250,13 @@ The studio is a creative loft in the last hour of afternoon light.
   detail at a fixed scale in metres. Separate roughness maps control the finish on wood.
   The walnut grain follows long rails and vertical stiles. Woven seats and the pleated
   linen at the window have a fine normal map and a soft grazing highlight.
-- **Windows.** The sun in the Lakes panorama sits 8.44° above the horizon.
+- **Windows.** The afternoon sun sits 8.44° above the horizon.
   The shader adds a bright 0.53° solar disc in the direction that sets the
   shadows. Below the horizon the view ray meets a lake plane. Three scales of
   ripples steer the reflection, and a Fresnel term makes the water more
-  reflective at grazing angles. The waves stay still under reduced motion.
+  reflective at grazing angles. Reduced motion holds the waves, curtains and leaves still.
+  The north window glass uses the room probe for reflections so the archive's
+  point light doesn't cast an isolated green spot across the distant mountains.
 - **Light sources.** The sun, long and gold, laying the window grids across the floor and
   up the archive bay's east wall; recessed downlights, the ones near a wall throwing a
   scallop down the plaster; a spun charcoal-and-brass dome pendant in each room; a
@@ -461,6 +472,15 @@ they do on High.
 
 ## Scenery credits
 
+The visible mountain range is an original landscape. Run
+`node scripts/renderStudioRange.cjs` after `npm ci` to rebuild
+`public/materials/studio/alpine-lake.webp`. The script samples a seeded height
+field from the lake outward and shades each visible slope. The 4096 × 768
+strip covers 360° of azimuth and 67.5° above the water. Alpha distinguishes
+land (128) from sky (255) so the same skyline can be lit two ways. Preserve
+that channel when re-encoding the texture. The terrace, grasses, maples and
+window frames are geometry. The distant shore stays at infinity.
+
 The following [CC0 assets from Poly Haven](https://polyhaven.com/license) are served from
 `public/materials/studio/`. The panorama was tone-mapped from HDR, the plaster tinted,
 and the maps resized for the web.
@@ -471,7 +491,7 @@ and the maps resized for the web.
 | Walnut joinery | [Walnut Veneer](https://polyhaven.com/a/walnut_veneer) |
 | Plaster | [Plastered Wall 04](https://polyhaven.com/a/plastered_wall_04) |
 | Textile weave | [Fabric Pattern 07](https://polyhaven.com/a/fabric_pattern_07) |
-| View through the windows | [Lakes](https://polyhaven.com/a/lakes) |
+| Environment for the offline daylight bake | [Lakes](https://polyhaven.com/a/lakes) |
 | Leather surface grain and finish | [Leather Red 02](https://polyhaven.com/a/leather_red_02) |
 
 The three rug images are public-domain collection photographs released through
