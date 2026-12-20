@@ -88,8 +88,18 @@ const base = (process.argv[2] || "http://localhost:3000").replace(/\/$/, "");
     await page.keyboard.press("l");
     await page.waitForFunction(() => document.pointerLockElement === document.querySelector("[data-studio-canvas]"));
     await firstPerson.waitFor({ state: "hidden" });
-    await page.mouse.move(530, 320);
-    await page.waitForFunction((yaw) => window.__vantaStudio.getPose().yaw < yaw - 0.05, before.yaw);
+    // Headless Chromium recentres absolute pointer moves at (0,0) under
+    // pointer lock, producing equal and opposite deltas. Send the relative
+    // movement the locked browser exposes, after its initial warp settles.
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    const locked = await pose();
+    const move = dx => page.evaluate(dx => {
+      document.pointerLockElement.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, movementX: dx }));
+    }, dx);
+    await move(70);
+    await page.waitForFunction(yaw => window.__vantaStudio.getPose().yaw < yaw - .05, locked.yaw);
+    await move(-70);
+    await page.waitForFunction(yaw => Math.abs(window.__vantaStudio.getPose().yaw - yaw) < .001, locked.yaw);
     await page.keyboard.press("m");
     await page.getByRole("dialog", { name: "Choose a room" }).waitFor();
     await page.waitForFunction(() => !document.pointerLockElement);

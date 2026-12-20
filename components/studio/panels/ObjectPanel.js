@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import styles from "../../../styles/Studio.module.css";
+import Sculpture from "./Sculpture";
 import CompassStudy from "./CompassStudy";
 import OutOfFrame from "./OutOfFrame";
 import ItalianFigure from "./ItalianFigure";
@@ -99,6 +100,9 @@ export default function ObjectPanel({ object, zone, practice, content, state, ac
     case "channel":
       body = <CollectionPanel {...props} />;
       break;
+    case "sculpture":
+      body = <Sculpture {...props} />;
+      break;
     case "artwork":
       body = <ArtworkPanel {...props} />;
       break;
@@ -142,7 +146,7 @@ export default function ObjectPanel({ object, zone, practice, content, state, ac
           <span aria-hidden="true">×</span>
         </button>
       </header>
-      <div className={styles.panelBody}>{body}</div>
+      <div key={object.id} className={styles.panelBody}>{body}</div>
       <footer className={styles.panelFoot}>
         <button type="button" className={styles.textButton} onClick={actions.close}>
           <span aria-hidden="true">←</span> Back to the studio

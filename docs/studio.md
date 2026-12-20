@@ -32,6 +32,40 @@ note’s colour onto the desk. [How the lighting works](#light-transport)
 
 ![Chrisw in front of the Archive with five wave traces to the left and a rosette to the right.](screenshots/studio/after-dark-archive.webp)
 
+## The Gallery
+
+Walk through the east doorway or choose **Map → The Gallery**. Choose a sculpture,
+then drag sideways to turn it or up and down to change its shape. The two sliders
+do the same thing with the arrow keys. Each object keeps its settings during the
+visit. **Reset shape** restores the starting pose. You can move between a sculpture
+and the original artwork from either panel.
+
+![Four sculptures and the original works in the Gallery](screenshots/studio/gallery-sculptures.webp)
+
+The portrait carries the paint around 36 solid sections. Six red layers move
+across the face. Green Machine fans the cover into nine curved blades. Seven
+copper and brass rings take their arrangement from the 432 Hz still. These are
+new interpretations made for Vanta. The paintings and the original exhibition
+links remain on the walls.
+
+Open the folded print, or choose **Index → Play the experiment cabinet**.
+The same cabinet is available in the studio computer’s Experiments app.
+Choose a study to change the physical model. **Play here** opens the full work
+and **Back to sculpture** closes it. The cabinet includes all eight open experiments,
+The Returning Note and The Held Note. Autopoiesis has a separate entry for each score.
+
+| Score | Screening |
+| --- | --- |
+| Borrowed Consonants | What the Eye Owes |
+| After You | A Walk for Two Cards |
+| The Fifth String | Between Two Ears |
+
+The cabinet uses the original study and film pages, including their playback,
+captions and score controls. Only the selected page loads, after a visitor asks.
+The room stops drawing while the study is open. Closing it unloads that page, so
+save any work there first. Choose **Open separately** to keep the study open.
+The text index also works without the 3D scene.
+
 ## Play the Hall
 
 Tap the enamel shapes above the desk, use the five note buttons, or press **1** through
@@ -472,6 +506,11 @@ they do on High.
 
 ## Scenery credits
 
+The folded print uses a 600-pixel copy of `public/autopoiesis/after-you.webp`.
+The portrait and leaves reuse the same textures as the framed originals.
+The gallery geometry lives in `lib/studio/scene/sculptures.js`. The physical
+placements and study routes are in `lib/studio/gallery.js`.
+
 The visible mountain range is an original landscape. Run
 `node scripts/renderStudioRange.cjs` after `npm ci` to rebuild
 `public/materials/studio/alpine-lake.webp`. The script samples a seeded height
@@ -555,6 +594,7 @@ node scripts/studioBrowserChecks.js http://localhost:3000 --reduced-motion
 node scripts/studioBrowserChecks.js http://localhost:3000 --mobile
 node scripts/studioEntryChecks.js http://localhost:3000
 node scripts/studioHallChecks.js http://localhost:3000
+node scripts/studioSculptureChecks.js http://localhost:3000
 node scripts/studioLightingChecks.js http://localhost:3000
 node scripts/studioExposureChecks.js
 node scripts/studioUltraChecks.js http://localhost:3000 ultra.png

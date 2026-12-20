@@ -14,6 +14,7 @@ import useStudioAudio from "../hooks/useStudioAudio";
 import useRecording from "../hooks/useRecording";
 import StudioLight from "../components/studio/StudioLight";
 import StudioIntro from "../components/studio/StudioIntro";
+import { SculptureDrag, StudyDialog } from "../components/studio/panels/Sculpture";
 import StudioHud from "../components/studio/StudioHud";
 import StudioIndex from "../components/studio/StudioIndex";
 import StudioMap from "../components/studio/StudioMap";
@@ -80,6 +81,8 @@ export default function Studio({ documents, notes }) {
   const [enterRequested, setEnterRequested] = useState(false);
   const [mode, setMode] = useState("walk");
   const [panelId, setPanelId] = useState(null);
+  const [sculptures, setSculptures] = useState({});
+  const [study, setStudy] = useState(null);
   const [desktop, setDesktop] = useState(null);
   const [tourIndex, setTourIndex] = useState(null);
   const [zone, setZone] = useState(() => zonesById.get("hall"));
@@ -264,8 +267,8 @@ export default function Studio({ documents, notes }) {
     api()?.setReducedMotion(env.reducedMotion);
   }, [env.reducedMotion, apiReady, live]);
   useEffect(() => {
-    api()?.setCovered(Boolean(desktop) || overlays.map);
-  }, [desktop, overlays.map, apiReady, live]);
+    api()?.setCovered(Boolean(desktop || study) || overlays.map);
+  }, [desktop, study, overlays.map, apiReady, live]);
 
   // An open panel takes the right of the screen, or the bottom on a phone;
   // the camera centres the object in what is left.
@@ -291,13 +294,13 @@ export default function Studio({ documents, notes }) {
 
   useEffect(() => {
     const sync = () => audio.setRoomTone({
-      on: roomTone && audio.soundEnabled && !recording.playing && !document.hidden,
+      on: !study && roomTone && audio.soundEnabled && !recording.playing && !document.hidden,
       spatial: live,
     });
     sync();
     document.addEventListener("visibilitychange", sync);
     return () => document.removeEventListener("visibilitychange", sync);
-  }, [roomTone, audio, recording.playing, live]);
+  }, [study, roomTone, audio, recording.playing, live]);
 
   // The listener follows the visitor, so placed sounds stay where they are.
   useEffect(() => {
@@ -537,6 +540,14 @@ export default function Studio({ documents, notes }) {
   };
   const actions = {
     close: closePanel,
+    adjustSculpture: (id, next) => {
+      setSculptures(current => ({ ...current, [id]: next }));
+      api()?.setSculpture(id, next);
+    },
+    playStudy: selected => {
+      recording.pause();
+      setStudy(selected);
+    },
     open: openObject,
     find,
     goto,
@@ -699,7 +710,7 @@ export default function Studio({ documents, notes }) {
 
   useEffect(() => {
     const onKeyDown = (event) => {
-      if (desktop || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (desktop || study || event.metaKey || event.ctrlKey || event.altKey) return;
       const typing = event.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName);
       if (overlays.map || event.defaultPrevented) return;
       if (event.key === "Escape") {
@@ -741,7 +752,7 @@ export default function Studio({ documents, notes }) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [desktop, overlays, panelId, tourIndex, mode, canWalk, target, live, fallback, closePanel, closeIndex, endTour, openObject, selectOverlay, mobileAvailable, playMobile, changeView, avatarView]);
+  }, [desktop, study, overlays, panelId, tourIndex, mode, canWalk, target, live, fallback, closePanel, closeIndex, endTour, openObject, selectOverlay, mobileAvailable, playMobile, changeView, avatarView]);
 
   const stageEvents = {
     onReady: (scene) => {
@@ -823,6 +834,7 @@ export default function Studio({ documents, notes }) {
   const panelObject = panelId ? objectsById.get(panelId) : null;
   const panelZone = panelObject ? zonesById.get(panelObject.room) : null;
   const panelState = {
+    sculpture: sculptures[panelId] ?? { turn: 0, amount: .32, form: "ix" },
     printIds: impression.ids,
     fallback,
     soundEnabled: audio.soundEnabled,
@@ -892,6 +904,9 @@ export default function Studio({ documents, notes }) {
         inert={desktop ? "" : undefined}
         aria-hidden={desktop ? "true" : undefined}
       >
+        {panelObject?.kind === "sculpture" && live && !overlayOpen && (
+          <SculptureDrag key={panelId} object={panelObject} current={panelState.sculpture} adjust={actions.adjustSculpture} />
+        )}
         {phase === "intro" && (
           <StudioIntro
             onEnter={enter}
@@ -942,6 +957,8 @@ export default function Studio({ documents, notes }) {
             apiRef={apiRef}
           />
         )}
+
+        {study && <StudyDialog study={study} close={() => setStudy(null)} />}
 
         <StudioIndex
           content={content}
