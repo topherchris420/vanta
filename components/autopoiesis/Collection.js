@@ -5,9 +5,11 @@ import Consonants from "./Consonants";
 import styles from "../../styles/Autopoiesis.module.css";
 
 const studio = {
+  eye: true,
   walk: true,
   film: {
     other: "#ix-film",
+    eye: "#viii-film",
     movie: "/autopoiesis/between-two-ears.mp4",
     poster: "/autopoiesis/between-two-ears.webp",
     sound: "/autopoiesis/between-two-ears.m4a",
@@ -20,7 +22,7 @@ const studio = {
 
 export default function Collection({ assets = studio, initial = "ix" }) {
   const [study, setStudy] = useState(initial);
-  const earlier = study === "viii";
+  const earlier = study === "viii" || study === "viii-film";
   const screening = study === "x-film" && Boolean(assets.film);
   const fifth = study === "x" || study === "x-film";
   // Keep the scores while changing studies in this tab.
@@ -28,7 +30,7 @@ export default function Collection({ assets = studio, initial = "ix" }) {
   useEffect(() => {
     const select = (event) => {
       const hash = location.hash.toLowerCase();
-      const current = ["#viii", "#ix", "#ix-film", "#x", "#x-film"].includes(hash);
+      const current = ["#viii", "#viii-film", "#ix", "#ix-film", "#x", "#x-film"].includes(hash);
       setStudy(current ? hash.slice(1) : initial);
       if (event && current) window.scrollTo(0, 0);
     };
@@ -46,7 +48,7 @@ export default function Collection({ assets = studio, initial = "ix" }) {
         <a href="#ix" aria-current={study === "ix" || study === "ix-film" ? "true" : undefined}><b>IX</b> After You</a>
         <a href="#x" aria-current={fifth ? "true" : undefined}><b>X</b> The Fifth String</a>
       </nav>
-      {fifth ? <FifthString assets={assets} drawer={drawer} screening={screening} /> : earlier ? <Consonants assets={assets} loan={drawer.current.loan} /> : <AfterYou assets={assets} drawer={drawer} screening={study === "ix-film" && assets.walk} />}
+      {fifth ? <FifthString assets={assets} drawer={drawer} screening={screening} /> : earlier ? <Consonants assets={assets} loan={drawer.current.loan} screening={study === "viii-film" && assets.eye} /> : <AfterYou assets={assets} drawer={drawer} screening={study === "ix-film" && assets.walk} />}
       <noscript>The print can be viewed here. Playing the studies and passing a fold require JavaScript.</noscript>
       <section className={styles.colophon} aria-label="About the collaboration">
         <div>

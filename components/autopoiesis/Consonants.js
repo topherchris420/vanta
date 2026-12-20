@@ -5,9 +5,10 @@ import strips from "../../lib/autopoiesis/strips.json";
 import proof from "../../lib/autopoiesis/impression.json";
 import { download, usePlayer } from "./player";
 import { StudyName, Transport, SaveTake } from "./shared";
+import EyeFilm from "./EyeFilm";
 import styles from "../../styles/Autopoiesis.module.css";
 
-export default function Consonants({ assets, loan }) {
+export default function Consonants({ assets, loan, screening }) {
   const paper = useRef(null);
   const withheld = useRef([]);
   const cut = useRef(0);
@@ -59,6 +60,11 @@ export default function Consonants({ assets, loan }) {
     if (player.state === "paused") draw(frame.current);
   }, [player.state]);
 
+  const pause = player.pause;
+  useEffect(() => {
+    if (screening) pause();
+  }, [screening, pause]);
+
   function adjust(value) {
     cut.current = value / 100;
     setGap(value);
@@ -92,8 +98,9 @@ export default function Consonants({ assets, loan }) {
     location.hash = "ix";
   }
 
-  return (
-    <section className={styles.work} aria-label="Borrowed Consonants">
+  // Keep the paper, slider and any ink caught for IX while the film is open.
+  const instrument = (
+    <section className={styles.work} aria-label="Borrowed Consonants" style={screening ? { display: "none" } : undefined}>
       <div className={styles.image}>
         <canvas
           ref={paper}
@@ -139,6 +146,7 @@ export default function Consonants({ assets, loan }) {
             if (blob) download(blob, "Borrowed-Consonants.png");
           })}>Save print ↓</button>}
           <SaveTake player={player} title="Borrowed Consonants" />
+          {assets.eye && <a href="#viii-film">Watch film ↗</a>}
         </div>
         {loan && (
           <div className={styles.loan}>
@@ -159,4 +167,5 @@ export default function Consonants({ assets, loan }) {
       </article>
     </section>
   );
+  return <>{instrument}{screening && <EyeFilm />}</>;
 }

@@ -118,3 +118,13 @@ Christopher Woodyard supplied the direction, pictures, texts, listening material
 ## Study IX on film
 
 [A Walk for Two Cards](/autopoiesis#ix-film) runs for 72 seconds. Opening it pauses the instrument and keeps the current pair in memory. The public 720p H.264 copy carries the original AAC packets. The full master stays outside the site. Codex prepared the web edition, English sound captions and film description.
+
+## Study VIII on film
+
+[What the Eye Owes](/autopoiesis#viii-film) runs for 90 seconds. In Christopher Woodyard’s impasto head, the red paint moves sideways across the eyes. In *Without a Name*, syllables give way to plucked notes. What if the sideways stroke could play the first instant of a note?
+
+At 0:30 each tooth and staple takes a horizontal strip from the film. The higher the pitch, the higher the cut. Twenty-five seconds later the same 26 attacks trade ears. Each restores its strip from the instant of removal, reflected across the screen. Several attacks share a frame. The reassembled picture never existed in a single exposure.
+
+Pause in either passage and choose the other button to move exactly 25 seconds without resuming. The film uses the untouched performance of VIII. Opening it pauses the live instrument, including a session holding gaps from IX.
+
+Christopher supplied the direction, portrait, *Green Machine* cover and musical references. SkyDive contributed the original five-note figure. Codex wrote the score, optical edit, shot directions and captions. Higgsfield rendered five silent shots with Seedance 2.6. The editing kit preserves these takes, the score data, the cut list and the assembly scripts.

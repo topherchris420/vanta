@@ -22,7 +22,10 @@ export default function CardFilm() {
           <summary>Film description</summary>
           <p id="walk-story">In a dark gallery, the camera moves toward two faces in red and blue. Bright folds come loose and scatter across the room. Two views of the portrait face each other like the halves of an open book. We move close enough to lose sight of the pair, then see both again.</p>
         </details>
-        <div className={cut.reel}><a href="#x-film">X · Between Two Ears ↗</a></div>
+        <div className={cut.reel}>
+          <a href="#viii-film">VIII · What the Eye Owes ↗</a>
+          <a href="#x-film">X · Between Two Ears ↗</a>
+        </div>
       </div>
     </section>
   );
