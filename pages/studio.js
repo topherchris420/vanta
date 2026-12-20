@@ -77,6 +77,7 @@ export default function Studio({ documents, notes }) {
   // Whether the browser can run Ultra (WebGPU with an adapter): null until known.
   const [webgpu, setWebgpu] = useState(null);
   const [tierChoice, setTierChoice] = useState("auto");
+  const [avatarReady, setAvatarReady] = useState(false);
   const [phase, setPhase] = useState("intro");
   const [enterRequested, setEnterRequested] = useState(false);
   const [mode, setMode] = useState("walk");
@@ -755,6 +756,7 @@ export default function Studio({ documents, notes }) {
   }, [desktop, study, overlays, panelId, tourIndex, mode, canWalk, target, live, fallback, closePanel, closeIndex, endTour, openObject, selectOverlay, mobileAvailable, playMobile, changeView, avatarView]);
 
   const stageEvents = {
+    onAvatarReady: () => setAvatarReady(true),
     onReady: (scene) => {
       scene.setAvatarView(avatarView);
       if (pressEntryWaitingForScene.current) {
@@ -768,6 +770,7 @@ export default function Studio({ documents, notes }) {
       if (/[?&]inspect\b/.test(window.location.search)) window.__vantaStudio = scene;
     },
     onFailure: () => {
+      setAvatarReady(false);
       pressEntryWaitingForScene.current = false;
       setOverlays(current => ({ ...current, map: false }));
       setMode(current => current === "seated" ? "walk" : current);
@@ -909,6 +912,7 @@ export default function Studio({ documents, notes }) {
         )}
         {phase === "intro" && (
           <StudioIntro
+            onPortrait={live && avatarReady ? on => apiRef.current?.setPortrait(on) : null}
             onEnter={enter}
             onTour={startTour}
             onChordPress={startChordPress}

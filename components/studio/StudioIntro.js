@@ -1,13 +1,38 @@
+import { useEffect, useState } from "react";
 import styles from "../../styles/Studio.module.css";
 import HorizonMark from "../HorizonMark";
 
 // The first screen: the room, dimly lit, behind a few plain choices. It asks
 // for nothing and plays nothing; it is gone the moment a choice is made.
-export default function StudioIntro({ onEnter, onTour, onChordPress, lightControl, soundControl, webgl, entering }) {
+export default function StudioIntro({ onPortrait, onEnter, onTour, onChordPress, lightControl, soundControl, webgl, entering }) {
+  const [closeUp, setCloseUp] = useState(false);
+  const portrait = closeUp && Boolean(onPortrait);
+  function changeShot(show) {
+    onPortrait(show);
+    setCloseUp(show);
+  }
+  useEffect(() => {
+    if (!portrait) return;
+    const dismiss = event => {
+      if (event.key === "Escape") {
+        onPortrait(false);
+        setCloseUp(false);
+      }
+    };
+    window.addEventListener("keydown", dismiss);
+    return () => window.removeEventListener("keydown", dismiss);
+  }, [portrait, onPortrait]);
   return (
-    <section className={styles.intro} aria-labelledby="studio-title" data-webgl={webgl}>
+    <section className={styles.intro} aria-labelledby={portrait ? undefined : "studio-title"}
+      aria-label={portrait ? "Artist portrait" : undefined} data-webgl={webgl} data-portrait={portrait}>
       {lightControl}
-      <div className={styles.introInner}>
+      {onPortrait && (
+        <button className={styles.portraitButton} type="button" onClick={() => changeShot(!portrait)}
+          aria-keyshortcuts={portrait ? "Escape" : undefined}>
+          {portrait ? "Back to the Hall" : "Artist portrait"}
+        </button>
+      )}
+      <div className={styles.introInner} hidden={portrait}>
         <p className={styles.introLabel}>
           <HorizonMark className={styles.introMark} />
           VANTA <span aria-hidden="true">/</span> Christopher Woodyard

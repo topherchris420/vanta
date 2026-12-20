@@ -72,6 +72,7 @@ export default function StudioStage({
         isMobile,
         fonts: readFonts(),
         events: {
+          onAvatarReady: () => call("onAvatarReady"),
           onZone: (zone) => call("onZone", zone),
           onTarget: (object) => call("onTarget", object),
           onArrive: (id) => call("onArrive", id),

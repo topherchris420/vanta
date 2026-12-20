@@ -27,6 +27,8 @@ Two notes become a print. Change one, then reopen the original PNG and hear the 
   </picture>
 </a>
 
+**Meet Chrisw.** Choose **Artist portrait** on the opening screen. Watch the light change across his glasses from [daylight](docs/screenshots/studio/chrisw-atelier.webp) to [after dark](docs/screenshots/studio/chrisw-night.webp). Press <kbd>Esc</kbd> or choose **Back to the Hall** to return to the room.
+
 **Shape a sculpture.** Choose **Map → The Gallery**. Pull the red band out of the portrait or turn the copper rings. The folded print holds the open experiments, including three Autopoiesis scores and their films. Choose **Play here** to stay in the studio.
 
 [![Sculptures beside the original paintings in the Gallery](docs/screenshots/studio/gallery-sculptures.webp)](https://mitpress.vercel.app/studio)

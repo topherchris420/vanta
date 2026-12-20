@@ -513,7 +513,7 @@
 
 .studioLight:hover { border-color: currentColor; }
 
-.intro > .studioLight {
+.intro > .studioLight:not(.portraitButton) {
   position: absolute;
   right: max(1.5rem, env(safe-area-inset-right));
   top: max(1.4rem, env(safe-area-inset-top));
@@ -559,6 +559,21 @@
     linear-gradient(90deg, #111710ec, #141710a6 31%, transparent 66%),
     linear-gradient(0deg, #120f0bbd, transparent 62%);
   animation: rise 900ms cubic-bezier(0.2, 0.7, 0.1, 1) both;
+}
+
+.intro[data-portrait="true"] { background: none; }
+.introInner[hidden] { display: none; }
+
+.portraitButton {
+  composes: studioLight;
+  position: absolute;
+  top: max(1.4rem, env(safe-area-inset-top));
+  left: max(1.5rem, env(safe-area-inset-left));
+}
+.portraitButton:hover { border-color: currentColor; }
+.intro:has(.portraitButton) { padding-top: max(5rem, calc(env(safe-area-inset-top) + 3.4rem)); }
+@media (max-width: 359px) {
+  .intro > .studioLight { padding-inline: .6rem; font-size: .8rem; }
 }
 
 .studio[data-webgl="fallback"] .intro {
@@ -670,7 +685,8 @@
 
 @media (max-height: 510px) {
   .intro { align-items: flex-start; padding-block: 1rem; }
-  .intro > .studioLight { top: 0.7rem; right: 0.7rem; }
+  .intro > .studioLight:not(.portraitButton) { top: 0.7rem; right: 0.7rem; }
+  .portraitButton { top: 0.7rem; left: max(.7rem, env(safe-area-inset-left)); }
   .introTitle { font-size: 3.2rem; }
   .introLede { margin-block: 0.5rem; }
 }
