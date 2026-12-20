@@ -1,3 +1,4 @@
+import { plinths } from "../../../lib/studio/gallery";
 import { useEffect, useRef, useState } from "react";
 import styles from "../../../styles/Studio.module.css";
 import {
@@ -345,7 +346,8 @@ export function CollectionPanel({ content, actions }) {
   );
 }
 
-export function ArtworkPanel({ object, content }) {
+export function ArtworkPanel({ object, content, actions }) {
+  const sculpture = plinths.find(p => p.panel === object.ref.panel);
   const panel = content.channelsById.art.artifact.panels[object.ref.panel];
   const related = object.ref.related ? content.worksById[object.ref.related] : null;
   const [zoom, setZoom] = useState(false);
@@ -384,6 +386,9 @@ export function ArtworkPanel({ object, content }) {
       <button type="button" className={styles.textButton} aria-pressed={zoom} onClick={() => setZoom(!zoom)}>
         {zoom ? "Step back" : "Look closer"}
       </button>
+      {sculpture && <p><button type="button" className={styles.textButton} onClick={() => actions.find(sculpture.id)}>
+        Shape the sculpture →
+      </button></p>}
       {object.id === "art-0" && (
         <p>
           In <a href="/autopoiesis#viii">Borrowed Consonants</a> the red band separates the strike of a note from its voice.

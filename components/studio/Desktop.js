@@ -200,6 +200,12 @@ function ExperimentsApp({ content, practice, audio, reducedMotion, props, onFind
       <h3 className={styles.subhead}>Here, in this studio</h3>
       <ul className={styles.launcher}>
         <li>
+          <button type="button" onClick={() => onFind("experiment-cabinet")}>
+            <strong>Open experiments</strong>
+            <span>Turn the sculptures in the Gallery, play the scores and see the Autopoiesis films.</span>
+          </button>
+        </li>
+        <li>
           <button type="button" onClick={() => setView("resolve")}>
             <strong>Resolve</strong>
             <span>A tuning game: five strings, one chord. Playable here.</span>

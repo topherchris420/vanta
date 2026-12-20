@@ -14,6 +14,7 @@ import useStudioAudio from "../hooks/useStudioAudio";
 import useRecording from "../hooks/useRecording";
 import StudioLight from "../components/studio/StudioLight";
 import StudioIntro from "../components/studio/StudioIntro";
+import { SculptureDrag, StudyDialog } from "../components/studio/panels/Sculpture";
 import StudioHud from "../components/studio/StudioHud";
 import StudioIndex from "../components/studio/StudioIndex";
 import StudioMap from "../components/studio/StudioMap";
@@ -80,6 +81,8 @@ export default function Studio({ documents, notes }) {
   const [enterRequested, setEnterRequested] = useState(false);
   const [mode, setMode] = useState("walk");
   const [panelId, setPanelId] = useState(null);
+  const [sculptures, setSculptures] = useState({});
+  const [study, setStudy] = useState(null);
   const [desktop, setDesktop] = useState(null);
   const [tourIndex, setTourIndex] = useState(null);
   const [zone, setZone] = useState(() => zonesById.get("hall"));
@@ -264,8 +267,8 @@ export default function Studio({ documents, notes }) {
     api()?.setReducedMotion(env.reducedMotion);
   }, [env.reducedMotion, apiReady, live]);
   useEffect(() => {
-    api()?.setCovered(Boolean(desktop) || overlays.map);
-  }, [desktop, overlays.map, apiReady, live]);
+    api()?.setCovered(Boolean(desktop || study) || overlays.map);
+  }, [desktop, study, overlays.map, apiReady, live]);
 
   // An open panel takes the right of the screen, or the bottom on a phone;
   // the camera centres the object in what is left.
@@ -291,13 +294,13 @@ export default function Studio({ documents, notes }) {
 
   useEffect(() => {
     const sync = () => audio.setRoomTone({
-      on: roomTone && audio.soundEnabled && !recording.playing && !document.hidden,
+      on: !study && roomTone && audio.soundEnabled && !recording.playing && !document.hidden,
       spatial: live,
     });
     sync();
     document.addEventListener("visibilitychange", sync);
     return () => document.removeEventListener("visibilitychange", sync);
-  }, [roomTone, audio, recording.playing, live]);
+  }, [study, roomTone, audio, recording.playing, live]);
 
   // The listener follows the visitor, so placed sounds stay where they are.
   useEffect(() => {
@@ -398,15 +401,17 @@ export default function Studio({ documents, notes }) {
       if (panelId) releaseInstrument(objectsById.get(panelId));
       setPanelId(null);
       setTourIndex(null);
-      setMode("walk");
+      const seated = roomId === "window-seat";
+      setMode(seated ? "seated" : "walk");
       setOverlays((current) => ({ ...current, map: false }));
       mainRef.current?.focus({ preventScroll: true });
       const room = zonesById.get(roomId);
-      announce(`Walking to ${room?.name ?? roomId}.`);
+      announce(seated ? "Window seat. Press Escape to stand up." : `Walking to ${room?.name ?? roomId}.`);
       const scene = api();
       if (scene) {
         flashCut();
-        scene.goto(roomId);
+        if (seated) scene.focus("north-window", { seated: true });
+        else scene.goto(roomId);
       }
     },
     [desktop, panelId, objectsById, zonesById, releaseInstrument, announce, live, flashCut]
@@ -535,6 +540,14 @@ export default function Studio({ documents, notes }) {
   };
   const actions = {
     close: closePanel,
+    adjustSculpture: (id, next) => {
+      setSculptures(current => ({ ...current, [id]: next }));
+      api()?.setSculpture(id, next);
+    },
+    playStudy: selected => {
+      recording.pause();
+      setStudy(selected);
+    },
     open: openObject,
     find,
     goto,
@@ -697,13 +710,13 @@ export default function Studio({ documents, notes }) {
 
   useEffect(() => {
     const onKeyDown = (event) => {
-      if (desktop || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (desktop || study || event.metaKey || event.ctrlKey || event.altKey) return;
       const typing = event.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName);
       if (overlays.map || event.defaultPrevented) return;
       if (event.key === "Escape") {
         if (overlays.help || overlays.found) {
           setOverlays((current) => ({ ...current, help: false, found: false }));
-        } else if (panelId) {
+        } else if (panelId || mode === "seated") {
           closePanel();
         } else if (tourIndex !== null) {
           endTour();
@@ -739,7 +752,7 @@ export default function Studio({ documents, notes }) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [desktop, overlays, panelId, tourIndex, canWalk, target, live, fallback, closePanel, closeIndex, endTour, openObject, selectOverlay, mobileAvailable, playMobile, changeView, avatarView]);
+  }, [desktop, study, overlays, panelId, tourIndex, mode, canWalk, target, live, fallback, closePanel, closeIndex, endTour, openObject, selectOverlay, mobileAvailable, playMobile, changeView, avatarView]);
 
   const stageEvents = {
     onReady: (scene) => {
@@ -757,6 +770,7 @@ export default function Studio({ documents, notes }) {
     onFailure: () => {
       pressEntryWaitingForScene.current = false;
       setOverlays(current => ({ ...current, map: false }));
+      setMode(current => current === "seated" ? "walk" : current);
       setWebgl("fallback");
       setApiReady(false);
       announce("The 3D studio is unavailable here, so it is shown as a text index.");
@@ -820,6 +834,7 @@ export default function Studio({ documents, notes }) {
   const panelObject = panelId ? objectsById.get(panelId) : null;
   const panelZone = panelObject ? zonesById.get(panelObject.room) : null;
   const panelState = {
+    sculpture: sculptures[panelId] ?? { turn: 0, amount: .32, form: "ix" },
     printIds: impression.ids,
     fallback,
     soundEnabled: audio.soundEnabled,
@@ -889,6 +904,9 @@ export default function Studio({ documents, notes }) {
         inert={desktop ? "" : undefined}
         aria-hidden={desktop ? "true" : undefined}
       >
+        {panelObject?.kind === "sculpture" && live && !overlayOpen && (
+          <SculptureDrag key={panelId} object={panelObject} current={panelState.sculpture} adjust={actions.adjustSculpture} />
+        )}
         {phase === "intro" && (
           <StudioIntro
             onEnter={enter}
@@ -901,7 +919,17 @@ export default function Studio({ documents, notes }) {
           />
         )}
 
-        {phase === "studio" && (
+        {phase === "studio" && mode === "seated" && live && (
+          <div className={styles.windowSeat} role="group" aria-label="Window seat">
+            {lightControl}
+            {soundControl}
+            <button autoFocus type="button" onClick={closePanel} className={styles.hudButton} aria-keyshortcuts="Escape">
+              Stand up
+            </button>
+          </div>
+        )}
+
+        {phase === "studio" && (mode !== "seated" || !live) && (
           <StudioHud
             zone={zone}
             chord={chord}
@@ -929,6 +957,8 @@ export default function Studio({ documents, notes }) {
             apiRef={apiRef}
           />
         )}
+
+        {study && <StudyDialog study={study} close={() => setStudy(null)} />}
 
         <StudioIndex
           content={content}

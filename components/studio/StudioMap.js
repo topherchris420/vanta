@@ -81,6 +81,12 @@ export default function StudioMap({ layout, apiRef, zoneId, onGo, onClose, chord
               {zone.id === zoneId && <small>Here</small>}
             </button>
           ))}
+          <button type="button" onClick={() => dismiss("window-seat")}
+            onPointerEnter={() => setPreview("archive")} onPointerLeave={() => setPreview(null)}
+            onFocus={() => setPreview("archive")} onBlur={() => setPreview(null)}>
+            <span className={styles.mapNote} aria-hidden="true">∿</span>
+            <span>Window seat</span>
+          </button>
         </nav>
       </div>
     </dialog>

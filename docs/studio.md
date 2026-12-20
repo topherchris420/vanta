@@ -15,6 +15,15 @@ The switch returns you to afternoon light without moving you.
 look around, or press **L** for free mouse look and **Esc** to release the pointer.
 **M** opens the map. **V** or the eye switches to the view over Chrisw’s shoulder.
 
+Choose **Map → Window seat** for a quiet view from the armchair in the Archive.
+The camera settles at sitting height and only the light, sound and **Stand up**
+controls remain. Press **Esc** or choose **Stand up** to return to the Archive.
+Sitting down leaves your sound preference alone.
+
+| Afternoon | After dark |
+| --- | --- |
+| ![Soft sunlight on the lake below two snow-capped peaks](screenshots/studio/window-seat.webp) | ![The moon and the lights of the far shore reflected in the lake](screenshots/studio/window-seat-night.webp) |
+
 To see indirect light at work, visit the Library and switch on the reading lamp.
 Press **G** while walking or use **Help → Diffuse lighting** to switch between **Global illumination** and
 **Direct only** while looking at the nearby wall. Reflections stay on in both modes.
@@ -22,6 +31,40 @@ For a second comparison, return to the Hall and press **3**. The monitor casts t
 note’s colour onto the desk. [How the lighting works](#light-transport)
 
 ![Chrisw in front of the Archive with five wave traces to the left and a rosette to the right.](screenshots/studio/after-dark-archive.webp)
+
+## The Gallery
+
+Walk through the east doorway or choose **Map → The Gallery**. Choose a sculpture,
+then drag sideways to turn it or up and down to change its shape. The two sliders
+do the same thing with the arrow keys. Each object keeps its settings during the
+visit. **Reset shape** restores the starting pose. You can move between a sculpture
+and the original artwork from either panel.
+
+![Four sculptures and the original works in the Gallery](screenshots/studio/gallery-sculptures.webp)
+
+The portrait carries the paint around 36 solid sections. Six red layers move
+across the face. Green Machine fans the cover into nine curved blades. Seven
+copper and brass rings take their arrangement from the 432 Hz still. These are
+new interpretations made for Vanta. The paintings and the original exhibition
+links remain on the walls.
+
+Open the folded print, or choose **Index → Play the experiment cabinet**.
+The same cabinet is available in the studio computer’s Experiments app.
+Choose a study to change the physical model. **Play here** opens the full work
+and **Back to sculpture** closes it. The cabinet includes all eight open experiments,
+The Returning Note and The Held Note. Autopoiesis has a separate entry for each score.
+
+| Score | Screening |
+| --- | --- |
+| Borrowed Consonants | What the Eye Owes |
+| After You | A Walk for Two Cards |
+| The Fifth String | Between Two Ears |
+
+The cabinet uses the original study and film pages, including their playback,
+captions and score controls. Only the selected page loads, after a visitor asks.
+The room stops drawing while the study is open. Closing it unloads that page, so
+save any work there first. Choose **Open separately** to keep the study open.
+The text index also works without the 3D scene.
 
 ## Play the Hall
 
@@ -241,11 +284,13 @@ The studio is a creative loft in the last hour of afternoon light.
   detail at a fixed scale in metres. Separate roughness maps control the finish on wood.
   The walnut grain follows long rails and vertical stiles. Woven seats and the pleated
   linen at the window have a fine normal map and a soft grazing highlight.
-- **Windows.** The sun in the Lakes panorama sits 8.44° above the horizon.
+- **Windows.** The afternoon sun sits 8.44° above the horizon.
   The shader adds a bright 0.53° solar disc in the direction that sets the
   shadows. Below the horizon the view ray meets a lake plane. Three scales of
   ripples steer the reflection, and a Fresnel term makes the water more
-  reflective at grazing angles. The waves stay still under reduced motion.
+  reflective at grazing angles. Reduced motion holds the waves, curtains and leaves still.
+  The north window glass uses the room probe for reflections so the archive's
+  point light doesn't cast an isolated green spot across the distant mountains.
 - **Light sources.** The sun, long and gold, laying the window grids across the floor and
   up the archive bay's east wall; recessed downlights, the ones near a wall throwing a
   scallop down the plaster; a spun charcoal-and-brass dome pendant in each room; a
@@ -461,6 +506,20 @@ they do on High.
 
 ## Scenery credits
 
+The folded print uses a 600-pixel copy of `public/autopoiesis/after-you.webp`.
+The portrait and leaves reuse the same textures as the framed originals.
+The gallery geometry lives in `lib/studio/scene/sculptures.js`. The physical
+placements and study routes are in `lib/studio/gallery.js`.
+
+The visible mountain range is an original landscape. Run
+`node scripts/renderStudioRange.cjs` after `npm ci` to rebuild
+`public/materials/studio/alpine-lake.webp`. The script samples a seeded height
+field from the lake outward and shades each visible slope. The 4096 × 768
+strip covers 360° of azimuth and 67.5° above the water. Alpha distinguishes
+land (128) from sky (255) so the same skyline can be lit two ways. Preserve
+that channel when re-encoding the texture. The terrace, grasses, maples and
+window frames are geometry. The distant shore stays at infinity.
+
 The following [CC0 assets from Poly Haven](https://polyhaven.com/license) are served from
 `public/materials/studio/`. The panorama was tone-mapped from HDR, the plaster tinted,
 and the maps resized for the web.
@@ -471,7 +530,7 @@ and the maps resized for the web.
 | Walnut joinery | [Walnut Veneer](https://polyhaven.com/a/walnut_veneer) |
 | Plaster | [Plastered Wall 04](https://polyhaven.com/a/plastered_wall_04) |
 | Textile weave | [Fabric Pattern 07](https://polyhaven.com/a/fabric_pattern_07) |
-| View through the windows | [Lakes](https://polyhaven.com/a/lakes) |
+| Environment for the offline daylight bake | [Lakes](https://polyhaven.com/a/lakes) |
 | Leather surface grain and finish | [Leather Red 02](https://polyhaven.com/a/leather_red_02) |
 
 The three rug images are public-domain collection photographs released through
@@ -535,6 +594,7 @@ node scripts/studioBrowserChecks.js http://localhost:3000 --reduced-motion
 node scripts/studioBrowserChecks.js http://localhost:3000 --mobile
 node scripts/studioEntryChecks.js http://localhost:3000
 node scripts/studioHallChecks.js http://localhost:3000
+node scripts/studioSculptureChecks.js http://localhost:3000
 node scripts/studioLightingChecks.js http://localhost:3000
 node scripts/studioExposureChecks.js
 node scripts/studioUltraChecks.js http://localhost:3000 ultra.png

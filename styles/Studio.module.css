@@ -1086,6 +1086,26 @@
   stroke-width: .08px;
   pointer-events: none;
 }
+.windowSeat {
+  position: absolute;
+  bottom: max(1.2rem, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: .4rem;
+  max-width: calc(100% - 1rem);
+  width: max-content;
+  pointer-events: auto;
+}
+.windowSeat button {
+  padding-inline: clamp(.5rem, 2vw, 1rem);
+  font-size: .85rem;
+  background: rgba(14, 20, 19, .8);
+}
+@media (max-width: 380px) {
+  .windowSeat .studioLight span { position: absolute; clip-path: inset(50%); }
+  .windowSeat .studioLight { min-width: 2.75rem; }
+}
 .mapRooms { display: grid; }
 .mapRooms button {
   display: flex;
@@ -1112,7 +1132,6 @@
   .mapSvg { max-height: 30dvh; }
   .mapRooms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mapRooms button { font-size: .8rem; gap: .3rem; padding-inline: .3rem; }
-  .mapRooms button:last-child { grid-column: 1 / -1; }
   .mapRooms small { display: none; }
   .mapRooms [aria-current] { box-shadow: inset 2px 0 var(--amber); }
   .mapNote { min-width: 1.15rem; }
@@ -2793,3 +2812,48 @@
   color: #6b2a24;
 }
 .marginClue { font: italic 0.94rem/1.45 Georgia, serif; }
+
+.sculpture { display: grid; gap: .85rem; }
+.sculpture p, .sculpture .control, .sculpture .subhead { margin: 0; }
+.sculpture .textButton { justify-self: start; text-align: left; }
+.sculpture nav { display: grid; gap: .65rem; }
+.sculpture fieldset {
+  min-width: 0;
+  padding: .85rem 0 0;
+  border: none;
+  border-top: 1px solid var(--panel-line);
+}
+.sculpture legend { color: var(--amber); padding: 0 .7rem 0 0; font-size: .95rem; }
+.sculpture select { width: 100%; min-width: 0; }
+.sculpture .buttonRow { align-items: center; margin: 0; }
+.studyDialog {
+  width: min(100vw, 90rem);
+  height: 96dvh;
+  max-width: 100%;
+  max-height: 100%;
+  padding: 0;
+  border: 1px solid var(--line);
+  color: var(--paper);
+  background: var(--ink);
+  pointer-events: auto;
+}
+.studyDialog[open] { display: grid; grid-template-rows: auto 1fr; }
+.studyDialog::backdrop { background: rgb(3 6 4 / 85%); }
+.studyDialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .4rem .75rem;
+  font-size: .85rem;
+}
+.studyDialog iframe { width: 100%; height: 100%; border: none; min-height: 0; }
+.sculptureDrag {
+  position: absolute;
+  inset: 4.5rem calc(min(440px, 45vw) + var(--hud-pad)) 0 0;
+  cursor: grab;
+  touch-action: none;
+}
+.sculptureDrag:active { cursor: grabbing; }
+@media (max-width: 760px) {
+  .sculptureDrag { inset: 4.5rem 0 50% 0; }
+}
