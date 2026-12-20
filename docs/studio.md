@@ -747,8 +747,10 @@ Press **Esc** or choose **Back to the Hall** to see him reading again.
 
 Balanced and High sample the scene depth in the final WebGL pass. Twenty samples
 soften the background beyond the 1.5 m focal plane, rejecting nearer samples along
-the silhouette. The depth texture is allocated on the first close-up. Light and
-Ultra keep the scene in focus. On WebGL, a small shift in the eye texture follows
+the silhouette. The depth texture is allocated on the first close-up. Light keeps
+the scene in focus. Ultra uses the High portrait pass for the close-up, then
+resumes the same WebGPU session in the Hall. This keeps the Archive behind
+Chrisw and preserves the lens, skin and cloth shaders. On WebGL, a small shift in the eye texture follows
 the page and a lid moves over each eye. Reduced motion holds the gaze still.
 
 ### Rebuilding the portrait and Hall
