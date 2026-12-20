@@ -140,6 +140,12 @@ test(
     assert.match(hero, /I make strange things/);
     assert.match(hero, /event-horizon|displayPedestalCanvas/);
     assert.match(hero, /href="\/research"/);
+    // Before hydration each chime is an ordinary link, independent of WebGL or audio.
+    assert.ok(hero.includes('aria-label="Portfolio instruments"'));
+    for (const { id, note, title } of practice.channels) {
+      const link = hero.match(new RegExp(`<a href="#signal-${id}"[^>]*>([\\s\\S]*?)</a>`))?.[1] ?? "";
+      assert.ok(link.includes(`>${note}<`) && link.includes(`>${title}<`), `static chime reaches ${id}`);
+    }
     const practiceIntro = html.match(/<section[^>]*id="practice"[\s\S]*?<\/section>/)?.[0] ?? "";
     ["Research systems", "Artificial worlds", "physics", "poems", "Indigo People"]
       .forEach((copy) => assert.ok(practiceIntro.includes(copy), `intro does not say: ${copy}`));

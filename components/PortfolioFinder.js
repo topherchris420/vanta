@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import search from "../lib/portfolioSearch";
 import practice from "../data/practice";
 import shelf from "../data/experiments";
+import { ExperimentEtching } from "./ExperimentEtching";
+import directory from "../styles/Directory.module.css";
 import styles from "../styles/Home.module.css";
 
 const entries = search.buildDirectory(practice, shelf.experiments);
@@ -12,7 +14,14 @@ export default function PortfolioFinder({ links }) {
   const results = useRef(null);
   const [query, setQuery] = useState("");
   const [ready, setReady] = useState(false);
-  const matches = search.searchDirectory(entries, query);
+  const [scope, setScope] = useState("all");
+  const matches = search.searchDirectory(entries, query, scope);
+
+  function reset() {
+    setScope("all");
+    setQuery("");
+    results.current.scrollTop = 0;
+  }
 
   function open() {
     const modal = dialog.current;
@@ -69,7 +78,7 @@ export default function PortfolioFinder({ links }) {
         </button>
       )}
       <dialog ref={dialog} className={styles.finder} aria-label="Explore the portfolio"
-        onClose={() => setQuery("")} onKeyDown={navigate}
+        onClose={reset} onKeyDown={navigate}
         onClick={event => {
           if (event.target === event.currentTarget || event.target.closest("a")) dialog.current.close();
         }}>
@@ -81,15 +90,37 @@ export default function PortfolioFinder({ links }) {
           <input type="search" value={query} ref={input} aria-label="Find a work or experiment"
             placeholder="Find a work or experiment" maxLength={120} autoComplete="off"
             onChange={event => { setQuery(event.target.value); results.current.scrollTop = 0; }} />
-          <div className={styles.finderCount} role="status">
-            {matches.length} {matches.length === 1 ? "result" : "results"}
-            {!matches.length && ". Try a title, medium or topic."}
+          <div className={directory.filters}>
+            <div role="group" aria-label="Filter results">
+              {["all", "work", "experiments"].map(kind => (
+                <button key={kind} type="button" aria-pressed={scope === kind}
+                  onClick={() => { setScope(kind); results.current.scrollTop = 0; }}>
+                  {kind}
+                </button>
+              ))}
+            </div>
+            <div className={styles.finderCount} role="status">
+              {matches.length} {matches.length === 1 ? "result" : "results"}
+            </div>
           </div>
           <div className={styles.finderResults} ref={results}>
+            {!matches.length && (
+              <div className={directory.empty}>
+                <p>Try a title, medium or topic.</p>
+                <button type="button" onClick={() => { reset(); input.current.focus(); }}>
+                  Clear search and filters
+                </button>
+              </div>
+            )}
             {matches.map(item => (
-              <a key={item.href} href={item.href}>
-                <strong>{item.title}</strong>
-                <span>{item.group}</span>
+              <a key={item.href} href={item.href} className={directory.result}>
+                {item.kind === "experiments" && <ExperimentEtching href={item.href} />}
+                <div>
+                  <span>{item.group}</span>
+                  <strong>{item.title}</strong>
+                  <p>{item.summary}</p>
+                </div>
+                <i aria-hidden="true">{item.kind === "work" ? "↓" : "↗"}</i>
               </a>
             ))}
           </div>

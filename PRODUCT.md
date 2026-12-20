@@ -42,10 +42,10 @@ Rules:
 
 The page runs in this order:
 
-1. Hero: the name and "captain of my soul", "Five notes. One chord.", a plain line saying what he makes, two explicit paths (Visit the 3D studio, Browse the work), plus Browse with sound, the Now line, and where the work lives (Vers3Dynamics, R.A.I.N. Lab, source). The Event Horizon Archive and a frame from the studio share the second column. On small screens the studio link follows the two entry paths.
-   On phones, a lightweight still of the actual Studio hall sits just under the two entry links. It never loads the 3D scene on the homepage.
+1. Hero: the name and "captain of my soul", "Five notes. One chord.", a plain line saying what he makes, two explicit paths (Visit the 3D studio, Browse the work), plus Browse with sound, the Now line, and where the work lives (Vers3Dynamics, R.A.I.N. Lab, source). The five playable chimes open the second column. Archive switches the same space to the Event Horizon Archive.
+   The practice section includes a lightweight still of the Studio hall. It never loads the 3D scene on the homepage.
 2. A six-stop rail: the hero plus five channels.
-3. The work index links each channel and each piece separately. Explore (Ctrl or Command + K) searches the portfolio, the experiment shelf and public companion pieces in the browser. Arrow keys move through results, Enter follows the selected link or first result and Escape closes the dialog. The index and shelf work without scripts.
+3. The work index links each channel and each piece separately. Explore (Ctrl or Command + K) searches the portfolio, the experiment shelf and public companion pieces in the browser. Work and Experiments narrow the list without losing the query. Companions appear with experiments. Arrow keys move through results, Enter follows the selected link or first result and Escape closes the dialog. The index and shelf work without scripts.
 4. Five channel sections: works on one side, the artifact on the other.
 5. Intervals.
 6. The research atlas gateway.
@@ -92,9 +92,11 @@ The interface is a dark, sharp-edged signal instrument, not a card-grid portfoli
 - Works are ruled lists with mono metadata, not cards. Statuses are amber mono text, not pills.
 - Amber marks the practice's connective tissue: statuses, the Now line, threads, and the chord on the rail.
 - The open experiments are etched plates on a graticule, numbered in series order, with a final line that says how the series loops. Choosing a plate passes the artifacts' scan line over it once.
-- The hero has the page's one arrival: the notes set, then "One chord." comes into tune (its letters drawing together out of a soft spread) while the archive surfaces from the dark. It is CSS only and absent for reduced motion.
+- The hero has the page's one arrival: the notes set, then "One chord." comes into tune (its letters drawing together out of a soft spread) while the chimes surface from the dark. It is CSS only and absent for reduced motion.
 
-The hero stage is the Event Horizon Archive: the whole practice written to one surface. Its caption counts what it holds (works on the page and sources in the atlas). Layers:
+The five chimes share one transparent render. The brass and opaline shapes take their proportions from the Higgsfield atelier lamp study. Each chime reveals its channel’s works and a trace of ten milliseconds at its pitch. Arrow keys move focus. Enter or Space strikes the focused note. Sound is optional. With sound enabled, Play chord rolls all five notes from low to high. With scripts off, the same five shapes link to their channels.
+
+Select Archive to load the Event Horizon Archive in the same space. Its caption counts what it holds (works on the page and sources in the atlas). Layers:
 
 - A spacetime lattice funnels into the throat.
 - An accretion platter of tracks cut into sectors, one bit per sector, spun at Keplerian rates and Doppler-beamed.
