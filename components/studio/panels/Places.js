@@ -387,6 +387,7 @@ export function ArtworkPanel({ object, content }) {
       {object.id === "art-0" && (
         <p>
           In <a href="/autopoiesis#viii">Borrowed Consonants</a> the red band separates the strike of a note from its voice.
+          {" "}<a href="/autopoiesis#x">The Fifth String</a> carries five prints in a stereo recording.
           {" "}<a href="/autopoiesis">Enter Autopoiesis →</a>
         </p>
       )}

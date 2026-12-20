@@ -1,11 +1,14 @@
-// Run after rendering the two .scd files in this directory.
+// Run after rendering the .scd files. Pass a reel name to pack just one.
 const fs = require("node:fs");
 const path = require("node:path");
 const { RATE, lengths, wav, unpack } = require("../../lib/autopoiesis/reels");
 const out = path.resolve(__dirname, "../../public/autopoiesis");
 fs.mkdirSync(out, { recursive: true });
 
+const only = process.argv[2];
+if (only && !Object.hasOwn(lengths, only)) throw Error("Unknown reel");
 for (const [name, seconds] of Object.entries(lengths)) {
+  if (only && name !== only) continue;
   const wave = fs.readFileSync(path.join(__dirname, name + ".wav"));
   const start = wave.indexOf("data") + 8;
   if (start < 44 || wave.readUInt32LE(24) !== RATE || wave.readUInt16LE(22) !== 1 ||

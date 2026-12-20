@@ -66,7 +66,7 @@ const experiments = [
     href: "/autopoiesis",
     title: "Autopoiesis",
     action: "Give away a note by lifting a fold from a portrait.",
-    description: "Play After You and Borrowed Consonants, two studies in recursive expression. A painted note can travel to another listener in an ordinary image.",
+    description: "Play The Fifth String, After You and Borrowed Consonants. Pass a note inside a picture or a book of prints inside a stereo recording.",
   },
 ];
 

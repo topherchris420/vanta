@@ -1,5 +1,7 @@
 # Autopoiesis: Studies in Recursive Expression
 
+[Study X · The Fifth String](study-x.md) follows these two works. A stereo recording carries five playable prints.
+
 Vers3Dynamics · Christopher Woodyard with SkyDive and Codex · 19 December 2026
 
 **What could a stranger give you by taking something away?**

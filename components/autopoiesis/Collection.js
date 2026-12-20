@@ -1,26 +1,31 @@
 import { useState, useEffect, useRef } from "react";
+import FifthString from "./FifthString";
 import AfterYou from "./AfterYou";
 import Consonants from "./Consonants";
 import styles from "../../styles/Autopoiesis.module.css";
 
 const studio = {
+  Rosin: "/autopoiesis/Rosin.wav",
+  prints: [1,2,3,4,5].map(n => "/autopoiesis/string-" + n + ".webp"),
   image: "/autopoiesis/after-you.webp", Mouth: "/autopoiesis/Mouth.wav", Petiole: "/autopoiesis/Petiole.wav",
 };
 
-export default function Collection({ assets = studio }) {
-  const [earlier, setEarlier] = useState(false);
-  // The two prints survive a trip to the other study in this tab only.
-  const drawer = useRef({ pair: null, loan: null });
+export default function Collection({ assets = studio, initial = "ix" }) {
+  const [study, setStudy] = useState(initial);
+  const earlier = study === "viii";
+  // Keep the scores while changing studies in this tab.
+  const drawer = useRef({ pair: null, loan: null, string: null });
   useEffect(() => {
     const select = (event) => {
       const hash = location.hash.toLowerCase();
-      setEarlier(hash === "#viii");
-      if (event && (hash === "#ix" || hash === "#viii")) window.scrollTo(0, 0);
+      const current = ["#viii", "#ix", "#x"].includes(hash);
+      setStudy(current ? hash.slice(1) : initial);
+      if (event && current) window.scrollTo(0, 0);
     };
     select();
     window.addEventListener("hashchange", select);
     return () => window.removeEventListener("hashchange", select);
-  }, []);
+  }, [initial]);
 
   return (
     <div className={styles.collection}>
@@ -28,9 +33,10 @@ export default function Collection({ assets = studio }) {
       <nav className={styles.studies} aria-label="Autopoiesis studies">
         <span>Studies in Recursive Expression</span>
         <a href="#viii" aria-current={earlier ? "true" : undefined}><b>VIII</b> Borrowed Consonants</a>
-        <a href="#ix" aria-current={!earlier ? "true" : undefined}><b>IX</b> After You</a>
+        <a href="#ix" aria-current={study === "ix" ? "true" : undefined}><b>IX</b> After You</a>
+        <a href="#x" aria-current={study === "x" ? "true" : undefined}><b>X</b> The Fifth String</a>
       </nav>
-      {earlier ? <Consonants assets={assets} loan={drawer.current.loan} /> : <AfterYou assets={assets} drawer={drawer} />}
+      {study === "x" ? <FifthString assets={assets} drawer={drawer} /> : earlier ? <Consonants assets={assets} loan={drawer.current.loan} /> : <AfterYou assets={assets} drawer={drawer} />}
       <noscript>The print can be viewed here. Playing the studies and passing a fold require JavaScript.</noscript>
       <section className={styles.colophon} aria-label="About the collaboration">
         <div>
@@ -38,6 +44,33 @@ export default function Collection({ assets = studio }) {
           <p>Studies in Recursive Expression</p>
           <span>Vers3Dynamics · 2026</span>
         </div>
+        {study === "x" ? (
+          <div>
+            <p>In the fourth slide of <a href="https://www.instagram.com/ciao_chris/p/CDtfRzehv4X/">language</a>,
+              Christopher Woodyard imagines a cello with an invisible fifth string. One slide later an idea slips through
+              “your ear.” On the back of <a href="https://www.instagram.com/ciao_chris/p/CLV3JGvhlh_/">Life of a Line</a>
+              {" "}it slips through “my ear.” Who played the note between them?</p>
+            <p>When a stereo recording travels from one listener to another, the line between their ears carries a book.
+              Send the WAV to someone with this instrument. Let them open it here, pull a thread and send back the next edition.</p>
+            <details className={styles.details}>
+              <summary>Credits &amp; method</summary>
+              <p>Christopher Woodyard set the direction. The crossed step comes from his
+                {" "}<a href="https://www.instagram.com/ciao_chris/p/CglfvE8uL4R/">walker</a>, the bow from a
+                {" "}<a href="https://www.instagram.com/ciao_chris/p/B-srQiNhAMe/">strip of patterned cloth</a> and the break from
+                {" "}<a href="https://www.instagram.com/ciao_chris/p/CFHiNPGhoZz/">present, future</a>.
+                Codex wrote the new verse, prints, music, SuperCollider instruments and browser code.</p>
+              <p>Four-second passages from <a href="https://chriswoodyard.bandcamp.com/">Indigo People</a> give each page its rhythm.
+                In order, Eye of the Beholder, Quadratic Equation, scene 3, T E N E T and Jan Vermeer.
+                The R.A.I.N. Lab Team performed on <em>y not</em>, recorded by Woodyard.
+                The score uses timings and relative accents. All the sounds are newly synthesized.</p>
+              <p>Every quarter second a strip of ink sounds at eighty pitches. The fifth string enters the speakers with
+                opposite signs. Subtract one channel from the other and the four shared strings fall away. The two phases of
+                each pitch yield a pair of ink strengths. A little of each recovered page turns upside down in the next.</p>
+              <p>Only the stereo samples carry the image. The 80 × 80 impressions lose fine type and grain.
+                Saving a WAV shares a coarse picture of any image you supplied. No account, upload or microphone is needed.</p>
+            </details>
+          </div>
+        ) : (
         <div>
           <p>In Christopher Woodyard’s <a href="https://www.instagram.com/ciao_chris/p/CJwbrTVBBxf/">crossing the street</a>,
             two faces share a line. Turn to the next picture and a hand holds a flower woven from narrow strips.
@@ -53,6 +86,7 @@ export default function Collection({ assets = studio }) {
             <p>The optical score reads ten areas of visible pigment. Rotating a scrap also reverses its five accents. Erase its ink and its note disappears. Save a changed print to begin a different performance.</p>
           </details>
         </div>
+        )}
       </section>
     </div>
   );

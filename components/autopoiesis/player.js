@@ -24,7 +24,7 @@ export const label = {
 
 // Each study owns one context. Loading and resume can settle in either order.
 // Invalidate the old play request on every stop, tab hide or change of study.
-export function usePlayer({ sources, make, count, seconds, onFrame, onEnd }) {
+export function usePlayer({ sources, make, count, seconds, onFrame, onEnd, monitor }) {
   const engine = useRef(null);
   const take = useRef([]);
   const elapsed = useRef(0);
@@ -102,6 +102,7 @@ export function usePlayer({ sources, make, count, seconds, onFrame, onEnd }) {
         ]);
         if (engine.current !== s) return;
         s.render = make(reels.flat());
+        s.monitor = monitor?.(context);
       } else {
         s.loading = true;
         setState("loading");
@@ -124,7 +125,7 @@ export function usePlayer({ sources, make, count, seconds, onFrame, onEnd }) {
             buffer.copyToChannel(chunk.audio[1], 1);
             const node = ctx.createBufferSource();
             node.buffer = buffer;
-            node.connect(ctx.destination);
+            node.connect(s.monitor?.bus ?? ctx.destination);
             if (s.origin === null) s.origin = ctx.currentTime + 0.077;
             const due = s.origin + seconds * s.next;
             if (due < ctx.currentTime) s.origin += ctx.currentTime - due + 0.01;
@@ -180,5 +181,6 @@ export function usePlayer({ sources, make, count, seconds, onFrame, onEnd }) {
     }
     download(new Blob([bytes], { type: "audio/wav" }), name + ".wav");
   }
-  return { state, time, total, toggle, stop, pause, saveTake };
+  const listen = (mode) => engine.current?.monitor?.listen(mode);
+  return { state, time, total, toggle, stop, pause, saveTake, listen };
 }

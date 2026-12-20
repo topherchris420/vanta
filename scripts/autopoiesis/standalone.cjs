@@ -8,7 +8,10 @@ const out = process.argv[2];
 if (!out) throw new Error("Give the destination HTML file as the first argument.");
 const file = (p) => fs.readFileSync(path.resolve(root, p));
 const uri = (p, type) => "data:" + type + ";base64," + file(p).toString("base64");
+const initial = process.argv[3] === "x" ? "x" : "ix";
 const assets = {
+  Rosin: uri("public/autopoiesis/Rosin.wav", "audio/wav"),
+  prints: [1,2,3,4,5].map(n => uri("public/autopoiesis/string-" + n + ".webp", "image/webp")),
   image: uri("public/autopoiesis/after-you.webp", "image/webp"),
   Mouth: uri("public/autopoiesis/Mouth.wav", "audio/wav"),
   Petiole: uri("public/autopoiesis/Petiole.wav", "audio/wav"),
@@ -20,7 +23,7 @@ const result = esbuild.buildSync({
       'import { createRoot } from "react-dom/client";',
       'import Collection from "./components/autopoiesis/Collection";',
       'import styles from "./styles/Autopoiesis.module.css";',
-      'createRoot(document.getElementById("page")).render(<main className={styles.page}><Collection assets={assets} /></main>);',
+      'createRoot(document.getElementById("page")).render(<main className={styles.page}><Collection assets={assets} initial={initial} /></main>);',
     ].join("\n"),
     resolveDir: root,
     loader: "jsx",
@@ -42,12 +45,12 @@ const notices = [
 const html = [
   '<!doctype html><html lang="en"><head><meta charset="utf-8">',
   '<meta name="viewport" content="width=device-width,initial-scale=1">',
-  '<title>Autopoiesis · Studies in Recursive Expression</title>',
+  initial === "x" ? '<title>The Fifth String · Autopoiesis X</title>' : '<title>Autopoiesis · Studies in Recursive Expression</title>',
   "<style>", font("Syne", "syne", "600 800"), font("Space Grotesk", "space-grotesk", "400 600"),
   file("styles/globals.css").toString(), output(".css"), "</style></head>",
   '<body><div id="page"></div><noscript>Open the printed score or enable JavaScript to play.</noscript>',
   "<!-- Third-party notices\n", notices.replaceAll("-->", "-- >"), "\n-->",
-  "<script>const assets=" + JSON.stringify(assets) + ";\n",
+  "<script>const initial=" + JSON.stringify(initial) + ", assets=" + JSON.stringify(assets) + ";\n",
   output(".js").replace(/<\/script/gi, "<\\/script"), "</script></body></html>",
 ].join("\n");
 fs.writeFileSync(out, html);
