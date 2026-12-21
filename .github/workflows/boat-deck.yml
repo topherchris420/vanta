@@ -8,6 +8,10 @@ on:
       - 'pages/boat-deck.js'
       - 'public/titanic/**'
       - 'scripts/boatDeckBrowserChecks.js'
+      - 'components/studio/Desktop.js'
+      - 'lib/studio/recording.js'
+      - 'public/studio/folio/**'
+      - 'scripts/studioRecordingChecks.js'
       - '.github/workflows/boat-deck.yml'
 permissions:
   contents: read
@@ -54,3 +58,30 @@ jobs:
           name: boat-deck-checks
           path: boat-deck-checks
           retention-days: 14
+  # The studio computer's 1912 code: this game where there is WebGPU, the
+  # Godot export elsewhere. Quick, so it does not wait for the deck's walk.
+  recording:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm install --no-save playwright-core@1
+      - name: Serve the static build
+        run: |
+          npx --yes serve@14 out -l 3000 > serve.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3000/studio > /dev/null && break; sleep 1; done
+      - name: Type 1912 at the studio computer
+        run: CHROMIUM_PATH="$(command -v google-chrome)" node scripts/studioRecordingChecks.js http://localhost:3000 studio-recording-checks
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-recording-checks
+          path: studio-recording-checks

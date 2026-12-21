@@ -89,3 +89,12 @@ test("inside the studio the way out is the game's own, on every screen", () => {
   assert.match(deck, /\{framed\(\) \? \(\s*<button[^>]*onClick=\{\(\) => tellStudio\("close"\)\}>\s*Leave the game/);
   assert.match(deck, /\) : \(\s*links && \(\s*<a className=\{cx\(styles\.leave, low && styles\.low\)\} href="\/studio">/);
 });
+
+test("the way out keeps clear of the bars and stays on touch screens", () => {
+  const deck = read("components/titanic/BoatDeck.js");
+  const css = read("styles/BoatDeck.module.css");
+  assert.match(deck, /const barred = crossingShown && \(phase === "brief" \|\| phase === "hymn"\);/);
+  assert.match(deck, /cx\(styles\.leave, styles\.close, low && styles\.low, barred && styles\.barred\)/);
+  assert.match(css, /\.close\.barred \{[^}]*left: 50%/);
+  assert.match(css, /@media \(pointer: coarse\) \{\s*\.close\.low \{[^}]*display: block/);
+});

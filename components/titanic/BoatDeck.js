@@ -400,6 +400,8 @@ export default function BoatDeck() {
   const crossingShown = aboard && kind === "run";
   const links = !crossingShown || ["walk", "run", "lost", "return"].includes(phase);
   const low = crossingShown && phase === "run";
+  // The brief and the hymn have cinema bars, written at both ends.
+  const barred = crossingShown && (phase === "brief" || phase === "hymn");
 
   return (
     <div className={cx(styles.frame, faces)}>
@@ -595,7 +597,7 @@ export default function BoatDeck() {
         </button>
       )}
       {framed() ? (
-        <button type="button" className={cx(styles.leave, styles.close, low && styles.low)} onClick={() => tellStudio("close")}>
+        <button type="button" className={cx(styles.leave, styles.close, low && styles.low, barred && styles.barred)} onClick={() => tellStudio("close")}>
           Leave the game
         </button>
       ) : (

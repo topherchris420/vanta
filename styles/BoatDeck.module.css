@@ -1656,14 +1656,35 @@
   }
 }
 
-/* In the studio's frame the way out is a button, on every screen. */
+/* In the studio's frame the way out is a button, in every phase: there is no
+   pause menu. The brief and the hymn have cinema bars, free in the middle; on
+   a touch screen the run's free place is under the route line. */
 .close {
-  padding: 0;
-  font: inherit;
+  padding: 0.2rem 0;
+  font-family: var(--radio);
   font-size: 0.85rem;
+  letter-spacing: 0.03em;
   background: none;
   border: 0;
   text-decoration: underline;
   cursor: pointer;
   z-index: 5;
+}
+
+.close.barred {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}
+
+@media (pointer: coarse) {
+  .close.low {
+    display: block;
+    top: 3.4rem;
+    bottom: auto;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    padding: 0.6rem 0.8rem;
+  }
 }
