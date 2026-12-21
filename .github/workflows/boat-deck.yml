@@ -1,0 +1,56 @@
+name: Boat deck
+on:
+  pull_request:
+    paths:
+      - 'lib/titanic/**'
+      - 'lib/obscura/**'
+      - 'components/titanic/**'
+      - 'pages/boat-deck.js'
+      - 'public/titanic/**'
+      - 'scripts/boatDeckBrowserChecks.js'
+      - '.github/workflows/boat-deck.yml'
+permissions:
+  contents: read
+concurrency:
+  group: boat-deck-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # Playwright drives the runner's own Chrome; nothing is added to the site.
+      - run: npm install --no-save playwright-core@1
+      - name: Serve the static build
+        run: |
+          npx --yes serve@14 out -l 3000 > serve.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3000/boat-deck > /dev/null && break; sleep 1; done
+      - name: Walk the boat deck in headless Chrome
+        run: CHROMIUM_PATH="$(command -v google-chrome)" node scripts/boatDeckBrowserChecks.js http://localhost:3000 boat-deck-checks
+      - name: Summary
+        if: always()
+        run: cat boat-deck-checks/summary.json || true
+      # The pictures, small, in the log too, for readers who cannot fetch
+      # artifacts.
+      - name: Pictures in the log
+        if: always()
+        run: |
+          for f in boat-deck-checks/*.jpg; do
+            [ -f "$f" ] || continue
+            echo "BOAT-DECK-PICTURE $(basename "${f%.jpg}") $(base64 -w0 "$f")"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: boat-deck-checks
+          path: boat-deck-checks
+          retention-days: 14

@@ -1,0 +1,138 @@
+.frame {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  color: #e9e2d2;
+  font-family: Georgia, "Times New Roman", serif;
+  overflow: hidden;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  outline: none;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.threshold {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(34rem, calc(100% - 2.5rem));
+  transform: translate(-50%, -50%);
+  line-height: 1.5;
+}
+
+.threshold h1 {
+  font-size: clamp(2.2rem, 6vw, 3.6rem);
+  font-weight: 400;
+  margin: 0.2rem 0 1rem;
+  letter-spacing: 0.01em;
+}
+
+.kicker,
+.small {
+  font-size: 0.86rem;
+  color: #b9b09c;
+}
+
+.small a,
+.leave {
+  color: #e9e2d2;
+}
+
+.board {
+  margin: 1.2rem 0;
+  padding: 0.75rem 1.4rem;
+  font: inherit;
+  font-size: 1.05rem;
+  color: #0b0b0b;
+  background: #e9e2d2;
+  border: 0;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.board:focus-visible,
+.leave:focus-visible {
+  outline: 2px solid #f3c983;
+  outline-offset: 3px;
+}
+
+.loading,
+.notice {
+  position: absolute;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  margin: 0;
+  max-width: 32rem;
+  font-size: 0.9rem;
+  color: #d8cfbb;
+  text-shadow: 0 1px 2px #000;
+}
+
+.notice {
+  bottom: auto;
+  top: 1.25rem;
+}
+
+.leave {
+  position: absolute;
+  right: 1.25rem;
+  top: 1.1rem;
+  font-size: 0.85rem;
+  text-shadow: 0 1px 2px #000;
+}
+
+.pad {
+  display: none;
+  position: absolute;
+  left: 1.5rem;
+  bottom: 1.5rem;
+  width: 7rem;
+  height: 7rem;
+  border-radius: 50%;
+  border: 1px solid rgba(233, 226, 210, 0.35);
+  touch-action: none;
+}
+
+.knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2.6rem;
+  height: 2.6rem;
+  margin: -1.3rem 0 0 -1.3rem;
+  border-radius: 50%;
+  background: rgba(233, 226, 210, 0.3);
+}
+
+@media (pointer: coarse) {
+  .pad {
+    display: block;
+  }
+}
+
+.times {
+  position: absolute;
+  left: 1.25rem;
+  top: 1.1rem;
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.15rem 0.9rem;
+  font: 0.78rem/1.3 ui-monospace, Menlo, monospace;
+  color: #d8cfbb;
+  background: rgba(0, 0, 0, 0.55);
+  padding: 0.6rem 0.75rem;
+}
+
+.times dt,
+.times dd {
+  margin: 0;
+}
+
+.row {
+  display: contents;
+}
