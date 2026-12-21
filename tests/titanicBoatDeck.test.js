@@ -227,3 +227,19 @@ test("surfaces: rounded edges by kind, light wear on a new ship", () => {
   assert.deepEqual(surfaceFor("glass"), { bevel: 0, wear: 0 });
   assert.deepEqual(surfaceFor("no such material"), surfaceFor("paint"));
 });
+
+test("backlit close-ups open up", () => {
+  const { EXPOSURE, heldEv100 } = photometry;
+  assert.equal(EXPOSURE.backlight, 1.5);
+  // A face against lamps: open 1.5 stops on what the camera would set,
+  // the lamps' protection included, as a camera's backlight compensation
+  // does.
+  assert.equal(heldEv100(1, 50, { backlit: true }), heldEv100(1, 50) - 1.5);
+  assert.equal(heldEv100(1, null, { backlit: true }), heldEv100(1, null) - 1.5);
+  assert.equal(heldEv100(-2, null, { backlit: true }), EXPOSURE.min);
+  // Not backlit: unchanged.
+  assert.equal(heldEv100(1, 50, { backlit: false }), heldEv100(1, 50));
+  const game = fs.readFileSync(require.resolve("../lib/titanic/game.js"), "utf8");
+  assert.match(game, /heldEv100\(metered, reading\?\.highlight \?\? null, \{ backlit: backlit\(\) \}\)/);
+  assert.match(game, /bridgeFor\(obscura\.defaultBridge, \{ backlit: \(\) => story\.phase === "quiet" \}\)/);
+});
