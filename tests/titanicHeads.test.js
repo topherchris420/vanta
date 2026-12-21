@@ -40,3 +40,32 @@ test("the band's faces: John, the bandleader and the bassist", () => {
   assert.deepEqual(Object.keys(heads.HEADS).sort(), ["bass", "violin_lead", "violin_scarf"]);
   for (const head of Object.values(heads.HEADS)) assert.match(head.url, /^\/titanic\/cast\/heads\/\w+\.glb$/);
 });
+
+test("corneas: a cap at each eye, facing out of the face, 11.5 mm across with an 8 mm radius of curvature", () => {
+  const eyes = [[0.028, 0.116, -0.087], [-0.029, 0.116, -0.088]];
+  const caps = heads.corneas(eyes);
+  assert.equal(caps.length, 2);
+  caps.forEach((cap, i) => {
+    assert.equal(cap.radius, 0.008);
+    near(2 * cap.radius * Math.sin(cap.aperture), 0.0115, 1e-9);
+    // Out of the face: the rig faces -Z.
+    assert.ok(cap.normal[2] < -0.95, `cap ${i} faces ${cap.normal}`);
+    // The apex stands just in front of the painted pupil.
+    const apex = cap.centre.map((c, k) => c + cap.normal[k] * cap.radius);
+    const ahead = (apex[0] - eyes[i][0]) * cap.normal[0] + (apex[1] - eyes[i][1]) * cap.normal[1] + (apex[2] - eyes[i][2]) * cap.normal[2];
+    assert.ok(ahead > 0 && ahead < 0.003, `apex ${ahead} m ahead of the pupil`);
+    const lateral = Math.hypot(...apex.map((c, k) => c - (eyes[i][k] + cap.normal[k] * ahead)));
+    near(lateral, 0, 1e-9);
+  });
+});
+
+test("corneas are clear and smooth, as the band's eyes are wet", () => {
+  assert.ok(heads.CORNEA.opacity < 0.1);
+  assert.ok(heads.CORNEA.roughness <= 0.05);
+});
+
+test("a transparent surface reflects lamps in full, whatever it lets through", () => {
+  const transparent = require("../lib/obscura/shaders/transparent");
+  assert.doesNotMatch(transparent.code, /scattered \* alpha/);
+  assert.match(transparent.code, /diffuse \* alpha \+ specular/);
+});
