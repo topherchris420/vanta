@@ -208,3 +208,31 @@ test("G-buffer bevels and wears", () => {
   assert.match(resources, /data\[o \+ 40\] = material\.userData\?\.bevel \?\? 0/);
   assert.match(resources, /data\[o \+ 41\] = material\.userData\?\.wear \?\? 0/);
 });
+
+test("bevelGeometry keeps uvs and adds bevels", () => {
+  const box = new BoxGeometry(1, 1, 1);
+  const { BufferAttribute } = require("three");
+  const bevelled = bevel.bevelGeometry(box.clone(), BufferAttribute);
+  const count = bevelled.attributes.position.count;
+  assert.equal(count, 24);
+  assert.equal(bevelled.attributes.uv.count, count);
+  assert.equal(bevelled.attributes.normal.count, count);
+  assert.equal(bevelled.attributes.bevel.itemSize, 4);
+  assert.equal(bevelled.attributes.bend.itemSize, 4);
+  for (let v = 0; v < count; v += 1) {
+    const slots = [0, 1, 2, 3].map((k) => bevelled.attributes.bevel.array[v * 4 + k]);
+    assert.equal(slots.filter((d) => near(d, 0)).length, 2, `corner ${v}: ${slots}`);
+  }
+  assert.equal(bevelled.index.count, box.index.count);
+  // A merged corner is split, and its copies keep their uvs.
+  const merged = box.clone();
+  const corner = [];
+  for (let v = 0; v < 24; v += 1) {
+    const p = merged.attributes.position;
+    if (p.getX(v) > 0 && p.getY(v) > 0 && p.getZ(v) > 0) corner.push(v);
+  }
+  merged.setIndex(Array.from(merged.index.array, (v) => (corner.includes(v) ? corner[0] : v)));
+  const split = bevel.bevelGeometry(merged.clone(), BufferAttribute);
+  assert.equal(split.attributes.position.count, 26);
+  assert.equal(split.attributes.uv.getX(24), merged.attributes.uv.getX(corner[0]));
+});

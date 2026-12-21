@@ -216,3 +216,14 @@ test("globes and lit windows shine in the colour of the lamps behind them", () =
   const luminance = 0.2126 * colour[0] + 0.7152 * colour[1] + 0.0722 * colour[2];
   assert.ok(Math.abs(luminance - 1) < 1e-6, "unit luminance: the nits are the material's");
 });
+
+test("surfaces: rounded edges by kind, light wear on a new ship", () => {
+  const { surfaceFor } = photometry;
+  assert.deepEqual(surfaceFor("teak"), { bevel: 0.015, wear: 0 });
+  assert.deepEqual(surfaceFor("varnish"), { bevel: 0.01, wear: 0 });
+  assert.deepEqual(surfaceFor("iron"), { bevel: 0.003, wear: 0.2 });
+  assert.deepEqual(surfaceFor("ivory"), { bevel: 0.004, wear: 0.03 });
+  assert.deepEqual(surfaceFor("brass"), { bevel: 0.0015, wear: 0 });
+  assert.deepEqual(surfaceFor("glass"), { bevel: 0, wear: 0 });
+  assert.deepEqual(surfaceFor("no such material"), surfaceFor("paint"));
+});
