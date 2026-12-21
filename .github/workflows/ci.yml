@@ -23,3 +23,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Rehearse the Study X WAV handoff in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/study-x-browser" --no-save --no-audit --no-fund playwright@1.58.2
+          chrome="$(command -v google-chrome)"
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/study-x-browser/node_modules/playwright" \
+            STUDY_X_CHROME="$chrome" node scripts/autopoiesis/check-study-x-handoff.cjs
