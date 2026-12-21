@@ -428,7 +428,10 @@ and stays high dynamic range until the last step. The bounced light is computed 
 you walk, not baked. The rooms, instruments, tour, map, computer and archive work as
 they do on High.
 
-| Afternoon, long exposure | After dark, long exposure |
+The homepage uses matched 1600 × 900 stills captured in the studio’s High graphics tier,
+with 960 × 540 WebP variants for smaller displays. The live Ultra renderer is unchanged.
+
+| Afternoon | After dark |
 | --- | --- |
 | ![The Hall in the afternoon, with sunlight crossing the oak floor](../public/studio/window-day.webp) | ![The Hall after dark, lit by its lamps and screens](../public/studio/window-night.webp) |
 

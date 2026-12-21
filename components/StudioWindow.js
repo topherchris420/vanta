@@ -2,10 +2,12 @@ import { useRef } from "react";
 import styles from "../styles/Home.module.css";
 
 // The studio across the full width of the page, by day and after dark. Both
-// pictures are long exposures from the studio's own renderer
-// (docs/studio.md, Ultra). One native slider draws the evening across the
+// pictures use the same camera in the studio’s High graphics tier. One
+// native slider draws the evening across the
 // room, so it works by touch, by mouse and by arrow keys.
 const START = 56;
+// The 16:9 still covers at least 24rem of height, even on a narrow phone.
+const IMAGE_SIZES = "max(100vw, 42.667rem)";
 
 export default function StudioWindow() {
   const roomRef = useRef(null);
@@ -14,12 +16,16 @@ export default function StudioWindow() {
     <section className={styles.studioWindow} aria-labelledby="studio-window-title">
       <div className={styles.studioRoom} ref={roomRef} style={{ "--dusk": `${START}%` }}>
         <img
-          src="/studio/window-day.webp" width="1600" height="900" loading="lazy" decoding="async"
+          src="/studio/window-day.webp"
+          srcSet="/studio/window-day-960.webp 960w, /studio/window-day.webp 1600w"
+          sizes={IMAGE_SIZES} width="1600" height="900" loading="lazy" decoding="async"
           alt="The studio’s main hall in the afternoon: sunlight crossing an oak floor and a red rug, a desk, and a lake beyond the windows."
         />
         <img
           className={styles.studioNight}
-          src="/studio/window-night.webp" width="1600" height="900" loading="lazy" decoding="async"
+          src="/studio/window-night.webp"
+          srcSet="/studio/window-night-960.webp 960w, /studio/window-night.webp 1600w"
+          sizes={IMAGE_SIZES} width="1600" height="900" loading="lazy" decoding="async"
           alt="The same room after dark, lit by its lamps and screens."
         />
         <span className={styles.studioDusk} aria-hidden="true" />
@@ -39,7 +45,7 @@ export default function StudioWindow() {
         <p>
           A studio you can walk through, with the work on its walls. Turn on
           Ultra lighting and a renderer written for this room traces the light
-          live in your browser. Both pictures came out of it. Drag across them
+          live in your browser. Drag across these studio views
           to bring on the evening.
         </p>
         <div className={styles.heroActions}>
