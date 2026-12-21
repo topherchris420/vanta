@@ -110,6 +110,14 @@ test("lamps are 16 candela at 2400 K and reach to a fiftieth of a lux", () => {
   assert.ok(Math.abs(photometry.LAMP.candela / photometry.LAMP.range ** 2 - 0.02) < 1e-9);
 });
 
+test("the camera's white balance turns its own white point neutral and keeps the lamps warm", () => {
+  const gains = photometry.whiteBalance();
+  const white = astronomy.blackbody(photometry.CAMERA_WHITE_KELVIN).map((c, i) => c * gains[i]);
+  white.forEach((c) => assert.ok(Math.abs(c - 1) < 1e-9));
+  const lamp = astronomy.blackbody(photometry.LAMP.kelvin).map((c, i) => c * gains[i]);
+  assert.ok(lamp[0] > lamp[2], "a 2400 K lamp still reads warm");
+});
+
 test("every palette colour of the set has a material, and only light sources glow", () => {
   const deck = JSON.parse(fs.readFileSync(path.join(ROOT, "public/titanic/deck.json"), "utf8"));
   for (const name of Object.keys(deck.palette)) {
@@ -118,7 +126,7 @@ test("every palette colour of the set has a material, and only light sources glo
     assert.ok(material.roughness > 0 && material.roughness <= 1);
     if (material.nits) assert.equal(material.kind, "glow");
   }
-  assert.ok(photometry.MATERIALS.flame.nits > 1000, "a lamp globe outshines a window");
+  assert.ok(photometry.MATERIALS.flame.nits > 20 * photometry.MATERIALS.cabin.nits, "a lamp globe outshines a window");
 });
 
 test("the eye opens far enough at night to see stars, and no further", () => {
