@@ -120,3 +120,91 @@ test("a corner shared by three bevelled faces is split", () => {
   // Each copy carries its own face's distances.
   for (const v of copies) assert.ok(used.has(v));
 });
+
+/* ------------------------------------------------------- the G-buffer side */
+
+const fromHalf = (bits) => {
+  const sign = bits & 0x8000 ? -1 : 1;
+  const exponent = (bits >> 10) & 0x1f;
+  const mantissa = bits & 0x3ff;
+  if (exponent === 0) return sign * mantissa * 2 ** -24;
+  if (exponent === 31) return mantissa ? NaN : sign * Infinity;
+  return sign * (1 + mantissa / 1024) * 2 ** (exponent - 15);
+};
+
+test("halfFloat round-trips", () => {
+  for (const x of [0, 1, 0.0042, 1000, -0.25]) {
+    const back = fromHalf(bevel.halfFloat(x));
+    assert.ok(Math.abs(back - x) <= Math.abs(x) * 2 ** -11, `${x} -> ${back}`);
+  }
+});
+
+test("packVertices lays out bevels at 36 and bends at 44", () => {
+  const { BufferAttribute } = require("three");
+  const { VERTEX_LAYOUT, VERTEX_STRIDE, packVertices } = require("../lib/obscura/resources.js");
+  assert.equal(VERTEX_STRIDE, 48);
+  assert.equal(VERTEX_LAYOUT.arrayStride, 48);
+  assert.deepEqual(VERTEX_LAYOUT.attributes.slice(4), [
+    { shaderLocation: 6, offset: 36, format: "float16x4" },
+    { shaderLocation: 7, offset: 44, format: "unorm8x4" },
+  ]);
+  const position = new BufferAttribute(new Float32Array(9), 3);
+  const normal = new BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]), 3);
+  const bevelled = new BufferAttribute(new Float32Array([0, 0.5, 1, FAR, 0.25, 0, 2, FAR, 3, 4, 0, FAR]), 4);
+  const bend = new BufferAttribute(new Float32Array([Math.PI / 2, Math.PI / 2, Math.PI, 0, 0, 0, 0, 0, Math.PI / 4, 0, 0, 0]), 4);
+  const bytes = packVertices({ position, normal, bevel: bevelled, bend }, 3);
+  assert.equal(bytes.byteLength, 3 * 48);
+  const halves = new Uint16Array(bytes);
+  const u8 = new Uint8Array(bytes);
+  const at = (v, k) => fromHalf(halves[(v * 48 + 36) / 2 + k]);
+  assert.equal(at(0, 1), 0.5);
+  assert.equal(at(1, 0), 0.25);
+  assert.equal(at(2, 3), FAR);
+  assert.equal(u8[44], Math.round(255 / 2));
+  assert.equal(u8[46], 255);
+  assert.equal(u8[2 * 48 + 44], Math.round(255 / 4));
+  // Without bevels: far, and no bend.
+  const plain = packVertices({ position, normal }, 3);
+  const plainHalves = new Uint16Array(plain);
+  const plainU8 = new Uint8Array(plain);
+  for (let v = 0; v < 3; v += 1) {
+    for (let k = 0; k < 4; k += 1) {
+      assert.equal(fromHalf(plainHalves[(v * 48 + 36) / 2 + k]), FAR);
+      assert.equal(plainU8[v * 48 + 44 + k], 0);
+    }
+  }
+});
+
+test("bevelledNormal turns toward the edge across the fillet", () => {
+  const n = [0, 1, 0], outward = [1, 0, 0], theta = Math.PI / 2, radius = 0.004;
+  const w = radius * Math.tan(theta / 2);
+  const angle = (v) => Math.acos(Math.max(-1, Math.min(1, v[1] / Math.hypot(...v))));
+  assert.ok(near(angle(bevel.bevelledNormal(n, outward, 0, theta, radius, 0)), Math.PI / 4));
+  assert.ok(near(angle(bevel.bevelledNormal(n, outward, w, theta, radius, 0)), 0));
+  assert.ok(near(angle(bevel.bevelledNormal(n, outward, w / 2, theta, radius, 0)), Math.PI / 8));
+  // Under a pixel: widened to the pixel and turned less, the same light
+  // spread over the pixel.
+  assert.ok(near(angle(bevel.bevelledNormal(n, outward, 0, theta, radius, 10 * w)), Math.PI / 4 / 10));
+  // Turned toward the outward side.
+  assert.ok(bevel.bevelledNormal(n, outward, 0, theta, radius, 0)[0] > 0);
+});
+
+test("Material struct ends with surface and is 176 bytes", () => {
+  const { MATERIAL_BYTES, MESH_STRUCTS } = require("../lib/obscura/shaders/common");
+  assert.equal(MATERIAL_BYTES, 176);
+  assert.match(MESH_STRUCTS, /flags: vec4u,\s*surface: vec4f,\s*\}/);
+});
+
+test("G-buffer bevels and wears", () => {
+  const { code } = require("../lib/obscura/shaders/gbuffer");
+  const { MESH_VERTEX } = require("../lib/obscura/shaders/common");
+  assert.match(MESH_VERTEX, /@location\(6\) bevel: vec4f/);
+  assert.match(MESH_VERTEX, /@location\(7\) bend: vec4f/);
+  assert.match(code, /bevelNormal\(/);
+  assert.match(code, /m\.surface\.x/);
+  assert.match(code, /m\.surface\.y/);
+  const fs = require("node:fs");
+  const resources = fs.readFileSync(require.resolve("../lib/obscura/resources.js"), "utf8");
+  assert.match(resources, /data\[o \+ 40\] = material\.userData\?\.bevel \?\? 0/);
+  assert.match(resources, /data\[o \+ 41\] = material\.userData\?\.wear \?\? 0/);
+});
