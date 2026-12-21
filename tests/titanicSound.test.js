@@ -76,8 +76,8 @@ function fakeAudio() {
     setTargetAtTime(value) { this.value = value; }
   }
   class Node {
-    constructor() { this.gain = new Param(1); this.pan = new Param(0); this.playbackRate = new Param(1); }
-    connect(to) { return to; }
+    constructor() { this.gain = new Param(1); this.pan = new Param(0); this.playbackRate = new Param(1); this.frequency = new Param(24000); this.Q = new Param(1); }
+    connect(to) { this.to = to; return to; }
     disconnect() {}
   }
   const makeContext = () => {
@@ -88,10 +88,11 @@ function fakeAudio() {
       destination: new Node(),
       createGain: () => new Node(),
       createStereoPanner: () => new Node(),
+      createBiquadFilter: () => new Node(),
       createBufferSource: () => {
         const source = new Node();
         source.loop = false;
-        source.start = (when = 0, offset = 0) => log.started.push({ key: source.buffer.key, loop: source.loop, offset, rate: source.playbackRate.value });
+        source.start = (when = 0, offset = 0) => log.started.push({ key: source.buffer.key, loop: source.loop, offset, rate: source.playbackRate.value, source });
         source.stop = () => log.stopped.push(source.buffer.key);
         return source;
       },
@@ -176,4 +177,159 @@ test("the mixer tells whether the browser has let it sound", async () => {
   assert.equal(mixer.state, "running");
   mixer.pause();
   assert.equal(mixer.state, "suspended");
+});
+
+const RUN_SOUNDS = ["steward", "plea", "gate", "hurry", "mission", "return", "lab", "sixth", "crossing", "shift", "calls", "scream", "cry", "hit", "gear", "steel", "steam", "boot0", "boot1", "boot2", "boot3", "wireless", "pulse"];
+
+test("the run's sounds are all in the mix", () => {
+  for (const key of RUN_SOUNDS) assert.ok(sound.KEYS.includes(key), key);
+  // The free walk still loads only its own.
+  assert.deepEqual(sound.WALK_KEYS, ["wind", "wash", "crowd", "waltz", "hymn", "paper", "signal"]);
+});
+
+test("placed one-shots fall off with distance, as Godot's do: 4.4 m unit, -1 dB ceiling, silent past 38 m", () => {
+  assert.equal(sound.placedDb(-9, 4.4), -9);
+  assert.equal(sound.placedDb(3, 4.4), -1);
+  near(sound.placedDb(-9, 8.8), -9 - 20 * Math.log10(2), 1e-9);
+  near(sound.placedDb(-9, 8.8), -15.0206, 1e-4);
+  assert.equal(sound.placedDb(-9, 40), null);
+  // Closer than a unit still caps at -1 dB.
+  assert.equal(sound.placedDb(-9, 0), -1);
+});
+
+test("the mixer places one-shots around the listener and skips those out of earshot", async () => {
+  const { log, makeContext, load } = fakeAudio();
+  const mixer = sound.createMixer({ makeContext, load });
+  await mixer.listen();
+  mixer.listener({ position: [0, 1.6, 0], yaw: 0 });
+  mixer.one("hit", { db: -9, rate: 1.6, at: [0, 1.6, -8.8] });
+  mixer.one("scream", { db: -11, at: [0, 1.6, -40] });
+  const hit = log.started.find((s) => s.key === "hit");
+  assert.equal(hit.rate, 1.6);
+  near(hit.source.to.gain.value, sound.gain(sound.placedDb(-9, 8.8)), 1e-9);
+  assert.ok(!log.started.some((s) => s.key === "scream"), "a scream 40 m off does not start");
+  // To the right of the view, it pans right.
+  mixer.one("gear", { db: -8, at: [5, 1.6, 0] });
+  assert.ok(log.started.find((s) => s.key === "gear").source.to.to.pan.value > 0.5);
+  // Unplaced, it sounds at its level, centred.
+  mixer.one("crossing", { db: -3 });
+  near(log.started.find((s) => s.key === "crossing").source.to.gain.value, sound.gain(-3), 1e-9);
+});
+
+test("a looping one-shot runs until it is silenced, and stopAll stops everything", async () => {
+  const { log, makeContext, load } = fakeAudio();
+  const mixer = sound.createMixer({ makeContext, load });
+  await mixer.listen();
+  mixer.one("wireless", { db: -19.4, loop: true });
+  assert.ok(log.started.find((s) => s.key === "wireless").loop);
+  mixer.silence("wireless");
+  assert.ok(log.stopped.includes("wireless"));
+  mixer.enter("brief");
+  mixer.update(0.1, {});
+  mixer.say("mission");
+  mixer.one("steel", { db: -16, rate: 0.74 });
+  mixer.stopAll();
+  for (const key of ["wind", "wash", "pulse", "crowd", "waltz", "mission", "steel"]) assert.ok(log.stopped.includes(key), key);
+  assert.deepEqual(mixer.playing(), {});
+});
+
+test("one voice at a time: the mission and the return a little lower, the deck's voices a little higher", async () => {
+  const { log, makeContext, load } = fakeAudio();
+  const mixer = sound.createMixer({ makeContext, load });
+  await mixer.listen();
+  mixer.say("mission");
+  near(log.started.at(-1).source.to.gain.value, sound.gain(-2), 1e-9);
+  assert.ok(mixer.speaking);
+  mixer.say("steward");
+  assert.ok(log.stopped.includes("mission"), "the first voice stops");
+  near(log.started.at(-1).source.to.gain.value, sound.gain(0.3), 1e-9);
+  log.started.at(-1).source.onended();
+  assert.equal(mixer.speaking, false);
+});
+
+test("the brief: the sea, the wind, the pulse, the crowd and the waltz far off; lost: the hymn; the return: none", () => {
+  assert.deepEqual(sound.bedLevels("brief"), { wind: -22, wash: -29, pulse: -27, crowd: -28, waltz: -29 });
+  assert.deepEqual(sound.bedLevels("lost"), { hymn: -9 });
+  assert.deepEqual(sound.bedLevels("return"), {});
+  assert.equal(sound.bedRate("wash", "brief"), 0.82);
+  assert.equal(sound.bedRate("crowd", "run"), 0.97);
+  assert.equal(sound.bedRate("wash", "walk"), 0.85);
+});
+
+const smooth = (a, b, x) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+test("run beds follow forward_mix", () => {
+  const levels = sound.bedLevels("run", { s: 50, progress: 0.4, left: 60, pressure: 1 });
+  assert.deepEqual(Object.keys(levels).sort(), ["crowd", "pulse", "waltz", "wash", "wind"]);
+  near(levels.crowd, -15.3 + 2.4 * Math.sin(0.21 * 50));
+  near(levels.wind, -21.9);
+  near(levels.wash, -25.4);
+  near(levels.pulse, -30);
+  near(levels.waltz, -18.7 + 17 * smooth(8, 98, 50));
+  // Late in the run: the crowd thins past the first class entrance, the pulse quickens.
+  const late = sound.bedLevels("run", { s: 102, progress: 0.9, left: 7, pressure: 1 });
+  near(late.crowd, -15.3 + 2.4 * Math.sin(0.21 * 102) - 6.2);
+  near(late.pulse, -30 + 13 * 0.8);
+  near(late.waltz, -1.7);
+});
+
+test("a voice ducks the crowd by 5 dB and the waltz by 4.5", () => {
+  const plain = sound.bedLevels("run", { s: 30, progress: 0.2, left: 90, pressure: 1 });
+  const ducked = sound.bedLevels("run", { s: 30, progress: 0.2, left: 90, pressure: 1, voice: true });
+  near(plain.crowd - ducked.crowd, 5);
+  near(plain.waltz - ducked.waltz, 4.5);
+  assert.equal(plain.wind, ducked.wind);
+});
+
+test("the steam bed sounds near the valve until it is shut", () => {
+  assert.equal(sound.bedLevels("run", { s: 28, progress: 0, left: 100, pressure: 0 }).steam, -11);
+  near(sound.bedLevels("run", { s: 20, progress: 0, left: 100, pressure: 0.5 }).steam, -21.5);
+  assert.equal(sound.bedLevels("run", { s: 28, progress: 0, left: 100, pressure: 0.999 }).steam, undefined);
+  assert.equal(sound.bedLevels("run", { s: 45, progress: 0, left: 100, pressure: 0 }).steam, undefined);
+  assert.deepEqual(sound.BEDS.steam.at, [3.75, 0.8, -28.27]);
+});
+
+test("the waltz comes through the air: muffled and half-panned far off, clear near the band", () => {
+  const near5 = sound.waltzAir({ distance: 5, side: 1, shock: 0 });
+  near(near5.cutoff, 17160);
+  near(near5.pan, 0.61);
+  const far = sound.waltzAir({ distance: 120, side: -1, shock: 0 });
+  near(far.cutoff, 3250);
+  near(far.pan, -0.61 * 0.57);
+  near(sound.waltzAir({ distance: 5, side: 0, shock: 1 }).cutoff, 17160 * 0.54);
+});
+
+test("in the run, the mixer filters the waltz and ducks under a voice", async () => {
+  const { log, makeContext, load } = fakeAudio();
+  const mixer = sound.createMixer({ makeContext, load });
+  await mixer.listen();
+  mixer.enter("brief");
+  mixer.update(0.1, {});
+  const started = Object.fromEntries(log.started.map((s) => [s.key, s]));
+  assert.equal(started.wash.rate, 0.82);
+  assert.equal(started.crowd.rate, 0.97);
+  // The waltz plays through a low-pass that opens toward the band.
+  const filter = started.waltz.source.to.to;
+  near(filter.frequency.value, 2910);
+  mixer.enter("run");
+  const input = { s: 90, progress: 0.8, left: 40, pressure: 1, shock: 0, bandDistance: 5, pan: 0 };
+  for (let i = 0; i < 20; i += 1) mixer.update(0.1, input);
+  near(filter.frequency.value, 17160, 1);
+  mixer.say("hurry");
+  for (let i = 0; i < 20; i += 1) mixer.update(0.1, input);
+  near(mixer.playing().crowd, Math.round(sound.bedLevels("run", { ...input, voice: true }).crowd * 10) / 10, 0.05);
+  // Walking, the waltz is clear.
+  mixer.stopAll();
+  mixer.enter("walk");
+  mixer.update(0.1, { bandDistance: 10, pan: 0 });
+  assert.ok(log.started.filter((s) => s.key === "waltz").at(-1).source.to.to.frequency.value >= 20000);
+});
+
+test("the free walk loads only its own sounds", () => {
+  const fs = require("node:fs");
+  const game = fs.readFileSync(require.resolve("../lib/titanic/game.js"), "utf8");
+  assert.match(game, /createMixer\(\{\n\s+keys: [^\n]*WALK_KEYS/);
 });
