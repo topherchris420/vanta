@@ -52,6 +52,10 @@ A single chime unfurls into a pattern, then folds back into the instrument. A 14
 
 **Try the lighting.** Press <kbd>G</kbd> as you walk to compare direct lighting with global illumination. In the Library, switch on the reading lamp and look at the wall beside it. Open **Help → Diffuse lighting** and switch between **Global illumination** and **Direct only**. On supported browsers, **Balanced** and **High** also meter the scene in HDR. The [lighting notes](docs/studio.md#light-transport) explain how Vanta’s path tracer computes the bounce and how the browser relights the room.
 
+**Turn on Ultra.** In a browser with WebGPU, choose **Turn on Ultra lighting** on the opening screen. Vanta's own renderer then traces the light live: bounced light for every pixel, reflections with the real pictures in them, and a path-traced long exposure that develops while you stand still. The [Ultra notes](docs/studio.md#ultra-live-light-on-webgpu) explain each step.
+
+**Take a photograph.** Press <kbd>C</kbd> while walking. Choose a lens, frame the picture and save it as a PNG. On Ultra you can open the aperture and click what should be sharp.
+
 </details>
 
 ## What does sound look like?

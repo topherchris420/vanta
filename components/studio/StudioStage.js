@@ -40,6 +40,8 @@ export default function StudioStage({
   reducedMotion,
   isMobile,
   controlsEnabled,
+  // While the hand camera is out, a click focuses it: ref.current(x, y).
+  focusRef,
   events,
   className,
 }) {
@@ -76,6 +78,7 @@ export default function StudioStage({
           onZone: (zone) => call("onZone", zone),
           onTarget: (object) => call("onTarget", object),
           onArrive: (id) => call("onArrive", id),
+          onUltra: (active) => call("onUltra", active),
           onTierChange: (tier, reason) => call("onTierChange", tier, reason),
           onFailure: (reason) => call("onFailure", reason),
         },
@@ -97,6 +100,10 @@ export default function StudioStage({
     const drag = { id: null, x: 0, y: 0, time: 0, moved: 0 };
     const locked = () => document.pointerLockElement === host;
     const pick = (x, y) => {
+      if (focusRef.current) {
+        focusRef.current(x, y);
+        return;
+      }
       const note = controlsRef.current && studio.pickMobile(x, y);
       if (note) call("onMobileNote", note);
       else call("onPick", studio.pick(x, y));

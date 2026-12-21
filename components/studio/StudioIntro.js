@@ -4,7 +4,7 @@ import HorizonMark from "../HorizonMark";
 
 // The first screen: the room, dimly lit, behind a few plain choices. It asks
 // for nothing and plays nothing; it is gone the moment a choice is made.
-export default function StudioIntro({ onPortrait, onEnter, onTour, onChordPress, lightControl, soundControl, webgl, entering }) {
+export default function StudioIntro({ onPortrait, onEnter, onTour, onChordPress, lightControl, soundControl, webgl, entering, ultra, onUltra }) {
   const [closeUp, setCloseUp] = useState(false);
   const portrait = closeUp && Boolean(onPortrait);
   function changeShot(show) {
@@ -49,6 +49,16 @@ export default function StudioIntro({ onPortrait, onEnter, onTour, onChordPress,
           <button type="button" className={styles.tourLink} onClick={onChordPress}>Play the Chord Press</button>
         </div>
         {entering && <p className={styles.introLoading} role="status">Opening the studio…</p>}
+        {ultra && (
+          <p className={styles.introUltra}>
+            {ultra === "on" ? "Ultra lighting is on. Your graphics card is tracing the light live."
+              : ultra === "starting" ? "Starting Ultra lighting. You can walk in while it warms up."
+              : <>
+                  <button type="button" className={styles.tourLink} onClick={onUltra}>Turn on Ultra lighting</button>
+                  <span>Traces the light live. Best on a recent graphics card.</span>
+                </>}
+          </p>
+        )}
         <nav className={styles.introLinks} aria-label="Elsewhere in Vanta">
           <a href="/">Explore the Original Portfolio</a>
           <a href="/riemann">The Music of the Primes</a>

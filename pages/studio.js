@@ -15,6 +15,7 @@ import useRecording from "../hooks/useRecording";
 import StudioLight from "../components/studio/StudioLight";
 import StudioIntro from "../components/studio/StudioIntro";
 import { SculptureDrag, StudyDialog } from "../components/studio/panels/Sculpture";
+import HandCamera from "../components/studio/HandCamera";
 import StudioHud from "../components/studio/StudioHud";
 import StudioIndex from "../components/studio/StudioIndex";
 import StudioMap from "../components/studio/StudioMap";
@@ -77,6 +78,11 @@ export default function Studio({ documents, notes }) {
   // Whether the browser can run Ultra (WebGPU with an adapter): null until known.
   const [webgpu, setWebgpu] = useState(null);
   const [tierChoice, setTierChoice] = useState("auto");
+  // Whether Obscura is drawing the picture yet, once Ultra is chosen.
+  const [ultraOn, setUltraOn] = useState(false);
+  // The hand camera (C): out while walking, put away by anything else.
+  const [cameraOut, setCameraOut] = useState(false);
+  const cameraFocusRef = useRef(null);
   const [avatarReady, setAvatarReady] = useState(false);
   const [phase, setPhase] = useState("intro");
   const [enterRequested, setEnterRequested] = useState(false);
@@ -705,6 +711,14 @@ export default function Studio({ documents, notes }) {
     announce(enabled ? "Over Chrisw’s shoulder." : "Through Chrisw’s eyes.");
   }, [announce]);
 
+  useEffect(() => {
+    if (!canWalk || !live) setCameraOut(false);
+  }, [canWalk, live]);
+  const putCameraAway = useCallback(() => {
+    setCameraOut(false);
+    mainRef.current?.focus({ preventScroll: true });
+  }, []);
+
   const closeIndex = useCallback(() => {
     selectOverlay("index", false);
     (indexButtonRef.current ?? mainRef.current)?.focus({ preventScroll: true });
@@ -716,7 +730,9 @@ export default function Studio({ documents, notes }) {
       const typing = event.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName);
       if (overlays.map || event.defaultPrevented) return;
       if (event.key === "Escape") {
-        if (overlays.help || overlays.found) {
+        if (cameraOut) {
+          putCameraAway();
+        } else if (overlays.help || overlays.found) {
           setOverlays((current) => ({ ...current, help: false, found: false }));
         } else if (panelId || mode === "seated") {
           closePanel();
@@ -736,6 +752,14 @@ export default function Studio({ documents, notes }) {
         }
         return;
       }
+      if (live && event.key.toLowerCase() === "c") {
+        if (!event.repeat) {
+          if (cameraOut) putCameraAway();
+          else setCameraOut(true);
+        }
+        return;
+      }
+      if (cameraOut) return;
       if (live && event.key.toLowerCase() === "v") {
         if (!event.repeat) changeView(!avatarView);
         return;
@@ -754,7 +778,7 @@ export default function Studio({ documents, notes }) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [desktop, study, overlays, panelId, tourIndex, mode, canWalk, target, live, fallback, closePanel, closeIndex, endTour, openObject, selectOverlay, mobileAvailable, playMobile, changeView, avatarView]);
+  }, [desktop, study, overlays, panelId, tourIndex, mode, canWalk, target, live, fallback, closePanel, closeIndex, endTour, openObject, selectOverlay, mobileAvailable, playMobile, changeView, avatarView, cameraOut, putCameraAway]);
 
   const stageEvents = {
     onAvatarReady: () => setAvatarReady(true),
@@ -803,6 +827,10 @@ export default function Studio({ documents, notes }) {
     onPick: (object) => {
       if (phase !== "studio" || !object || desktop || overlayOpen) return;
       if (mode === "walk" || mode === "panel" || mode === "tour") openObject(object.id);
+    },
+    onUltra: (active) => {
+      setUltraOn(active);
+      if (active) announce("Ultra lighting is on.");
     },
     onTierChange: (next, reason) => {
       setTierId(next);
@@ -887,6 +915,7 @@ export default function Studio({ documents, notes }) {
           reducedMotion={env.reducedMotion}
           isMobile={env.isMobile}
           controlsEnabled={canWalk}
+          focusRef={cameraFocusRef}
           events={stageEvents}
           className={styles.stage}
         />
@@ -920,6 +949,8 @@ export default function Studio({ documents, notes }) {
             lightControl={lightControl}
             soundControl={soundControl}
             webgl={webgl}
+            ultra={webgpu && live && !env.isMobile ? (ultraOn ? "on" : tierId === "ultra" ? "starting" : "off") : null}
+            onUltra={() => onTier("ultra")}
             entering={enterRequested && webgl === "pending"}
           />
         )}
@@ -934,7 +965,17 @@ export default function Studio({ documents, notes }) {
           </div>
         )}
 
-        {phase === "studio" && (mode !== "seated" || !live) && (
+        {cameraOut && canWalk && live && (
+          <HandCamera
+            apiRef={apiRef}
+            ultra={ultraOn}
+            focusRef={cameraFocusRef}
+            onSaved={(saved) => setLightingHint(saved ? "Photograph saved" : "The photograph could not be saved. Try again.")}
+            onClose={putCameraAway}
+          />
+        )}
+
+        {phase === "studio" && !(cameraOut && canWalk && live) && (mode !== "seated" || !live) && (
           <StudioHud
             zone={zone}
             chord={chord}
@@ -959,6 +1000,7 @@ export default function Studio({ documents, notes }) {
             showPrompt={canWalk && live}
             mouseLook={mouseLook === "locked"}
             canMap={live}
+            onCamera={() => setCameraOut(true)}
             apiRef={apiRef}
           />
         )}
