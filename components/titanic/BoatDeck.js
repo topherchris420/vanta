@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import recording from "../../lib/studio/recording";
 import hudText from "../../lib/titanic/hudText";
 import styles from "../../styles/BoatDeck.module.css";
 import { faces } from "./fonts";
@@ -7,6 +8,7 @@ import { Logbook, SurveyPanel } from "./Logbook";
 import RunHud, { Brand, Primary, Secondary, useHud } from "./RunHud";
 
 const { PASSAGES, TEXT, bestLine, nextPassage, passageLabel, readBest } = hudText;
+const { MESSAGES, cannotDraw } = recording;
 
 const KEYS = new Set([
   "KeyW",
@@ -33,6 +35,14 @@ const KEYS = new Set([
 ]);
 
 const formatMs = (ms) => (ms === null || ms === undefined ? "–" : `${ms.toFixed(ms < 10 ? 2 : 1)} ms`);
+
+// The studio computer opens this page in a frame (components/studio/Desktop.js)
+// and hears when it is ready, when the crossing has come home, when to close
+// it, and when this browser cannot draw it.
+const framed = () => window.parent !== window;
+const tellStudio = (name) => {
+  if (framed()) window.parent.postMessage(MESSAGES[name], window.location.origin);
+};
 
 // The browser's store, when it lets the page have one.
 const storage = () => {
@@ -151,6 +161,12 @@ export default function BoatDeck() {
     }
     if (boarding.current) return;
     boarding.current = true;
+    let started = false;
+    const report = (next) => {
+      setStatus(next);
+      if (cannotDraw(next, started)) tellStudio("unsupported");
+      if (next.phase === "ready") started = true;
+    };
     if (current) {
       current.dispose();
       gameRef.current = null;
@@ -163,7 +179,7 @@ export default function BoatDeck() {
       const { createBoatDeck, LETTER } = await import("../../lib/titanic/game.js");
       setLetter(LETTER);
       const forceWebgl = new URLSearchParams(window.location.search).get("engine") === "webgl";
-      const made = await createBoatDeck({ host: hostRef.current, onStatus: setStatus, onStory: setStory, forceWebgl, mode: next, passage: chosen ?? "clock" });
+      const made = await createBoatDeck({ host: hostRef.current, onStatus: report, onStory: setStory, forceWebgl, mode: next, passage: chosen ?? "clock" });
       gameRef.current = made;
       setGame(made);
       window.__boatDeck = made;
@@ -171,7 +187,7 @@ export default function BoatDeck() {
       made.start();
       hostRef.current?.focus();
     } catch (error) {
-      setStatus({ phase: "error", message: String(error?.message ?? error) });
+      report({ phase: "error", message: String(error?.message ?? error) });
     } finally {
       boarding.current = false;
     }
@@ -196,6 +212,13 @@ export default function BoatDeck() {
       delete window.__boatDeck;
     };
   }, [board]);
+
+  useEffect(() => {
+    tellStudio("ready");
+  }, []);
+  useEffect(() => {
+    if (kind === "run" && story.phase === "return") tellStudio("returned");
+  }, [kind, story.phase]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -571,10 +594,16 @@ export default function BoatDeck() {
           {muted ? "Sound off" : "Sound on"}
         </button>
       )}
-      {links && (
-        <a className={cx(styles.leave, low && styles.low)} href="/studio">
-          Back to the studio
-        </a>
+      {framed() ? (
+        <button type="button" className={cx(styles.leave, styles.close, low && styles.low)} onClick={() => tellStudio("close")}>
+          Leave the game
+        </button>
+      ) : (
+        links && (
+          <a className={cx(styles.leave, low && styles.low)} href="/studio">
+            Back to the studio
+          </a>
+        )
       )}
     </div>
   );

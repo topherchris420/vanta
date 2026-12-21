@@ -1655,3 +1655,15 @@
     padding: 0 1rem;
   }
 }
+
+/* In the studio's frame the way out is a button, on every screen. */
+.close {
+  padding: 0;
+  font: inherit;
+  font-size: 0.85rem;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+  z-index: 5;
+}
