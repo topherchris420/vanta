@@ -37,6 +37,10 @@ test("the letter and the quiet beat: the band stops, only the sea and wind", () 
   assert.deepEqual(sound.bedLevels("quiet", {}), { wind: -30, wash: -33 });
 });
 
+test("the ship survey: only the sea and the wind (survey.gd start)", () => {
+  assert.deepEqual(sound.bedLevels("survey", {}), { wind: -33, wash: -31 });
+});
+
 test("the hymn: full, with the crowd thinning as it goes on", () => {
   assert.deepEqual(sound.bedLevels("hymn", { time: 0 }), { wind: -30, wash: -33, hymn: -2, crowd: -32 });
   near(sound.bedLevels("hymn", { time: 50 }).crowd, -50);
