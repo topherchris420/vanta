@@ -31,6 +31,8 @@ const VIEWS = [
   { name: "rail-sea", x: 1.0, z: -30, yaw: 1.2, pitch: -0.35 },
   { name: "starboard-aft", x: 26.0, z: -100, yaw: Math.PI, pitch: 0.0 },
   { name: "grand-entrance", x: 5.0, z: -104, yaw: -1.35, pitch: 0.12 },
+  { name: "funnel-smoke", x: 2.3, z: -40, yaw: Math.PI - 0.35, pitch: 0.5 },
+  { name: "wake-astern", x: 1.0, z: -4, yaw: Math.PI - 0.5, pitch: -0.28 },
 ];
 
 const VIEWPORTS = [
