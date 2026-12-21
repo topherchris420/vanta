@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import styles from "../../styles/Studio.module.css";
+import recordingSources from "../../lib/studio/recording";
 import terminalModel from "../../lib/studio/terminal";
 import HorizonMark from "../HorizonMark";
 import TerminalApp from "./apps/Terminal";
@@ -10,6 +11,7 @@ import WorkDetail from "./WorkDetail";
 import { ExternalLink } from "./Prose";
 
 const { listing, lookup } = terminalModel;
+const { GODOT, MESSAGES, SOURCES, chooseSource, nextSource } = recordingSources;
 
 const APPS = {
   terminal: { title: "Terminal", glyph: ">_", size: [640, 400] },
@@ -295,6 +297,9 @@ export default function Desktop({
   const rootRef = useRef(null);
   const areaRef = useRef(null);
   const frameRef = useRef(null);
+  // Where the frame is on the recording's list; null until the browser has
+  // said whether it can run the WebGPU edition.
+  const [source, setSource] = useState(null);
   const [loaded, setLoaded] = useState(false);
   const [returnedNote, setReturnedNote] = useState(false);
   const [windows, setWindows] = useState(() => {
@@ -340,17 +345,33 @@ export default function Desktop({
   }, []);
 
   const closeTransmission = useCallback(() => {
+    setSource(null);
     setLoaded(false);
     setTransmitting(false);
   }, [setTransmitting]);
 
   useEffect(() => {
+    if (!transmitting) return undefined;
+    let current = true;
+    chooseSource(navigator.gpu).then((index) => {
+      if (current) setSource(index);
+    });
+    return () => {
+      current = false;
+    };
+  }, [transmitting]);
+
+  useEffect(() => {
     if (!transmitting) return;
     const receive = (event) => {
       if (event.origin !== window.location.origin || event.source !== frameRef.current?.contentWindow) return;
-      if (event.data === "vanta:close-recording") closeTransmission();
-      if (event.data === "vanta:recording-ready") setLoaded(true);
-      if (event.data === "vanta:recording-returned") setReturnedNote(true);
+      if (event.data === MESSAGES.close) closeTransmission();
+      if (event.data === MESSAGES.ready) setLoaded(true);
+      if (event.data === MESSAGES.returned) setReturnedNote(true);
+      if (event.data === MESSAGES.unsupported) {
+        setLoaded(false);
+        setSource((index) => Math.max(index, GODOT));
+      }
     };
     window.addEventListener("message", receive);
     return () => window.removeEventListener("message", receive);
@@ -572,21 +593,22 @@ export default function Desktop({
     </div>
     {transmitting && (
       <div role="dialog" aria-modal="true" aria-label="A Name in October" className={styles.transmission}>
-        <iframe
-          ref={frameRef}
-          title="A Name in October"
-          src="/studio/folio/game"
-          allow="autoplay; fullscreen; gamepad"
-          onLoad={({ currentTarget: frame }) => {
-            // Production exposes the clean route. A plain static file server
-            // may instead serve the export only by its literal filename.
-            if (!frame.contentDocument?.getElementById("canvas") && !frame.src.endsWith(".html")) {
-              frame.src = "/studio/folio/game.html";
-              return;
-            }
-            frame.focus();
-          }}
-        />
+        {source !== null && (
+          <iframe
+            key={SOURCES[source].src}
+            ref={frameRef}
+            title="A Name in October"
+            src={SOURCES[source].src}
+            allow="autoplay; fullscreen; gamepad"
+            onLoad={({ currentTarget: frame }) => {
+              if (!frame.contentDocument?.querySelector(SOURCES[source].marker) && nextSource(source) !== source) {
+                setSource(nextSource(source));
+                return;
+              }
+              frame.focus();
+            }}
+          />
+        )}
         {!loaded && (
           <button className={styles.stopTransmission} type="button" onClick={closeTransmission}>
             Return to terminal
