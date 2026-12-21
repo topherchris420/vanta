@@ -230,12 +230,12 @@ test("surfaces: rounded edges by kind, light wear on a new ship", () => {
 
 test("backlit close-ups open up", () => {
   const { EXPOSURE, heldEv100 } = photometry;
-  assert.equal(EXPOSURE.backlight, 1.5);
-  // A face against lamps: open 1.5 stops on what the camera would set,
+  assert.equal(EXPOSURE.backlight, 0.5);
+  // A face against lamps: open half a stop on what the camera would set,
   // the lamps' protection included, as a camera's backlight compensation
   // does.
-  assert.equal(heldEv100(1, 50, { backlit: true }), heldEv100(1, 50) - 1.5);
-  assert.equal(heldEv100(1, null, { backlit: true }), heldEv100(1, null) - 1.5);
+  assert.equal(heldEv100(1, 50, { backlit: true }), heldEv100(1, 50) - 0.5);
+  assert.equal(heldEv100(1, null, { backlit: true }), heldEv100(1, null) - 0.5);
   assert.equal(heldEv100(-2, null, { backlit: true }), EXPOSURE.min);
   // Not backlit: unchanged.
   assert.equal(heldEv100(1, 50, { backlit: false }), heldEv100(1, 50));

@@ -7,6 +7,7 @@
 Every value the engine carries is radiance in nits, in half-float buffers, from the G-buffer to the bloom.
 
 - **Lamps:** the 62 lamps of the deck plan are 16 cd bulbs at 2400 K, with inverse-square falloff (`photometry.js`).
+- **The band's lantern:** those lamps are all behind the musicians, so a crew work lamp hangs in front of them (`lantern.js`): four of the same bulbs (64 cd) under an enamelled hood, on a line from boat 8's davit to the corner of the first-class entrance. It is an invention for this scene, not a record of the ship. On John's face it gives about three quarters of the light the wall lamps put on his back, and John's close-up is opened half a stop rather than one and a half.
 - **Glowing surfaces:** lamp globes at 629 nits (16 cd over a 9 cm frosted globe), lit windows at 6 nits.
 - **Sky:** airglow of 21.8 mag per square arcsecond at the zenith, about 2×10⁻⁴ nits (`astronomy.js`, `sky.js`).
 - **Camera:** the picture is metered from a histogram, exposed as EV100, and finished with the Khronos PBR Neutral curve. The eye's adaptation is held between EV100 −2.5 (stars visible) and 6. White balance is 3300 K, applied to every light source, which is the same as balancing the camera.
