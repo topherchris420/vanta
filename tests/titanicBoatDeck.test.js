@@ -5,6 +5,7 @@ const path = require("node:path");
 const astronomy = require("../lib/titanic/astronomy");
 const { buildSky, CATALOGUE } = require("../lib/titanic/sky");
 const photometry = require("../lib/titanic/photometry");
+const film = require("../lib/obscura/film");
 const { buildWalkGrid, isBlocked, nearestOpen, walk } = require("../lib/titanic/walk");
 const { makeSurface, TILE_METRES } = require("../lib/titanic/textures");
 const { SKY } = require("../lib/obscura/shaders/sky");
@@ -110,15 +111,26 @@ test("lamps are 16 candela at 2400 K and reach to a fiftieth of a lux", () => {
   assert.ok(Math.abs(photometry.LAMP.candela / photometry.LAMP.range ** 2 - 0.02) < 1e-9);
 });
 
+test("the camera's white balance turns its own white point neutral and keeps the lamps warm", () => {
+  const m = film.whiteBalance({ kelvin: photometry.CAMERA_WHITE_KELVIN, adaptation: 1 });
+  const apply = ([r, g, b]) => [m[0] * r + m[1] * g + m[2] * b, m[3] * r + m[4] * g + m[5] * b, m[6] * r + m[7] * g + m[8] * b];
+  apply(astronomy.blackbody(photometry.CAMERA_WHITE_KELVIN)).forEach((c) => assert.ok(Math.abs(c - 1) < 0.02, `${c}`));
+  const lamp = apply(astronomy.blackbody(photometry.LAMP.kelvin));
+  assert.ok(lamp[0] > lamp[2], "a 2400 K lamp still reads warm");
+});
+
 test("every palette colour of the set has a material, and only light sources glow", () => {
   const deck = JSON.parse(fs.readFileSync(path.join(ROOT, "public/titanic/deck.json"), "utf8"));
   for (const name of Object.keys(deck.palette)) {
     assert.ok(name in photometry.MATERIALS, `${name} has a material`);
     const material = photometry.MATERIALS[name];
     assert.ok(material.roughness > 0 && material.roughness <= 1);
-    if (material.nits) assert.equal(material.kind, "glow");
+    if (material.nits) {
+      assert.equal(material.kind, "glow");
+      assert.ok(material.kelvin >= 2000 && material.kelvin <= 3500, `${name} glows like a filament lamp`);
+    }
   }
-  assert.ok(photometry.MATERIALS.flame.nits > 1000, "a lamp globe outshines a window");
+  assert.ok(photometry.MATERIALS.flame.nits > 20 * photometry.MATERIALS.cabin.nits, "a lamp globe outshines a window");
 });
 
 test("the eye opens far enough at night to see stars, and no further", () => {
