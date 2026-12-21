@@ -181,3 +181,18 @@ test("the boat deck ships the set and its deck plan beside the page", () => {
     assert.ok(shipped.equals(source), `${file} matches the game's set`);
   }
 });
+
+test("the eye keeps lit surfaces from burning out", () => {
+  const { EXPOSURE, heldEv100, protectedEv100 } = photometry;
+  // Nothing bright metered: the meter alone, within the eye's range.
+  assert.equal(heldEv100(-3, null), EXPOSURE.min);
+  assert.ok(Number.isFinite(heldEv100(Number.NaN, null)));
+  // A wall at 20 nits: the exposure closes until it is at most 0.6 of full scale.
+  const ev = heldEv100(0, 20);
+  assert.ok(20 / (1.2 * 2 ** ev) <= 0.6 + 1e-9, `20 nits at EV ${ev}`);
+  assert.ok(Math.abs(ev - protectedEv100(20)) < 1e-9);
+  // Never past the eye's limit.
+  assert.equal(heldEv100(0, 1e9), EXPOSURE.max);
+  // A dim highlight does not open the exposure beyond what the meter says.
+  assert.equal(heldEv100(3, 0.01), 3 + EXPOSURE.bias);
+});
