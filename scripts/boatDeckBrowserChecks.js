@@ -111,6 +111,7 @@ async function run() {
         await framesPass(page, FRAMES);
         const file = path.join(out, `${setup.name}-${view.name}.png`);
         await page.screenshot({ path: file });
+        await page.screenshot({ path: file.replace(/\.png$/, ".jpg"), type: "jpeg", quality: 82 });
         views[view.name] = { file: path.basename(file), ...(await brightness(page)) };
         console.log(`${setup.name} ${view.name}`, JSON.stringify(views[view.name]));
       }
@@ -132,6 +133,7 @@ async function run() {
     await until(() => page.evaluate(() => Boolean(window.__boatDeck)), "the WebGL deck to load");
     await framesPass(page, 20);
     await page.screenshot({ path: path.join(out, "desktop-webgl.png") });
+    await page.screenshot({ path: path.join(out, "desktop-webgl.jpg"), type: "jpeg", quality: 82 });
     summary.webgl = { mode: await page.evaluate(() => window.__boatDeck.mode), timings: await page.evaluate(() => window.__boatDeck.timings()), errors };
     await context.close();
   } finally {
