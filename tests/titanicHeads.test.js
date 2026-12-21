@@ -1,5 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const heads = require("../lib/titanic/heads.js");
 
 const near = (actual, expected, tolerance = 1e-6) => assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} ≈ ${expected}`);
@@ -68,4 +70,25 @@ test("a transparent surface reflects lamps in full, whatever it lets through", (
   const transparent = require("../lib/obscura/shaders/transparent");
   assert.doesNotMatch(transparent.code, /scattered \* alpha/);
   assert.match(transparent.code, /diffuse \* alpha \+ specular/);
+});
+
+test("a new head replaces the old one in every part of a dressed body", () => {
+  const part = (index) => ({ isSkinnedMesh: true, geometry: { index: { array: new Uint16Array(index) }, attributes: { skinIndex: { array: joints }, skinWeight: { array: weights } } } });
+  const cloth = part([0, 1, 2, 0, 1, 3]);
+  const face = part([0, 1, 2]);
+  const kept = heads.beheaded([cloth, face], [4, 5]);
+  assert.deepEqual([...kept.get(cloth)], [0, 1, 3]);
+  assert.equal(kept.get(face).length, 0);
+});
+
+test("a new head's neck goes down inside the collar; the shoulders cast with it do not", () => {
+  // Three slivers: on the face, down the throat, out over the shoulder.
+  const positions = new Float32Array([0, 0.1, -0.1, 0.01, 0.1, -0.1, 0, 0.11, -0.1, 0.04, -0.03, 0, 0.05, -0.03, 0, 0.04, -0.02, 0, 0.05, -0.03, 0.02, 0.11, -0.03, 0.02, 0.05, -0.02, 0.02]);
+  const index = new Uint16Array([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.deepEqual([...heads.collared(positions, index)], [0, 1, 2, 3, 4, 5]);
+});
+
+test("heads are fitted to the Godot rigs, which still have the eyes and chin to fit to", () => {
+  const script = fs.readFileSync(path.join(__dirname, "../scripts/trimHead.js"), "utf8");
+  assert.match(script, /rigLandmarks\(path\.join\(root, "games\/folio\/game\/geo"/);
 });

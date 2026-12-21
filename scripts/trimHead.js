@@ -173,7 +173,7 @@ function main() {
   }
   const root = path.join(__dirname, "..");
   const landmarks = JSON.parse(fs.readFileSync(landmarksFile, "utf8"));
-  const rig = rigLandmarks(path.join(root, "public/titanic/cast", `${role}.glb`));
+  const rig = rigLandmarks(path.join(root, "games/folio/game/geo", `${role}.glb`));
   const bust = readGlb(bustFile);
   const primitive = bust.json.meshes[0].primitives[0];
   const positions = bust.accessor(primitive.attributes.POSITION);

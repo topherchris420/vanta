@@ -22,3 +22,10 @@ test("bloom weights follow the spread function: nothing inside the kept core, a 
   // Octave rings past the core carry less light each.
   for (let i = 3; i < 6; i += 1) assert.ok(weights[i + 1] < weights[i], `ring ${i}`);
 });
+
+test("a camera draws a share of the eye's glare, the same at every scale", () => {
+  const eye = glareWeights(60 / 1080, 8, { keep: 4 });
+  const camera = glareWeights(60 / 1080, 8, { keep: 4, share: 0.25 });
+  camera.weights.forEach((w, i) => assert.ok(Math.abs(w - eye.weights[i] * 0.25) < 1e-12));
+  assert.ok(Math.abs(camera.total - eye.total * 0.25) < 1e-12);
+});

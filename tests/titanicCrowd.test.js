@@ -3,6 +3,7 @@ const test = require("node:test");
 const fs = require("node:fs");
 const path = require("node:path");
 
+const { BAND } = require("../lib/titanic/band");
 const crowd = require("../lib/titanic/crowd");
 
 const ROOT = path.join(__dirname, "..");
@@ -28,11 +29,30 @@ test("the crowd is the Godot game's", () => {
   assert.deepEqual(crowd.ROLES, ["traveller", "steward", "lady_pearl", "passenger", "lady", "seaman", "lady_alt", "passenger_alt", "player", "concert"]);
 });
 
-test("the crowd's models are the Godot game's own files", () => {
-  for (const role of crowd.ROLES) {
-    const shipped = fs.readFileSync(path.join(ROOT, "public/titanic/cast", `${role}.glb`));
-    const source = fs.readFileSync(path.join(ROOT, "games/folio/game/geo", `${role}.glb`));
-    assert.ok(shipped.equals(source), role);
+// The bodies are new (scripts/dressCast.py); the bones and the clips that
+// move them are the Godot game's own.
+test("everyone moves on the Godot game's own bones and clips", () => {
+  const read = (file) => {
+    const raw = fs.readFileSync(file);
+    const length = raw.readUInt32LE(12);
+    const json = JSON.parse(raw.subarray(20, 20 + length).toString());
+    const bytes = (i) => {
+      const { bufferView, byteOffset = 0, count, type } = json.accessors[i];
+      const start = 28 + length + (json.bufferViews[bufferView].byteOffset ?? 0) + byteOffset;
+      return raw.subarray(start, start + count * 4 * { SCALAR: 1, VEC3: 3, VEC4: 4, MAT4: 16 }[type]);
+    };
+    const [skin] = json.skins;
+    return {
+      joints: skin.joints.map((j) => json.nodes[j].name),
+      rest: bytes(skin.inverseBindMatrices),
+      clips: json.animations.map((a) => ({ name: a.name, channels: a.channels, keys: a.samplers.map((s) => Buffer.concat([bytes(s.input), bytes(s.output)])) })),
+    };
+  };
+  for (const role of [...crowd.ROLES, ...BAND.map((seat) => seat.role)]) {
+    const [shipped, source] = ["public/titanic/cast", "games/folio/game/geo"].map((dir) => read(path.join(ROOT, dir, `${role}.glb`)));
+    assert.deepEqual(shipped.joints, source.joints, role);
+    assert.ok(shipped.rest.equals(source.rest), role);
+    assert.deepEqual(shipped.clips, source.clips, role);
   }
 });
 
