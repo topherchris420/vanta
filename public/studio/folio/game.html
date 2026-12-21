@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<link rel="license" href="NOTICES.txt"><title>A Name in October · Vanta</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;color:#eee9db;background:#050e19;overscroll-behavior:none}
+body{font:16px system-ui,sans-serif}
+#canvas{display:block;outline:none;touch-action:none}
+#curtain,#rotate{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 70%,#122334,#050d17 65%);display:grid;place-content:center;text-align:center;padding:2rem}
+#curtain[hidden],#rotate{display:none}
+em{font:normal 12px system-ui;letter-spacing:.28em;text-transform:uppercase;color:#efc989}h1{font:normal clamp(2.1rem,5vw,4rem) Georgia,serif;letter-spacing:-.035em;margin:1.2rem 0 2rem}progress{display:block;width:100%;border:0;height:3px;accent-color:#e8c48a;color:#e8c48a}progress::-webkit-progress-bar{background:#263845}progress::-webkit-progress-value{background:#e8c48a}
+#label{color:#c6d4df;max-width:32em;font-size:.95rem;line-height:1.6}
+button{background:none;border:0;color:#edcc93;padding:12px 24px;cursor:pointer;font:inherit}
+#retry{border:1px solid #765f41}
+@media(orientation:portrait) and (max-aspect-ratio:4/5){#rotate{display:grid;z-index:3}}
+</style>
+
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="A Name in October. First-person game. Press P to pause and see controls." oncontextmenu="return false"></canvas>
+<div id="curtain" role="status">
+<em>Vers3Dynamics &nbsp; / &nbsp; Field recordings</em><h1>A Name in October</h1>
+<progress id="progress" aria-label="Loading"></progress>
+<p id="label">Opening the crossing…</p>
+<div><button id="retry" hidden onclick="location.reload()">Try again</button><button onclick="vantaClose()">Leave the game</button></div>
+</div>
+<div id="rotate"><h1>Turn your screen sideways</h1><p>The deck is best seen in landscape.</p><button onclick="vantaClose()">Leave the game</button></div>
+<script>
+const canvas = document.getElementById("canvas");
+const curtain = document.getElementById("curtain");
+const label = document.getElementById("label");
+const progress = document.getElementById("progress");
+const failure = (error) => {
+  curtain.hidden = false;
+  progress.hidden = true;
+  document.getElementById("retry").hidden = false;
+  label.textContent = "The crossing could not open. Check your connection and enable WebGL 2 in your browser.";
+  console.error(error);
+};
+window.vantaClose = () => {
+  if (document.pointerLockElement) document.exitPointerLock();
+  if (parent === window) location.assign("/studio");
+  else parent.postMessage("vanta:close-recording", location.origin);
+};
+window.vantaReturned = () => {
+  if (parent !== window) parent.postMessage("vanta:recording-returned", location.origin);
+};
+window.vantaReady = () => {
+  requestAnimationFrame(() => {
+    curtain.hidden = true;
+    if (parent !== window) parent.postMessage("vanta:recording-ready", location.origin);
+    window.focus();
+    canvas.focus({preventScroll:true});
+  });
+};
+window.addEventListener("keydown", event => {
+  if (!curtain.hidden && event.key === "Escape") vantaClose();
+});
+</script>
+<script src="game.js" onerror="failure('Game loader unavailable')"></script>
+<script>
+try {
+  const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"game","experimentalVK":false,"fileSizes":{"game.pck":18382860,"game.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+  const engine = new Engine(config);
+  const missing = Engine.getMissingFeatures({threads:false});
+  if (missing.length) throw new Error(missing.join(", "));
+  engine.startGame({
+    canvas,
+    onProgress: (loaded,total) => {
+      if (total > 0 && loaded > 0) {
+        progress.max = total;
+        progress.value = loaded;
+        label.textContent = loaded >= total ? "Lighting the Boat Deck…" : "Receiving signal   /   " + Math.round(100*loaded/total) + "%";
+      }
+    },
+    onExit: code => code ? failure("Stopped "+code) : vantaClose()
+  }).catch(failure);
+} catch(e) { failure(e); }
+</script>
+</body>
+</html>

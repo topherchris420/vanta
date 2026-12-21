@@ -289,9 +289,14 @@ export default function Desktop({
   reducedMotion,
   compact,
   actions,
+  transmitting,
+  setTransmitting,
 }) {
   const rootRef = useRef(null);
   const areaRef = useRef(null);
+  const frameRef = useRef(null);
+  const [loaded, setLoaded] = useState(false);
+  const [returnedNote, setReturnedNote] = useState(false);
   const [windows, setWindows] = useState(() => {
     windowSerial += 2;
     // Keep the first two windows on screen at any width. On a large screen
@@ -326,13 +331,30 @@ export default function Desktop({
   }, [originRect, reducedMotion]);
 
   useEffect(() => {
-    rootRef.current?.focus({ preventScroll: true });
+    (rootRef.current?.querySelector("#terminal-input") ?? rootRef.current)?.focus({ preventScroll: true });
     const update = () =>
       setClock(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
     update();
     const timer = window.setInterval(update, 30000);
     return () => window.clearInterval(timer);
   }, []);
+
+  const closeTransmission = useCallback(() => {
+    setLoaded(false);
+    setTransmitting(false);
+  }, [setTransmitting]);
+
+  useEffect(() => {
+    if (!transmitting) return;
+    const receive = (event) => {
+      if (event.origin !== window.location.origin || event.source !== frameRef.current?.contentWindow) return;
+      if (event.data === "vanta:close-recording") closeTransmission();
+      if (event.data === "vanta:recording-ready") setLoaded(true);
+      if (event.data === "vanta:recording-returned") setReturnedNote(true);
+    };
+    window.addEventListener("message", receive);
+    return () => window.removeEventListener("message", receive);
+  }, [transmitting, closeTransmission]);
 
   const openApp = useCallback((app, props = {}) => {
     if (!APPS[app]) return;
@@ -409,16 +431,20 @@ export default function Desktop({
       if (effect.type === "window") openApp(effect.app, effect.props);
       else if (effect.type === "goto") actions.goto(effect.room);
       else if (effect.type === "chord") actions.soundChord();
-      else if (effect.type === "exit") onLeave();
+      else if (effect.type === "transmission") {
+        recording.pause();
+        audio.stopAll();
+        setTransmitting(true);
+      } else if (effect.type === "exit") onLeave();
     },
-    [openApp, actions, onLeave]
+    [openApp, actions, onLeave, audio, recording.pause, setTransmitting]
   );
 
   const renderApp = (win) => {
     const active = win.id === focused;
     switch (win.app) {
       case "terminal":
-        return <TerminalApp terminal={terminal} onEffect={handleEffect} active={active} />;
+        return <TerminalApp terminal={terminal} onEffect={handleEffect} active={active && !transmitting} />;
       case "projects":
         return <ProjectsApp content={content} practice={practice} props={win.props} onFind={actions.find} />;
       case "atlas":
@@ -458,6 +484,7 @@ export default function Desktop({
       role="dialog"
       aria-modal="true"
       aria-label="The studio computer"
+      style={transmitting ? { display: "none" } : undefined}
       tabIndex={-1}
       data-compact={compact ? "true" : "false"}
     >
@@ -465,6 +492,19 @@ export default function Desktop({
         <span className={styles.menuBrand}>
           <HorizonMark className={styles.menuMark} /> Vanta
         </span>
+        {returnedNote && (
+          <button
+            type="button"
+            className={styles.returnedNote}
+            title="John’s reply · Play the sixth note"
+            aria-label="Play John’s reply in D5"
+            onClick={async () => {
+              if (audio.soundEnabled || (await audio.enableSound())) audio.bell(587.33);
+            }}
+          >
+            <span aria-hidden="true">♪</span> D5
+          </button>
+        )}
         <span className={styles.menuClock} aria-hidden="true">
           {clock}
         </span>
@@ -474,7 +514,7 @@ export default function Desktop({
       </header>
       <div ref={areaRef} className={styles.desktopArea}>
         <p className={styles.wallpaper} aria-hidden="true">
-          G3 · C4 · E4 · G4 · C5
+          G3 · C4 · E4 · G4 · C5{returnedNote && " · D5"}
         </p>
         {ordered.map((win) => {
           const app = APPS[win.app];
@@ -530,6 +570,22 @@ export default function Desktop({
       </nav>
       <span className={styles.screenGlare} aria-hidden="true" />
     </div>
+    {transmitting && (
+      <div role="dialog" aria-modal="true" aria-label="A Name in October" className={styles.transmission}>
+        <iframe
+          ref={frameRef}
+          title="A Name in October"
+          src="/studio/folio/game.html"
+          allow="autoplay; fullscreen; gamepad"
+          onLoad={() => frameRef.current?.focus()}
+        />
+        {!loaded && (
+          <button className={styles.stopTransmission} type="button" onClick={closeTransmission}>
+            Return to terminal
+          </button>
+        )}
+      </div>
+    )}
     </>
   );
 }

@@ -28,6 +28,16 @@ export default function TerminalApp({ terminal, onEffect, active }) {
     result.effects.forEach(onEffect);
   };
 
+  // Accept the four digits on their own, as well as a normal Enter submit.
+  // Let a longer command continue and cancel if this window loses focus.
+  useEffect(() => {
+    if (!active || input !== "1912") return;
+    const timer = window.setTimeout(() => {
+      if (inputRef.current === document.activeElement) inputRef.current.form?.requestSubmit();
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [input, active]);
+
   const onKeyDown = (event) => {
     if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       const { history } = state;

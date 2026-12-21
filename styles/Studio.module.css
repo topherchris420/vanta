@@ -1993,6 +1993,52 @@
   visibility: hidden;
 }
 
+.transmission {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  background: #050e19;
+}
+
+.transmission iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.stopTransmission {
+  position: absolute;
+  inset: auto auto 1rem 1rem;
+  padding: 0.65rem 1rem;
+  background: #07111b;
+  color: #f0c582;
+  border: 1px solid #695739;
+  cursor: pointer;
+}
+
+.returnedNote {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  padding: 0.25rem 0.4rem;
+  color: var(--amber, #e7b85e);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  white-space: nowrap;
+}
+
+.returnedNote:hover,
+.returnedNote:focus-visible {
+  color: #f2fbf7;
+}
+
+.returnedNote:active {
+  color: #89f2c2;
+}
+
 /* Behind the screen, the room the visitor is sitting in, held still and
    dimmed toward the edges. */
 .desktopBackdrop {

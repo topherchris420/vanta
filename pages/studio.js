@@ -85,6 +85,7 @@ export default function Studio({ documents, notes }) {
   const [sculptures, setSculptures] = useState({});
   const [study, setStudy] = useState(null);
   const [desktop, setDesktop] = useState(null);
+  const [transmitting, setTransmitting] = useState(false);
   const [tourIndex, setTourIndex] = useState(null);
   const [zone, setZone] = useState(() => zonesById.get("hall"));
   const [target, setTarget] = useState(null);
@@ -235,12 +236,12 @@ export default function Studio({ documents, notes }) {
   }, [impression, apiReady, live]);
   useEffect(() => {
     api()?.setScope(scope);
-    audio.setGenerator({ on: scope.output && audio.soundEnabled && !recording.playing, ...scope });
-  }, [scope, apiReady, live, audio.soundEnabled, recording.playing]);
+    audio.setGenerator({ on: scope.output && audio.soundEnabled && !recording.playing && !transmitting, ...scope });
+  }, [scope, apiReady, live, audio.soundEnabled, recording.playing, transmitting]);
   useEffect(() => {
     api()?.setPlate({ ...plate, energy: 1 });
-    audio.setDrive({ on: plate.drive && audio.soundEnabled && !recording.playing, frequency: plate.frequency });
-  }, [plate, apiReady, live, audio.soundEnabled, recording.playing]);
+    audio.setDrive({ on: plate.drive && audio.soundEnabled && !recording.playing && !transmitting, frequency: plate.frequency });
+  }, [plate, apiReady, live, audio.soundEnabled, recording.playing, transmitting]);
   useEffect(() => {
     api()?.setSynth({ params: synth, held });
   }, [synth, held, apiReady, live]);
@@ -295,13 +296,13 @@ export default function Studio({ documents, notes }) {
 
   useEffect(() => {
     const sync = () => audio.setRoomTone({
-      on: !study && roomTone && audio.soundEnabled && !recording.playing && !document.hidden,
+      on: !study && roomTone && audio.soundEnabled && !recording.playing && !transmitting && !document.hidden,
       spatial: live,
     });
     sync();
     document.addEventListener("visibilitychange", sync);
     return () => document.removeEventListener("visibilitychange", sync);
-  }, [study, roomTone, audio, recording.playing, live]);
+  }, [study, roomTone, audio, recording.playing, live, transmitting]);
 
   // The listener follows the visitor, so placed sounds stay where they are.
   useEffect(() => {
@@ -1030,6 +1031,8 @@ export default function Studio({ documents, notes }) {
           content={content}
           practice={practice}
           terminal={terminal}
+          transmitting={transmitting}
+          setTransmitting={setTransmitting}
           recording={recording}
           audio={audio}
           reducedMotion={env.reducedMotion}

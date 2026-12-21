@@ -92,7 +92,7 @@ test("the terminal is a sandbox: nothing escapes the tree or runs code", () => {
   });
 
   // Effects are a closed list.
-  const allowed = new Set(["window", "goto", "chord", "exit"]);
+  const allowed = new Set(["window", "goto", "chord", "exit", "transmission"]);
   [
     "open circle", "projects", "research clock", "art", "music", "now", "goto gallery",
     "play", "chord", "exit", "open atlas", "open writing", "open /art/impasto-head.webp",
@@ -178,4 +178,19 @@ test("history, clear, and completion behave like a terminal", () => {
     "music/green-machine-excerpt.mp3",
   ]);
   assert.deepEqual(terminal.complete(terminal.initialState, "cat nowhere/x"), []);
+});
+
+test("the sealed recording accepts only its four-digit signal and stays off the command list", () => {
+  const state = run("cd writing").state;
+  for (const input of ["1912", "  1912  "]) {
+    const result = run(input, state);
+    assert.deepEqual(result.effects, [{ type: "transmission" }]);
+    assert.strictEqual(result.state, state);
+    assert.deepEqual(result.output, []);
+  }
+  for (const input of ["191", "19120", "1912 ls", "open 1912", "1912;exit"]) {
+    assert.deepEqual(run(input, state).effects, []);
+  }
+  assert.deepEqual(terminal.complete(state, "191"), []);
+  assert.doesNotMatch(text(run("help", state)), /1912|October|transmission/);
 });

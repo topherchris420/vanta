@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<defs>
+ <linearGradient id="night" x1="0" x2=".6" y1="0" y2="1"><stop stop-color="#183b51"/><stop offset="1" stop-color="#050f1e"/></linearGradient>
+ <linearGradient id="paper" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff4d8"/><stop offset="1" stop-color="#dfa460"/></linearGradient>
+ <radialGradient id="wax" cx=".45" cy=".3" r=".72"><stop stop-color="#c0563d"/><stop offset="1" stop-color="#611d1c"/></radialGradient>
+</defs>
+<rect x="4" y="4" width="248" height="248" rx="62" fill="url(#night)" stroke="#ae824f" stroke-width="6"/>
+<path d="M33 66H223V192H33Z" fill="url(#paper)"/>
+<path d="M33 72L128 142L223 72M33 192L106 124M223 192L150 124" fill="none" stroke="#573820" stroke-width="6" stroke-linejoin="round"/>
+<circle cx="128" cy="144" r="42" fill="url(#wax)" stroke="#85281e" stroke-width="4"/>
+<circle cx="128" cy="144" r="36" stroke="#f9ca8c" fill="none" stroke-width="2"/>
+<path d="M103 144H109M115 137V151M122 128V160M129 120V168M136 132V156M143 137V151M149 144H154" stroke="#fff0c4" stroke-width="4" stroke-linecap="round"/>
+</svg>
