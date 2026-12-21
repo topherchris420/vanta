@@ -428,7 +428,11 @@ and stays high dynamic range until the last step. The bounced light is computed 
 you walk, not baked. The rooms, instruments, tour, map, computer and archive work as
 they do on High.
 
-![The Hall and the Library by day and after dark, on High (left) and Ultra (right).](screenshots/studio/ultra-comparison.jpg)
+| Afternoon, long exposure | After dark, long exposure |
+| --- | --- |
+| ![The Hall in the afternoon, with sunlight crossing the oak floor](../public/studio/window-day.webp) | ![The Hall after dark, lit by its lamps and screens](../public/studio/window-night.webp) |
+
+An earlier comparison shows [High beside the first version of Ultra](screenshots/studio/ultra-comparison.jpg).
 
 - **Choosing it.** The opening screen has a **Turn on Ultra lighting** button, and Graphics under Help offers "Ultra (live light, WebGPU)" only when
   the browser hands out a WebGPU adapter, and `/studio?tier=ultra` asks for it from the

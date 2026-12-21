@@ -104,9 +104,8 @@
   border: 1px solid var(--signal);
   background: var(--signal);
   color: var(--ink);
-  font: 700 0.75rem / 1 var(--font-mono);
+  font: 700 0.9rem / 1 var(--font-body);
   text-decoration: none;
-  text-transform: uppercase;
   transform: translateY(-160%);
   transition: transform 160ms ease;
 }
@@ -174,10 +173,8 @@
   position: relative;
   padding: 1.7rem 0;
   color: var(--muted);
-  font: 600 0.67rem / 1 var(--font-mono);
-  letter-spacing: 0.12em;
+  font: 600 0.82rem / 1 var(--font-body);
   text-decoration: none;
-  text-transform: uppercase;
   transition: color 160ms ease;
 }
 
@@ -228,7 +225,6 @@
 }
 
 .heroAbout {
-  grid-area: about;
   display: grid;
   gap: 1.25rem;
   min-width: 0;
@@ -260,9 +256,7 @@
 .instrumentLabel {
   margin: 0;
   color: var(--signal);
-  font: 600 0.7rem / 1.4 var(--font-mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font: 600 0.84rem / 1.4 var(--font-body);
 }
 
 /* Two lines, call and answer: the notes set solid, the chord drawn in outline. */
@@ -341,10 +335,8 @@
   border: 1px solid var(--signal);
   background: var(--signal);
   color: var(--ink);
-  font: 700 0.73rem / 1 var(--font-mono);
-  letter-spacing: 0.075em;
+  font: 700 0.88rem / 1 var(--font-body);
   text-decoration: none;
-  text-transform: uppercase;
   white-space: nowrap;
   transition:
     transform 180ms ease,
@@ -401,8 +393,7 @@
 
 .identityLinks a {
   color: var(--muted);
-  font: 500 0.68rem / 1 var(--font-mono);
-  letter-spacing: 0.06em;
+  font: 500 0.82rem / 1 var(--font-body);
   text-decoration-color: color-mix(in srgb, var(--signal) 50%, transparent);
   text-underline-offset: 0.35rem;
   transition: color 160ms ease;
@@ -430,9 +421,7 @@
   gap: 0.75rem;
   margin: 0;
   color: var(--muted);
-  font: 600 0.6rem / 1 var(--font-mono);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font: 600 0.82rem / 1 var(--font-body);
   pointer-events: none;
 }
 
@@ -746,9 +735,7 @@
   border: 1px solid var(--line);
   background: color-mix(in srgb, var(--ink) 88%, transparent);
   color: var(--signal);
-  font: 600 0.63rem / 1 var(--font-mono);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  font: 600 0.82rem / 1 var(--font-body);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   transition:
@@ -847,55 +834,14 @@
   padding: 0 1.1rem;
   border: 1px solid var(--line);
   color: var(--paper);
-  font: 600 0.73rem / 1.35 var(--font-mono);
-  letter-spacing: 0.055em;
+  font: 600 0.88rem / 1.35 var(--font-body);
   text-decoration: none;
-  text-transform: uppercase;
 }
 
 .heroQuiet:hover,
 .heroQuiet:focus-visible {
   border-color: var(--signal);
   color: var(--signal);
-}
-
-.studioPostcard {
-  grid-area: still;
-  isolation: isolate;
-  position: relative;
-  overflow: hidden;
-  align-self: start;
-  display: grid;
-  align-items: center;
-  min-height: clamp(12rem, 27svh, 18rem);
-  border: 1px solid #dec29066;
-  background: #302117;
-  color: #fff4e1;
-  text-decoration: none;
-}
-.studioPostcardStill {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: linear-gradient(90deg, #100d0bf7, #15100d9e 40%, transparent 75%),
-              url("/studio/opening.webp") 60% 46% / cover;
-  transition: transform 600ms cubic-bezier(.2,.7,.3,1);
-}
-.studioPostcard:is(:hover,:focus-visible) { border-color: #f1d8a5; }
-@media (prefers-reduced-motion: no-preference) {
-  .studioPostcard:is(:hover,:focus-visible) .studioPostcardStill { transform: scale(1.045); }
-}
-.studioPostcardLabel { display: grid; gap: .65rem; padding: clamp(1rem, 2vw, 2.15rem); }
-.studioPostcardLabel > span {
-  color: #f1d8a5;
-  font: 600 .66rem / 1.35 var(--font-mono);
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-.studioPostcardLabel strong {
-  width: 4.6em;
-  font: 400 clamp(2rem, 3.2vw, 3.45rem)/.91 Georgia, serif;
-  letter-spacing: -.05em;
 }
 
 .heroListen {
@@ -940,7 +886,7 @@
 
 .workIndexIntro h2 {
   max-width: 11ch;
-  margin: 1.25rem 0;
+  margin: 0 0 1.25rem;
   font: 700 clamp(2.5rem, 4vw, 4.5rem) / 1.05 var(--font-display);
   letter-spacing: -0.055em;
   text-wrap: balance;
@@ -1039,7 +985,7 @@
 }
 
 .experimentShelf h3 {
-  margin: 0.55rem 0 0;
+  margin: 0;
   color: var(--paper);
   font: 700 clamp(1.5rem, 3.5vw, 2.75rem) / 1.1 var(--font-display);
   letter-spacing: -0.05em;
@@ -1078,18 +1024,11 @@
   font: 600 clamp(1rem, 1.6vw, 1.25rem) / 1.3 var(--font-display);
 }
 
-.dispatchShelf a > span:first-of-type {
+.dispatchShelf a > span {
   grid-column: 1;
   color: var(--muted);
   font-size: 0.85rem;
   line-height: 1.5;
-}
-
-.dispatchShelf a > span:last-of-type {
-  grid-column: 2;
-  grid-row: 1 / 3;
-  align-self: center;
-  color: var(--signal);
 }
 
 /* The open experiments are a numbered series of plates. Each plate
@@ -1212,17 +1151,10 @@
   color: var(--signal);
 }
 
-.experimentSeries a > span:first-of-type {
+.experimentSeries a > span {
   color: var(--muted);
   font-size: 0.85rem;
   line-height: 1.5;
-}
-
-.experimentSeries a > span:last-of-type {
-  position: absolute;
-  right: 1rem;
-  bottom: 1.2rem;
-  color: var(--signal);
 }
 
 .seriesLoop {
@@ -1236,14 +1168,6 @@
   color: var(--muted);
   font-size: 0.85rem;
   line-height: 1.55;
-}
-
-.seriesLoop strong {
-  display: block;
-  white-space: nowrap;
-  color: var(--amber);
-  font: 600 0.7rem / 1.4 var(--font-mono);
-  letter-spacing: 0.08em;
 }
 
 @media (max-width: 1100px) {
@@ -1265,7 +1189,6 @@
   .experimentSeries .editionPlate { grid-row: 1 / 3; margin: 0; align-self: start; aspect-ratio: 16 / 10; }
   .experimentSeries .editionPlate svg { inset: 14% 9% 10%; width: 82%; height: 76%; }
   .experimentSeries a > strong { padding-right: 1.25rem; font-size: 1.05rem; }
-  .experimentSeries a > span:last-of-type { top: 0.95rem; bottom: auto; right: 0.85rem; }
   .seriesLoop { padding: 1rem 0.9rem; }
 }
 
@@ -1276,28 +1199,20 @@
 .projectChannel {
   min-height: 72vh;
   display: grid;
-  grid-template-columns: 5rem minmax(0, 1fr) minmax(280px, 0.8fr);
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
   align-items: start;
   gap: clamp(1.5rem, 5vw, 6rem);
-  padding: clamp(4rem, 9vw, 9rem) clamp(1.25rem, 8vw, 9rem);
+  max-width: 112rem;
+  margin-inline: auto;
+  padding: clamp(4rem, 7vw, 7rem) clamp(1.25rem, 6vw, 7rem);
   border-bottom: 1px solid var(--line);
   background-color: color-mix(in srgb, var(--surface) 30%, transparent);
   background-image: none;
-  /* Clears the fixed nav plus the reveal transform the section lands with. */
+  /* Clears the fixed nav. */
   scroll-margin-top: 7rem;
   transition:
     opacity 240ms ease,
     background-color 320ms ease;
-}
-
-.projectChannel.reveal {
-  opacity: 0;
-}
-
-/* Inactive channels stay fully legible; the active channel is signalled through
-   colour, lighting, and the artifact rather than by dimming body copy. */
-.projectChannel.revealVisible {
-  opacity: 1;
 }
 
 .projectChannel[data-active="true"],
@@ -1313,43 +1228,27 @@
 /* Mirrored channels swap the track sizes and place each child explicitly.
    Reordering alone would drop the artifact into the narrow metadata track. */
 .projectChannelReverse {
-  grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1fr) 5rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
 }
 
-.projectChannelReverse .channelArtifact {
+.projectChannel .channelArtifact {
   grid-column: 1;
   grid-row: 1;
 }
 
-.projectChannelReverse .channelCopy {
+.projectChannel .channelCopy {
   grid-column: 2;
   grid-row: 1;
 }
 
-.projectChannelReverse .channelMeta {
-  grid-column: 3;
+.projectChannelReverse .channelArtifact {
+  grid-column: 2;
   grid-row: 1;
 }
 
-.channelMeta {
-  align-self: stretch;
-  display: flex;
-  /* In vertical-rl the inline axis runs top-to-bottom, so a row lays the two
-     readings along the full height of the strip instead of side by side. */
-  flex-direction: row;
-  justify-content: space-between;
-  gap: 1rem;
-  color: var(--muted);
-  font: 600 0.64rem / 1.4 var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  writing-mode: vertical-rl;
-  transition: color 280ms ease;
-}
-
-.projectChannel[data-active="true"] .channelMeta,
-.projectChannelActive .channelMeta {
-  color: var(--signal);
+.projectChannelReverse .channelCopy {
+  grid-column: 1;
+  grid-row: 1;
 }
 
 .channelCopy {
@@ -1367,9 +1266,8 @@
   max-width: 100%;
   margin: 0;
   color: color-mix(in srgb, var(--paper) 68%, transparent);
-  font: 800 var(--title-preferred) / 0.85 var(--font-display);
-  letter-spacing: -0.065em;
-  text-transform: uppercase;
+  font: 800 var(--title-preferred) / 1 var(--font-display);
+  letter-spacing: -0.06em;
   transition: color 280ms ease;
 }
 
@@ -1410,43 +1308,18 @@
 }
 
 .channelLinks a {
-  position: relative;
-  width: fit-content;
-  padding: 0.35rem 0;
+  padding: 0.3rem 0;
   color: var(--paper);
-  font: 600 0.78rem / 1.35 var(--font-mono);
-  text-decoration: none;
-  transition:
-    color 160ms ease,
-    transform 160ms ease;
-}
-
-.channelLinks a > span {
-  margin-left: 0.25em;
-}
-
-.channelLinks a::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 1px;
-  background: var(--signal);
-  transform: scaleX(0.25);
-  transform-origin: left;
-  transition: transform 180ms ease;
+  font: 500 0.92rem / 1.4 var(--font-body);
+  text-decoration-color: color-mix(in srgb, var(--signal) 55%, transparent);
+  text-underline-offset: 0.3rem;
+  transition: color 160ms ease;
 }
 
 .channelLinks a:hover,
 .channelLinks a:focus-visible {
   color: var(--signal);
-  transform: translateX(0.25rem);
-}
-
-.channelLinks a:hover::after,
-.channelLinks a:focus-visible::after {
-  transform: scaleX(1);
+  text-decoration-color: currentColor;
 }
 
 .channelArtifact {
@@ -1609,9 +1482,8 @@
 
   max-width: min(11ch, 100%);
   margin: 0;
-  font: 800 var(--title-preferred) / 0.84 var(--font-display);
-  letter-spacing: -0.07em;
-  text-transform: uppercase;
+  font: 800 var(--title-preferred) / 0.92 var(--font-display);
+  letter-spacing: -0.065em;
 }
 
 /* "Resonates." cannot break, so cap the headline at the width the footer holds;
@@ -1649,7 +1521,7 @@
 
 .footerLinks a {
   color: var(--ink);
-  font: 600 0.7rem / 1.4 var(--font-mono);
+  font: 600 0.84rem / 1.4 var(--font-body);
   text-decoration-color: color-mix(in srgb, var(--ink) 40%, transparent);
   text-underline-offset: 0.35rem;
 }
@@ -1669,7 +1541,7 @@
   margin-top: 1rem;
   padding-top: 1.25rem;
   border-top: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
-  font: 500 0.66rem / 1.6 var(--font-mono);
+  font: 500 0.82rem / 1.6 var(--font-body);
 }
 
 .colophon p {
@@ -1680,19 +1552,6 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   white-space: nowrap;
-}
-
-.reveal {
-  opacity: 0;
-  transform: translateY(1.5rem);
-  transition:
-    opacity 560ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 560ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.revealVisible {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 .scrollToTop {
@@ -1857,13 +1716,13 @@
 
 @media (max-width: 1000px) {
   .projectChannel {
-    grid-template-columns: 3rem minmax(0, 1fr) minmax(240px, 0.72fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 2rem;
-    padding-inline: 4rem;
+    padding-inline: 2.5rem;
   }
 
   .projectChannelReverse {
-    grid-template-columns: minmax(240px, 0.72fr) minmax(0, 1fr) 3rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 
@@ -1917,12 +1776,6 @@
   .heroListen { margin-top: -.35rem; }
   .heroListen > span { display: none; }
   .heroListen button { display: inline-flex; align-items: center; gap: .7rem; }
-  .studioPostcard { min-height: clamp(8rem, 36vw, 12rem); }
-  .studioPostcardStill {
-    background-image: linear-gradient(90deg, #100d0bf7, #15100d9e 40%, transparent 75%),
-                      url("/studio/hall-postcard.webp");
-  }
-  .studioPostcardLabel strong { font-size: clamp(1.8rem, 7.5vw, 2.55rem); }
   .workRow { --tile-size: 3.5rem; --indent: 4.35rem; padding-right: 0; }
   .workTile { top: 1.25rem; transform: none; }
   .workIndexNumber { font-size: .65rem; gap: .4rem; }
@@ -1930,7 +1783,7 @@
   .workIndexPreview { gap: 0 .8rem; }
   .workIndexPreview a { min-height: 2.35rem; }
   .workIndex { padding-block: 2.5rem; }
-  .workIndexIntro h2 { font-size: clamp(2rem, 8vw, 3rem); margin: .8rem 0; }
+  .workIndexIntro h2 { font-size: clamp(2rem, 8vw, 3rem); margin: 0 0 .8rem; }
 
   /* The hero is no longer viewport-tall, so the cue has nothing to point at. */
   .scrollCue {
@@ -2039,17 +1892,10 @@
     grid-template-columns: 1fr;
   }
 
-  .projectChannelReverse .channelMeta,
-  .projectChannelReverse .channelCopy,
-  .projectChannelReverse .channelArtifact {
+  .projectChannel .channelCopy,
+  .projectChannel .channelArtifact {
     grid-column: 1;
     grid-row: auto;
-  }
-
-  .channelMeta {
-    align-self: auto;
-    flex-direction: row;
-    writing-mode: horizontal-tb;
   }
 
   .channelCopy h2 {
@@ -2134,7 +1980,6 @@
   }
 
   .channelStatus,
-  .channelMeta,
   .consoleReadout {
     color: var(--paper);
   }
@@ -2158,7 +2003,6 @@
   .soundGlyph span,
   .consoleReadout,
   .projectChannel,
-  .channelMeta,
   .channelCopy h2,
   .channelArtifact,
   .channelArtifact::before,
@@ -2166,16 +2010,9 @@
   .channelStatus,
   .channelScan,
   .channelLinks a,
-  .channelLinks a::after,
-  .reveal,
   .scrollToTop,
   .cursorRing {
     transition: none;
-  }
-
-  .reveal {
-    opacity: 1;
-    transform: none;
   }
 
   /* Stop the sweeping affordances outright rather than freezing them mid-run. */
@@ -2300,18 +2137,15 @@
 
 
 .researchGateway { position: relative; display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 6vw, 7rem); max-width: 112rem; padding: clamp(3rem, 6vw, 6rem) clamp(1.25rem, 6vw, 7rem); margin: 0 auto 5rem; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); }
-.gatewayIntro h2 { font: 600 clamp(2.4rem, 4.8vw, 5rem)/1.02 var(--font-display); letter-spacing: -0.055em; margin: 1.5rem 0; }
+.gatewayIntro h2 { font: 600 clamp(2.4rem, 4.8vw, 5rem)/1.02 var(--font-display); letter-spacing: -0.055em; margin: 0 0 1.5rem; }
 .gatewayIntro > p:not(:first-child) { max-width: 38ch; color: var(--muted-bright); font-size: 0.95rem; line-height: 1.85; margin-bottom: 1.8rem; }
-.gatewayStats { display: flex; gap: 2.5rem; margin-bottom: 1.5rem; font: 0.65rem/1.6 var(--font-mono); color: var(--muted); }
+.gatewayStats { display: flex; gap: 2.5rem; margin-bottom: 1.5rem; font: 0.82rem/1.6 var(--font-body); color: var(--muted); }
 .gatewayStats strong { font: 500 2.5rem/1.4 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -0.06em; display: block; color: var(--paper); }
 .gatewayIndex nav { border-top: 1px solid var(--line); }
-.gatewayIndex nav a { display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); text-decoration: none; }
-.gatewayIndex nav a > span:first-child { color: var(--signal); font: 0.6rem/1.5 var(--font-mono); grid-column: 1; text-transform: uppercase; letter-spacing: 0.06em; }
+.gatewayIndex nav a { display: grid; gap: 0.2rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+.gatewayIndex nav a > span { color: var(--signal); font: 0.82rem/1.5 var(--font-body); grid-column: 1; }
 .gatewayIndex nav strong { color: var(--paper); font: 500 1.1rem/1.5 var(--font-body); grid-column: 1; }
-.gatewayIndex nav a > span:last-child { grid-column: 2; grid-row: 1 / 3; align-self: center; color: var(--signal); font-size: 1.4rem; transition: transform 180ms; }
-.gatewayIndex nav a:hover > span:last-child,
-.gatewayIndex nav a:focus-visible > span:last-child { transform: translateX(4px); }
-.gatewayIndex > p { color: var(--muted); font: 0.63rem/1.8 var(--font-mono); margin-top: 1rem; }
+.gatewayIndex > p { color: var(--muted); font: 0.82rem/1.8 var(--font-body); margin-top: 1rem; }
 @media (max-width: 760px) { .researchGateway { grid-template-columns: 1fr; gap: 2rem; margin-bottom: 2rem; } .gatewayIntro h2 { font-size: clamp(2.2rem, 9vw, 3.7rem); } }
 
 /* ------------------------------------------------------------------
@@ -2330,14 +2164,10 @@
   margin: 0.25rem 0 0;
   padding-top: 1rem;
   border-top: 1px solid var(--line);
-  font: 500 0.72rem / 1.6 var(--font-mono);
+  font: 500 0.86rem / 1.6 var(--font-body);
 }
 
-.nowLabel {
-  color: var(--amber);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
+.nowLabel { color: var(--amber); }
 
 .nowSignal a {
   color: var(--muted-bright);
@@ -2389,15 +2219,13 @@
 
 .workYear {
   color: var(--muted);
-  font: 500 0.66rem / 1 var(--font-mono);
+  font: 500 0.82rem / 1 var(--font-body);
 }
 
 .workStatus {
   margin-left: auto;
   color: var(--amber);
-  font: 600 0.6rem / 1.4 var(--font-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 600 0.82rem / 1.4 var(--font-body);
 }
 
 .channelCopy .workQuestion {
@@ -2439,10 +2267,31 @@
   padding-top: 0.1rem;
 }
 
+.moreReceipts summary {
+  width: fit-content;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--muted-bright);
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.moreReceipts summary::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border: solid var(--signal);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+  transition: transform 160ms ease;
+}
+.moreReceipts[open] summary::before { transform: rotate(45deg); }
+.moreReceipts summary:is(:hover, :focus-visible) { color: var(--signal); }
+
 .channelCopy .workEchoes {
   color: var(--muted);
-  font: 500 0.66rem / 1.7 var(--font-mono);
-  letter-spacing: 0.04em;
+  font: 500 0.82rem / 1.7 var(--font-body);
 }
 
 .workEchoes a {
@@ -2526,7 +2375,7 @@
 .artifactQuote footer a,
 .epigraph footer a {
   color: var(--muted-bright);
-  font: 500 0.7rem / 1.6 var(--font-mono);
+  font: 500 0.84rem / 1.6 var(--font-body);
   text-decoration-color: color-mix(in srgb, var(--signal) 45%, transparent);
   text-underline-offset: 0.3rem;
 }
@@ -2562,9 +2411,7 @@
   border: 1px solid var(--signal);
   background: transparent;
   color: var(--signal);
-  font: 700 0.68rem / 1 var(--font-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 700 0.82rem / 1 var(--font-body);
   cursor: pointer;
 }
 
@@ -2579,7 +2426,7 @@
 
 .recordingCredit {
   color: var(--muted);
-  font: 500 0.66rem / 1.5 var(--font-mono);
+  font: 500 0.82rem / 1.5 var(--font-body);
 }
 
 /* Intervals: the thread is tuned like a channel, and the rail shows its chord. */
@@ -2595,7 +2442,7 @@
 
 .intervalsIntro h2 {
   max-width: 12ch;
-  margin: 1.25rem 0 2.5rem;
+  margin: 0 0 2.5rem;
   font: 700 clamp(2.4rem, 4.4vw, 4.6rem) / 1.02 var(--font-display);
   letter-spacing: -0.055em;
 }
@@ -2622,8 +2469,7 @@
   max-width: 68ch;
   margin: 0 0 1.25rem;
   color: var(--muted);
-  font: 500 0.68rem / 1.75 var(--font-mono);
-  letter-spacing: 0.03em;
+  font: 500 0.82rem / 1.75 var(--font-body);
 }
 
 .intervalList {
@@ -2663,9 +2509,7 @@
 .intervalName {
   grid-row: span 2;
   color: var(--amber);
-  font: 700 0.72rem / 1.6 var(--font-mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font: 700 0.86rem / 1.6 var(--font-body);
 }
 
 .intervalTune[aria-pressed="true"] .intervalName::after { content: " · held"; color: var(--muted); }
@@ -2677,15 +2521,14 @@
 
 .intervalNotes {
   color: var(--muted);
-  font: 500 0.64rem / 1.6 var(--font-mono);
-  letter-spacing: 0.06em;
+  font: 500 0.82rem / 1.6 var(--font-body);
 }
 
 .intervalWorks,
 .intervalCoda {
   margin: 0.4rem 0 0;
   padding-left: calc(min(9rem, 30%) + 2.25rem);
-  font: 500 0.72rem / 1.8 var(--font-mono);
+  font: 500 0.86rem / 1.8 var(--font-body);
 }
 
 .intervalWorks { color: var(--muted); }
@@ -2816,9 +2659,7 @@
   color: var(--signal);
   border: 1px solid var(--line-strong);
   background: var(--surface);
-  font: 600 .75rem / 1 var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: .06em;
+  font: 600 0.9rem / 1 var(--font-body);
   cursor: pointer;
 }
 .findButton:hover, .findButton:focus-visible { color: var(--ink); background: var(--signal); }
@@ -2928,18 +2769,48 @@
 .displayPedestalCanvas[data-webgl="fallback"][data-model="2"] { background-image: url("/event-horizon-2.webp"); }
 .displayPedestalCanvas[data-webgl="fallback"][data-model="3"] { background-image: url("/event-horizon-3.webp"); }
 .archiveEntry { position: absolute; z-index: 4; bottom: 1.1rem; right: 1.2rem; color: var(--signal); }
-.editionCue { grid-area: cue; align-self: end; justify-self: start; font: 600 .73rem/1.2 var(--font-mono); letter-spacing: .1em; text-decoration: none; text-transform: uppercase; color: var(--muted); padding-block: .6rem; }
-.editionCue span { margin-left: .65em; color: var(--signal); }
+.editionCue { grid-area: cue; align-self: end; justify-self: start; font: 600 0.88rem/1.2 var(--font-body); text-decoration: none; color: var(--muted); padding-block: .6rem; }
 .editionPractice {
-  display: grid; grid-template-columns: minmax(0,.92fr) minmax(0,1.08fr);
-  grid-template-areas: "about still"; align-items: center;
-  gap: clamp(1.4rem,5vw,6rem); max-width: 112rem; margin: auto;
-  padding: clamp(2rem,7vw,7rem) clamp(1.25rem,6vw,7rem);
+  display: grid; grid-template-columns: minmax(0,1.12fr) minmax(0,1fr);
+  align-items: start;
+  gap: clamp(1.6rem,5vw,6rem); max-width: 112rem; margin: auto;
+  padding: clamp(3.5rem,8vw,8rem) clamp(1.25rem,6vw,7rem);
   scroll-margin-top: 8rem;
 }
-.editionPractice .studioPostcard { aspect-ratio: 1.55; align-items: end; min-height: 0; }
-.editionPractice .studioPostcardStill { background-position: center; }
-.editionPractice .studioPostcardLabel strong { font-family: Georgia, serif; font-style: italic; }
+.practiceAsk p { margin: 0; color: var(--muted-bright); font-size: clamp(1rem, 1.5vw, 1.17rem); }
+.practiceAsk .signalQuestion { max-width: 11ch; margin-top: 1rem; color: var(--paper); font-size: clamp(2.7rem, 6vw, 6.25rem); line-height: .98; letter-spacing: -.045em; text-wrap: balance; }
+
+/* The studio, edge to edge, by day and after dark. */
+.studioWindow { position: relative; background: var(--ink); }
+.studioRoom { position: relative; height: min(56.25vw, 88svh); min-height: 24rem; overflow: hidden; }
+.studioRoom img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.studioRoom .studioNight { clip-path: inset(0 0 0 var(--dusk)); }
+.studioDusk {
+  position: absolute; inset-block: 0; left: var(--dusk); width: 1px; background: #fff4e1b0; pointer-events: none;
+}
+.studioDusk::after {
+  content: ""; position: absolute; top: 50%; left: 50%; width: 3.25rem; height: 3.25rem; translate: -50% -50%;
+  border: 1px solid #fff4e1; border-radius: 50%;
+  /* Day on its left, evening on its right. */
+  background: linear-gradient(90deg, #f4d3a2 50%, #14202c 50%);
+}
+.studioRoom input {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+  appearance: none; background: none; cursor: ew-resize; touch-action: pan-y;
+}
+.studioRoom input::-webkit-slider-thumb { appearance: none; width: 1px; height: 100%; }
+.studioRoom input::-webkit-slider-runnable-track { height: 100%; }
+.studioRoom input::-moz-range-thumb { width: 1px; height: 100%; border: 0; background: none; }
+.studioRoom input:focus-visible { outline: none; }
+.studioRoom:has(input:focus-visible) .studioDusk::after { outline: 3px solid var(--signal); outline-offset: 4px; }
+.studioWindowCopy {
+  display: grid; grid-template-columns: minmax(0,1.12fr) minmax(0,1fr); gap: 1.2rem clamp(1.6rem,5vw,6rem);
+  max-width: 112rem; margin: auto; padding: clamp(1.6rem,3vw,3rem) clamp(1.25rem,6vw,7rem) 0;
+}
+.studioWindowCopy > * { grid-column: 2; margin: 0; }
+.studioWindowCopy h2 { grid-column: 1; grid-row: 1 / span 3; font: italic 400 clamp(2.7rem,6vw,6.25rem)/.95 Georgia, serif; letter-spacing: -.05em; }
+.studioWindowCopy > p { max-width: 54ch; color: var(--muted-bright); font-size: clamp(1rem, 1.5vw, 1.17rem); line-height: 1.6; }
+.studioWindowCopy .studioWindowNote { color: var(--muted); font-size: .88rem; }
 .editionPractice .signalQuestion { font-family: Georgia, serif; font-weight: 400; font-style: italic; }
 .frequencyRailList { max-width: 98rem; margin-inline: auto; }
 .frequencyRailLink { gap: .52rem; }
@@ -2963,11 +2834,13 @@
   .displayPedestalSwatch { min-width: 1.9rem; }
   .displayPedestalHud { gap: .6rem; }
   .editionCue { display: none; }
-  .editionPractice { grid-template-columns: minmax(0,1fr); grid-template-areas: "still" "about"; }
+  .editionPractice, .studioWindowCopy { grid-template-columns: minmax(0,1fr); }
+  .studioWindowCopy > *, .studioWindowCopy h2 { grid-column: 1; grid-row: auto; }
+  .studioRoom { height: 118vw; max-height: 74svh; }
   .editionTrace { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .displayPedestal, .studioPostcardStill { transition: none; }
+  .displayPedestal { transition: none; }
 }
 
 /* Arrival: the one orchestrated moment on the page. The notes set first; then

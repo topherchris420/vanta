@@ -1,4 +1,3 @@
-import Reveal from "./Reveal";
 import styles from "../styles/Home.module.css";
 
 // The chord, stated once. Each thread is a question that recurs across
@@ -21,21 +20,19 @@ export default function Intervals({
   // The section is a rest zone for the scroll tuner: between channels the
   // instrument is quiet, and only a tuned thread sounds here.
   return (
-    <Reveal
-      as="section"
+    <section
       id="intervals"
       className={styles.intervals}
       aria-labelledby="intervals-title"
       data-signal-channel="rest"
     >
       <div className={styles.intervalsIntro}>
-        <p className={styles.instrumentLabel}>Intervals</p>
         <h2 id="intervals-title">Same question, another instrument.</h2>
         <blockquote className={styles.epigraph}>
           <p>{epigraph.text}</p>
           <footer>
             <a href={epigraph.href} target="_blank" rel="noopener noreferrer">
-              {epigraph.source} <span aria-hidden="true">↗</span>
+              {epigraph.source}
             </a>
           </footer>
         </blockquote>
@@ -97,6 +94,6 @@ export default function Intervals({
           })}
         </ol>
       </div>
-    </Reveal>
+    </section>
   );
 }

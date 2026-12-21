@@ -43,10 +43,10 @@ Rules:
 The page runs in this order:
 
 1. Hero: the name and "captain of my soul", "Five notes. One chord.", a plain line saying what he makes, two explicit paths (Visit the 3D studio, Browse the work), plus Browse with sound, the Now line, and where the work lives (Vers3Dynamics, R.A.I.N. Lab, source). The five playable chimes open the second column. Archive switches the same space to the Event Horizon Archive.
-   The practice section includes a lightweight still of the Studio hall. It never loads the 3D scene on the homepage.
 2. A six-stop rail: the hero plus five channels.
+   Below it the studio stands across the full width of the page: two stills of the hall, by day and after dark, and one slider that draws the evening across them. Both stills are long exposures saved from Ultra. The homepage never loads the 3D scene.
 3. The work index links each channel and each piece separately. Explore (Ctrl or Command + K) searches the portfolio, the experiment shelf and public companion pieces in the browser. Work and Experiments narrow the list without losing the query. Companions appear with experiments. Arrow keys move through results, Enter follows the selected link or first result and Escape closes the dialog. The index and shelf work without scripts.
-4. Five channel sections: works on one side, the artifact on the other.
+4. Five channel sections: the artifact on the wider side, works on the other. A work with more than five receipts shows four and folds the rest under "more".
 5. Intervals.
 6. The research atlas gateway.
 7. The coda: the collaboration footer (email first, then elsewhere links), where all five notes sound as one chord, closed by a colophon that names it.
@@ -88,8 +88,8 @@ State:
 The interface is a dark, sharp-edged signal instrument, not a card-grid portfolio.
 
 - Ink `#050806`, surface `#0a110e`, paper `#f2fbf7`, muted `#9dafaa`, signal mint `#89f2c2`, calibration amber `#e7b85e` (tokens in `styles/globals.css`).
-- Display: Syne. Body: Space Grotesk. Metadata: the system monospace stack.
-- Works are ruled lists with mono metadata, not cards. Statuses are amber mono text, not pills.
+- Display: Syne. Body, labels, links and buttons: Space Grotesk, in sentence case. The system monospace stack is kept for readings: notes, frequencies, traces.
+- Works are ruled lists, not cards. Statuses are amber text, not pills. Headings stand alone, without a label above them.
 - Amber marks the practice's connective tissue: statuses, the Now line, threads, and the chord on the rail.
 - The open experiments are etched plates on a graticule, numbered in series order, with a final line that says how the series loops. Choosing a plate passes the artifacts' scan line over it once.
 - The hero has the page's one arrival: the notes set, then "One chord." comes into tune (its letters drawing together out of a soft spread) while the chimes surface from the dark. It is CSS only and absent for reduced motion.
