@@ -575,9 +575,17 @@ export default function Desktop({
         <iframe
           ref={frameRef}
           title="A Name in October"
-          src="/studio/folio/game.html"
+          src="/studio/folio/game"
           allow="autoplay; fullscreen; gamepad"
-          onLoad={() => frameRef.current?.focus()}
+          onLoad={({ currentTarget: frame }) => {
+            // Production exposes the clean route. A plain static file server
+            // may instead serve the export only by its literal filename.
+            if (!frame.contentDocument?.getElementById("canvas") && !frame.src.endsWith(".html")) {
+              frame.src = "/studio/folio/game.html";
+              return;
+            }
+            frame.focus();
+          }}
         />
         {!loaded && (
           <button className={styles.stopTransmission} type="button" onClick={closeTransmission}>

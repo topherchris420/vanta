@@ -7,6 +7,13 @@ const project = path.join(__dirname, "../games/folio/game");
 const web = path.join(__dirname, "../public/studio/folio");
 const html = fs.readFileSync(path.join(web, "game.html"), "utf8");
 
+test("the computer requests the production route and keeps a plain-file fallback", () => {
+  const desktop = fs.readFileSync(path.join(__dirname, "../components/studio/Desktop.js"), "utf8");
+  assert.match(desktop, /src="\/studio\/folio\/game"/);
+  assert.match(desktop, /frame\.src = "\/studio\/folio\/game\.html"/);
+  assert.match(html, /<canvas id="canvas"/);
+});
+
 test("the studio's optional recording has a complete static WebGL build", () => {
   const config = JSON.parse(html.match(/const config = (\{.+\});/)[1]);
   assert.equal(config.executable, "game");
