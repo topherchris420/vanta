@@ -243,3 +243,21 @@ test("backlit close-ups open up", () => {
   assert.match(game, /heldEv100\(metered, reading\?\.highlight \?\? null, \{ backlit: backlit\(\) \}\)/);
   assert.match(game, /bridgeFor\(obscura\.defaultBridge, \{ backlit: \(\) => story\.phase === "quiet" \}\)/);
 });
+
+test("the run's props are kept apart from the static set, each at its own pivot", () => {
+  const ship = fs.readFileSync(require.resolve("../lib/titanic/ship.js"), "utf8");
+  // Wheel, gauge, gate, the falls' line, the loose trunk and the folio stand
+  // move in the run, so they are not baked into the static set or the walk.
+  assert.match(ship, /export const PROPS = \["Wheel", "Manometer", "Gate", "Line", "LooseTrunk", "Stand"\];/);
+  assert.match(ship, /const LATER = new Set\(\["PersonalEffects", "Trunks", "Tender"\]\);/);
+  assert.match(ship, /return \{ ship, lamps, sea, walkGrid, deck, materials, props \};/);
+  // Every prop sits at the GLB's origin, so its pivot is the origin.
+  const glb = fs.readFileSync(path.join(ROOT, "public/titanic/olympic.glb"));
+  const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString());
+  for (const name of ["Wheel", "Manometer", "Gate", "Line", "LooseTrunk", "Stand"]) {
+    const node = json.nodes.find((n) => n.name === name);
+    assert.ok(node, name);
+    assert.equal(node.translation ?? null, null, name);
+    assert.equal(node.rotation ?? null, null, name);
+  }
+});
