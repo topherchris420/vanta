@@ -128,3 +128,53 @@ test("loadCrowd without one role", async () => {
   assert.ok(people.some((p) => p.kind === "trapped") && people.some((p) => p.kind === "gateMan"));
   assert.equal(people.filter((p) => p.kind === "runner").every((p) => p.pose === "run"), true);
 });
+
+test("late in the run, runners near the band leave the deck (world.gd: s > 96 and progress > 0.86)", () => {
+  const last = crowd.RUNNERS[11];
+  let seen = false;
+  for (let t = 0; t < 20; t += 0.05) {
+    const early = crowd.runnerAt(last, t, { progress: 0.5 });
+    const late = crowd.runnerAt(last, t, { progress: 0.9 });
+    if (-early.z > 96 && early.inRange) {
+      seen = true;
+      assert.equal(late.inRange, false, `at t ${t}`);
+    }
+  }
+  assert.ok(seen);
+});
+
+test("the crowd's own clock: trunks start sliding as the eye passes, the freed man runs from when he is freed", () => {
+  const state = crowd.createCrowd();
+  assert.equal(state.t, 0);
+  assert.ok(state.trunks.every((start) => start < 0));
+  // The first trunk rests at s 12.94: it starts when the eye is 1 to 4 m short of it.
+  crowd.advanceCrowd(state, 0.5, { eyeZ: -5, saved: false });
+  assert.ok(state.trunks[0] < 0);
+  crowd.advanceCrowd(state, 0.5, { eyeZ: -10, saved: false });
+  assert.equal(state.trunks[0], 1);
+  crowd.advanceCrowd(state, 2, { eyeZ: -10, saved: false });
+  let world = crowd.crowdWorld(state, { saved: false, progress: 0.1 });
+  assert.equal(world.trunks[0].life, 2);
+  assert.equal(world.trunks[1].life, -1);
+  assert.equal(world.runners.length, 12);
+  assert.deepEqual([world.trapped.x, world.trapped.z, world.trapped.inRange], [2.87, -47.75, true]);
+  crowd.advanceCrowd(state, 1, { eyeZ: -45, saved: true });
+  crowd.advanceCrowd(state, 2, { eyeZ: -45, saved: true });
+  world = crowd.crowdWorld(state, { saved: true, progress: 0.4 });
+  const two = crowd.trappedAt(2);
+  near(world.trapped.x, two.x, 1e-9);
+  near(world.trapped.z, two.z, 1e-9);
+  // A fresh crowd is back at the start.
+  assert.deepEqual(crowd.createCrowd(), { t: 0, trunks: [-1, -1, -1, -1, -1], freedAt: -1 });
+});
+
+test("the bodies the player is kept off: the people in range, the band wider", () => {
+  const state = crowd.createCrowd();
+  const world = crowd.crowdWorld(state, { saved: false, progress: 0 });
+  const bodies = crowd.bodies(world);
+  const band = bodies.filter((b) => b.gap === 0.595);
+  assert.equal(band.length, 6);
+  assert.ok(bodies.some((b) => b.x === 1.92 && b.z === -7 && b.gap === 0.412), "the first steward");
+  assert.ok(bodies.some((b) => b.x === 2.87 && b.z === -47.75), "the trapped man");
+  assert.equal(bodies.filter((b) => b.gap === 0.412).length, 38 + 1 + 1 + 2 + world.runners.filter((r) => r.inRange).length);
+});

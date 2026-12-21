@@ -99,3 +99,20 @@ test("Direct only scales the diffuse bounce of shaded surfaces, not of the probe
   const probeHit = probes.slice(probes.indexOf("fn hitIndirect"), probes.indexOf("}", probes.indexOf("fn hitIndirect")));
   assert.doesNotMatch(probeHit, /frame\.gi\.w/);
 });
+
+// Steam and dust at night: a mote scatters the lamps' light as well as the
+// sun's, each lamp falling off with the square of distance inside its
+// range (the window the haze uses), forward-scattered toward the eye.
+test("motes scatter the lamps' light as well as the sun's", () => {
+  const fs = require("node:fs");
+  const particles = require(path.join(directory, "particles.js"));
+  assert.deepEqual(particles.bindings, [[0, 0], [1, 0], [1, 1], [1, 2], [1, 3]]);
+  assert.match(particles.code, /@group\(1\) @binding\(3\) var<storage, read> lights: array<Light>;/);
+  assert.match(particles.code, /for \(var i = 0u; i < frame\.counts\.x; i\+\+\)/);
+  assert.match(particles.code, /henyeyGreenstein\(dot\(toLight \/ sqrt\(d2\), forward\), ANISOTROPY\)/);
+  assert.match(particles.code, /let lit = frame\.sunRadiance\.rgb \* sunVisibility\(centre\) \* henyeyGreenstein\(dot\(frame\.sunDir\.xyz, forward\), ANISOTROPY\) \+ lampLight\(centre, forward\);/);
+  const pass = fs.readFileSync(path.join(__dirname, "../lib/obscura/passes/particles.js"), "utf8");
+  assert.match(pass, /update\(data, shadow, lights\)/);
+  const engine = fs.readFileSync(path.join(__dirname, "../lib/obscura/index.js"), "utf8");
+  assert.match(engine, /this\.particles\.update\(bridge\.particles\?\.\(\) \?\? null, this\.shadow, this\.sync\.lightBuffer\)/);
+});

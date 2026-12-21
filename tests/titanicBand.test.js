@@ -112,3 +112,33 @@ test("the quiet beat holds on John's face, close, as he reads", () => {
   const shot = band.reactionShot(0);
   assert.ok((shot.position[0] - x) * front[0] + (shot.position[2] - z) * front[1] > 0.5);
 });
+
+test("the hymn's entrances follow score_hymn: the lead-in, the lower strings, the central lift", () => {
+  const at0 = band.hymnParts(0);
+  assert.equal(at0.length, 6);
+  assert.equal(at0[0].clip, "play");
+  assert.equal(at0[2].clip, "idle");
+  assert.equal(at0[1].clip, "idle", "the second violin comes in at 1.76 s");
+  assert.equal(at0[2].speed, 0.84);
+  near(at0[0].speed, 0.553 + 0.059 * Math.sin(0), 1e-12);
+  const at30 = band.hymnParts(30);
+  assert.ok(at30.every((part) => part.clip === "play"), "all play at 30 s");
+  near(at30[3].speed, 0.553 + 0.059 * Math.sin(30 * 0.38 + 3 * 0.18), 1e-12);
+  const at50 = band.hymnParts(50);
+  assert.equal(at50[2].clip, "idle", "the lead violin rests from 42.1 s");
+  assert.equal(at50[0].clip, "play");
+  assert.ok(band.hymnParts(59).every((part) => part.clip === "idle"), "all rest from 58.38 s");
+});
+
+test("the brief flies in over the sea to the port boat deck (brief_shot)", () => {
+  const start = band.briefShot(0);
+  assert.deepEqual(start.position, [-131, 10.2, -163]);
+  assert.deepEqual(start.target, [11, 2.3, -76]);
+  assert.equal(start.fov, 47);
+  const end = band.briefShot(12.5);
+  near(end.position[0], -23, 1e-9);
+  near(end.position[1], 11.8, 1e-9);
+  near(end.position[2], -25, 1e-9);
+  assert.equal(end.fov, 57);
+  assert.deepEqual(band.briefShot(20), end);
+});

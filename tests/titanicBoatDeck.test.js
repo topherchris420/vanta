@@ -241,7 +241,7 @@ test("backlit close-ups open up", () => {
   assert.equal(heldEv100(1, 50, { backlit: false }), heldEv100(1, 50));
   const game = fs.readFileSync(require.resolve("../lib/titanic/game.js"), "utf8");
   assert.match(game, /heldEv100\(metered, reading\?\.highlight \?\? null, \{ backlit: backlit\(\) \}\)/);
-  assert.match(game, /bridgeFor\(obscura\.defaultBridge, \{ backlit: \(\) => story\.phase === "quiet" \}\)/);
+  assert.match(game, /bridgeFor\(obscura\.defaultBridge, \{\n\s+backlit: \(\) => \(isRun \? crossing\.phase : story\.phase\) === "quiet",/);
 });
 
 test("the run's props are kept apart from the static set, each at its own pivot", () => {
@@ -260,4 +260,26 @@ test("the run's props are kept apart from the static set, each at its own pivot"
     assert.equal(node.translation ?? null, null, name);
     assert.equal(node.rotation ?? null, null, name);
   }
+});
+
+test("the run is played on Obscura from the crossing, the crowd and the props", () => {
+  const game = fs.readFileSync(require.resolve("../lib/titanic/game.js"), "utf8");
+  // The story and its rules, the people, the moving set.
+  assert.match(game, /import crossingLib from "\.\/crossing";/);
+  assert.match(game, /import runLib from "\.\/run";/);
+  assert.match(game, /import crowdLib from "\.\/crowd";/);
+  assert.match(game, /import propsLib from "\.\/props";/);
+  assert.match(game, /forceWebgl = false, mode = "walk", passage = "clock" \} = \{\}\)/);
+  // The lamps and the glows burn at the run's level: dipping, failing in the blackout.
+  assert.match(game, /color: candela\.map\(\(channel\) => channel \* level\)/);
+  assert.match(game, /emissive: \(material\) => \(material\.userData\?\.nits \?\? 0\) \* lamps\(\)/);
+  // People shadow the lamps; the steam is lit motes.
+  assert.match(game, /capsules: \(\) => capsules\(\)/);
+  assert.match(game, /particles: \(\) => particles\(\)/);
+  // The sky at 02:03 in the run.
+  assert.match(game, /time: state\.time \+ \(isRun \? SKY_OFFSET : 0\)/);
+  // Nothing is drawn behind the lab and the lost card.
+  assert.match(game, /const hidden = isRun && \(crossing\.phase === "return" \|\| crossing\.phase === "lost"\);/);
+  // The camera on the player: shake, bob, roll and fov, calm with reduced motion.
+  assert.match(game, /cameraOffsets\(crossing\.run, \{ calm: stillShots\(\) \}\)/);
 });
