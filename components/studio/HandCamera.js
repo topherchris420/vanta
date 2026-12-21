@@ -89,16 +89,16 @@ export default function HandCamera({ apiRef, ultra, focusRef, onSaved, onClose }
           </label>
         )}
         {ultra && (
-          <label data-off={camera.fStop === 0}>
-            <span>Focus <output>{camera.fStop === 0 ? "" : distanceLabel(camera.focus)}</output></span>
-            <input type="range" min="0" max="100" step="0.5" value={ringFromDistance(camera.focus)} disabled={camera.fStop === 0}
+          <label htmlFor="hand-camera-focus" data-off={camera.fStop === 0}>
+            <span>Focus <output htmlFor="hand-camera-focus">{camera.fStop === 0 ? "" : distanceLabel(camera.focus)}</output></span>
+            <input id="hand-camera-focus" type="range" min="0" max="100" step="0.5" value={ringFromDistance(camera.focus)} disabled={camera.fStop === 0}
               aria-valuetext={distanceLabel(camera.focus)}
               onChange={(event) => change({ focus: distanceFromRing(Number(event.target.value)) })} />
           </label>
         )}
-        <label>
-          <span>Exposure <output>{ev > 0 ? "+" : ""}{ev.toFixed(1)} EV</output></span>
-          <input type="range" min="-3" max="3" step="0.1" value={ev} onChange={(event) => {
+        <label htmlFor="hand-camera-exposure">
+          <span>Exposure <output htmlFor="hand-camera-exposure">{ev > 0 ? "+" : ""}{ev.toFixed(1)} EV</output></span>
+          <input id="hand-camera-exposure" type="range" min="-3" max="3" step="0.1" value={ev} onChange={(event) => {
             const value = Number(event.target.value);
             apiRef.current.setExposureCompensation(value);
             setEv(value);
