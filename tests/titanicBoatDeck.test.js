@@ -262,6 +262,23 @@ test("the run's props are kept apart from the static set, each at its own pivot"
   }
 });
 
+test("the ship survey takes the camera, the light and the sound while it is open", () => {
+  const game = fs.readFileSync(require.resolve("../lib/titanic/game.js"), "utf8");
+  assert.match(game, /import surveyLib from "\.\/survey";/);
+  // The crossing waits while the survey is open, and does not begin under it.
+  assert.match(game, /if \(surveying\) surveyFrame\(dt\);\n    else if \(isRun\) runFrame\(dt\);/);
+  assert.match(game, /if \(isRun && !begun && !surveying\) api\.begin\(\);/);
+  // survey.gd's study key, through Obscura's sun.
+  assert.match(game, /const \[x, y, z\] = \[-0\.73, 0\.81, 0\.58\];/);
+  assert.match(game, /color: \[0\.782, 0\.729, 0\.69\]/);
+  assert.match(game, /sun: \(\) => \(study\(\) \? STUDY_KEY :/);
+  assert.match(game, /study: \(\) => Boolean\(surveying\),/);
+  // Its own mix, and the page's switch between the survey and the logbook.
+  assert.match(game, /mixer\.enter\("survey"\);/);
+  assert.match(game, /survey: \{\n      open\(\) \{/);
+  assert.match(game, /if \(surveying\) \{\n        const stop = surveyLib\.STOPS\[surveying\.index\];\n        return \{ phase: "survey"/);
+});
+
 test("the run is played on Obscura from the crossing, the crowd and the props", () => {
   const game = fs.readFileSync(require.resolve("../lib/titanic/game.js"), "utf8");
   // The story and its rules, the people, the moving set.
@@ -279,7 +296,7 @@ test("the run is played on Obscura from the crossing, the crowd and the props", 
   // The sky at 02:03 in the run.
   assert.match(game, /time: state\.time \+ \(isRun \? SKY_OFFSET : 0\)/);
   // Nothing is drawn behind the lab and the lost card.
-  assert.match(game, /const hidden = isRun && \(crossing\.phase === "return" \|\| crossing\.phase === "lost"\);/);
+  assert.match(game, /const hidden = isRun && !surveying && \(crossing\.phase === "return" \|\| crossing\.phase === "lost"\);/);
   // The camera on the player: shake, bob, roll and fov, calm with reduced motion.
   assert.match(game, /cameraOffsets\(crossing\.run, \{ calm: stillShots\(\) \}\)/);
 });
