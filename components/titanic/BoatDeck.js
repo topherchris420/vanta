@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "../../styles/BoatDeck.module.css";
 
-const KEYS = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "ShiftLeft", "ShiftRight"]);
+const KEYS = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "ShiftLeft", "ShiftRight", "KeyE"]);
 
 const formatMs = (ms) => (ms === null || ms === undefined ? "–" : `${ms.toFixed(ms < 10 ? 2 : 1)} ms`);
 
@@ -16,6 +16,21 @@ export default function BoatDeck() {
   const [aboard, setAboard] = useState(false);
   const [readout, setReadout] = useState(null);
   const [showTimes, setShowTimes] = useState(false);
+  const [story, setStory] = useState({ phase: "walk", give: 0, near: false });
+  const [muted, setMuted] = useState(false);
+
+  // Browsers let a page make sound only after a key or a touch: the first
+  // one aboard starts the deck's sound.
+  const hear = () => {
+    gameRef.current?.listen()?.catch(() => {});
+  };
+  const toggleSound = () => {
+    const game = gameRef.current;
+    if (!game) return;
+    hear();
+    setMuted(game.mute(!game.muted));
+  };
+  const [letter, setLetter] = useState("");
 
   const board = useCallback(async () => {
     setAboard(true);
@@ -24,9 +39,10 @@ export default function BoatDeck() {
       return;
     }
     try {
-      const { createBoatDeck } = await import("../../lib/titanic/game.js");
+      const { createBoatDeck, LETTER } = await import("../../lib/titanic/game.js");
+      setLetter(LETTER);
       const forceWebgl = new URLSearchParams(window.location.search).get("engine") === "webgl";
-      const game = await createBoatDeck({ host: hostRef.current, onStatus: setStatus, forceWebgl });
+      const game = await createBoatDeck({ host: hostRef.current, onStatus: setStatus, onStory: setStory, forceWebgl });
       gameRef.current = game;
       window.__boatDeck = game;
       game.start();
@@ -69,12 +85,22 @@ export default function BoatDeck() {
   }, [showTimes]);
 
   const onKeyDown = (event) => {
+    hear();
+    if (event.code === "KeyM") {
+      toggleSound();
+      return;
+    }
     if (event.code === "KeyF") {
       setShowTimes((value) => !value);
       return;
     }
     if (event.code === "Escape") {
       document.exitPointerLock?.();
+      return;
+    }
+    if (event.code === "Enter" && (story.phase === "letter" || story.phase === "end")) {
+      event.preventDefault();
+      gameRef.current?.proceed();
       return;
     }
     if (!KEYS.has(event.code)) return;
@@ -89,6 +115,7 @@ export default function BoatDeck() {
   const drag = useRef(null);
   const onPointerDown = (event) => {
     if (!aboard) return;
+    hear();
     if (event.pointerType === "mouse") {
       hostRef.current.requestPointerLock?.();
       return;
@@ -136,7 +163,7 @@ export default function BoatDeck() {
         ref={hostRef}
         className={styles.stage}
         tabIndex={0}
-        aria-label="The boat deck. Walk with W, A, S and D or the arrow keys, hold Shift to hurry, and look with the mouse."
+        aria-label="The boat deck. Walk with W, A, S and D or the arrow keys, hold Shift to hurry, look with the mouse, and press M to turn the sound off or on."
         onKeyDown={onKeyDown}
         onKeyUp={onKeyUp}
         onPointerDown={onPointerDown}
@@ -159,7 +186,7 @@ export default function BoatDeck() {
             Step onto the deck
           </button>
           <p className={styles.small}>
-            Walk with W A S D or the arrows, Shift to hurry, look with the mouse. On a touch screen, walk with the pad and drag to look. F shows frame times.
+            Walk with W A S D or the arrows, Shift to hurry, look with the mouse. On a touch screen, walk with the pad and drag to look. M turns the sound off, F shows frame times.
             The full story plays at the <a href="/studio">studio</a> computer.
           </p>
         </section>
@@ -185,6 +212,7 @@ export default function BoatDeck() {
           className={styles.pad}
           aria-hidden="true"
           onPointerDown={(event) => {
+            hear();
             pad.current = event.pointerId;
             padRef.current.setPointerCapture(event.pointerId);
             padMove(event);
@@ -197,6 +225,47 @@ export default function BoatDeck() {
         >
           <span ref={knobRef} className={styles.knob} />
         </div>
+      )}
+      {aboard && status.phase === "ready" && story.phase === "walk" && story.near && (
+        <div className={styles.prompt} role="status">
+          <span className={styles.ring} style={{ "--give": story.give }} aria-hidden="true" />
+          <span>Hold E to give John the letter</span>
+          <button
+            type="button"
+            className={styles.give}
+            onPointerDown={() => {
+              hear();
+              gameRef.current?.holdGive(true);
+            }}
+            onPointerUp={() => gameRef.current?.holdGive(false)}
+            onPointerCancel={() => gameRef.current?.holdGive(false)}
+            onPointerLeave={() => gameRef.current?.holdGive(false)}
+          >
+            Hold to give the letter
+          </button>
+        </div>
+      )}
+      {story.phase === "letter" && (
+        <section className={styles.letter} aria-label="The letter">
+          <p className={styles.paper}>{letter}</p>
+          <button type="button" className={styles.board} onClick={() => {
+              hear();
+              gameRef.current?.proceed();
+            }}>
+            Watch him read it
+          </button>
+        </section>
+      )}
+      {story.phase === "end" && (
+        <section className={styles.ending} aria-label="The end of the hymn">
+          <p>The band played on. The music is Lowell Mason&rsquo;s BETHANY.</p>
+          <button type="button" className={styles.board} onClick={() => {
+              hear();
+              gameRef.current?.proceed();
+            }}>
+            Walk the deck
+          </button>
+        </section>
       )}
       {showTimes && readout && (
         <dl className={styles.times} aria-live="off">
@@ -216,6 +285,11 @@ export default function BoatDeck() {
                 </div>
               ))}
         </dl>
+      )}
+      {aboard && status.phase === "ready" && (
+        <button type="button" className={styles.sound} aria-pressed={!muted} onClick={toggleSound}>
+          {muted ? "Sound off" : "Sound on"}
+        </button>
       )}
       <a className={styles.leave} href="/studio">
         Back to the studio

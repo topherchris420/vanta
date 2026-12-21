@@ -136,3 +136,103 @@
 .row {
   display: contents;
 }
+
+/* Giving the letter: a prompt by the band, a ring that fills as you hold. */
+.prompt {
+  position: absolute;
+  left: 50%;
+  bottom: 12vh;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  background: rgba(8, 10, 14, 0.62);
+  color: #efe6d4;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+  pointer-events: auto;
+}
+
+.ring {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: conic-gradient(#e7c98f calc(var(--give, 0) * 360deg), rgba(231, 201, 143, 0.18) 0);
+  -webkit-mask: radial-gradient(circle, transparent 52%, #000 54%);
+  mask: radial-gradient(circle, transparent 52%, #000 54%);
+}
+
+.give {
+  display: none;
+  border: 1px solid rgba(239, 230, 212, 0.5);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  padding: 0.45rem 0.9rem;
+  font: inherit;
+}
+
+@media (pointer: coarse) {
+  .prompt > span:nth-child(2) {
+    display: none;
+  }
+  .give {
+    display: inline-block;
+  }
+}
+
+/* The letter, on paper, over the darkened deck. */
+.letter,
+.ending {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.5rem;
+  padding: 2rem;
+  background: rgba(3, 4, 6, 0.72);
+  color: #efe6d4;
+}
+
+.paper {
+  max-width: 34rem;
+  margin: 0;
+  padding: 2.2rem 2.4rem;
+  white-space: pre-line;
+  background: #ece3cf;
+  color: #2a241b;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.02rem;
+  line-height: 1.6;
+  box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.5);
+}
+
+.ending p {
+  margin: 0;
+  max-width: 30rem;
+  text-align: center;
+}
+
+.sound {
+  position: absolute;
+  right: 1.25rem;
+  top: 2.7rem;
+  padding: 0.2rem 0;
+  font: inherit;
+  font-size: 0.85rem;
+  color: #e9e2d2;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-shadow: 0 1px 2px #000;
+  cursor: pointer;
+}
+
+.sound:focus-visible {
+  outline: 2px solid #f3c983;
+  outline-offset: 3px;
+}

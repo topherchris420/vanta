@@ -55,3 +55,60 @@ test("each musician keeps their own tempo and place in the tune, the same every 
   }
   assert.ok(new Set(a.map((p) => p.phase)).size > 1);
 });
+
+test("holding to give the letter takes 0.89 s in reach", () => {
+  let progress = 0;
+  for (let i = 0; i < 89; i += 1) progress = band.giveProgress(progress, { held: true, near: true, dt: 0.01 });
+  near(progress, 1, 1e-6, "after 0.89 s");
+  assert.equal(band.giveProgress(0.99, { held: true, near: true, dt: 0.1 }), 1);
+});
+
+test("letting go, or walking away, lets the hold fall back", () => {
+  near(band.giveProgress(0.5, { held: false, near: true, dt: 0.1 }), 0.5 - 0.132, 1e-9, "released");
+  near(band.giveProgress(0.5, { held: true, near: false, dt: 0.1 }), 0.5 - 0.132, 1e-9, "out of reach");
+  assert.equal(band.giveProgress(0.05, { held: false, near: false, dt: 1 }), 0);
+});
+
+test("John is in reach within 2.24 m on the deck", () => {
+  const [x, , z] = band.JOHN.position;
+  assert.ok(band.inReach([x + 2.2, z]));
+  assert.ok(!band.inReach([x + 2.3, z]));
+});
+
+test("the hymn opens on the Godot game's first shot", () => {
+  const shot = band.hymnShot(5);
+  const u = 5 / 10.67;
+  near(shot.position[0], 4.69 + (3.11 - 4.69) * u, 1e-9);
+  near(shot.position[1], 1.44 + (1.69 - 1.44) * u, 1e-9);
+  near(shot.position[2], -102.16 + (-101.02 + 102.16) * u, 1e-9);
+  assert.deepEqual(shot.target.map((v) => Number(v.toFixed(6))), [5.75, Number((1.438 - u * 0.196).toFixed(6)), -103.59]);
+  near(shot.fov, 37 + u * 7.95, 1e-9);
+  const last = band.hymnShot(70);
+  near(last.position[0], -146, 1e-9, "the last shot ends far astern");
+});
+
+test("with reduced motion each hymn shot holds still", () => {
+  for (const [from, to] of [[0, 10.6], [10.7, 18.1], [18.2, 26.9], [27.1, 41.9], [42.1, 60]]) {
+    assert.deepEqual(band.hymnShot(from, { still: true }), band.hymnShot(to, { still: true }));
+  }
+});
+
+test("the quiet beat holds on John's face, close, as he reads", () => {
+  const [x, , z] = band.JOHN.position;
+  for (const t of [0, 2, band.SCENE.quiet]) {
+    const shot = band.reactionShot(t);
+    const d = Math.hypot(shot.position[0] - x, shot.position[2] - z);
+    assert.ok(d > 0.8 && d < 1.5, `${d} m from John at ${t} s`);
+    near(Math.hypot(shot.target[0] - x, shot.target[2] - z), 0, 0.05, "looks at him");
+    assert.ok(shot.target[1] > 1.5 && shot.target[1] < 1.8, "at his face");
+  }
+  // Given where his head is, it looks there.
+  const aimed = band.reactionShot(2, { face: [5.6, 1.66, -103.5] });
+  near(aimed.target[0], 5.6, 1e-9);
+  near(aimed.target[2], -103.5, 1e-9);
+  assert.ok(Math.abs(aimed.target[1] - 1.66) < 0.08);
+  // In front of him: the side he faces.
+  const front = [-Math.sin(band.JOHN.yaw), -Math.cos(band.JOHN.yaw)];
+  const shot = band.reactionShot(0);
+  assert.ok((shot.position[0] - x) * front[0] + (shot.position[2] - z) * front[1] > 0.5);
+});
