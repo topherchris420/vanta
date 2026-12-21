@@ -167,3 +167,13 @@ test("the mixer reports which beds are playing, and at what level", async () => 
   mixer.update(0.1, { time: 0 });
   assert.deepEqual(mixer.playing(), { wind: -30, wash: -33, hymn: -2, crowd: -32 });
 });
+
+test("the mixer tells whether the browser has let it sound", async () => {
+  const { makeContext, load } = fakeAudio();
+  const mixer = sound.createMixer({ makeContext, load });
+  assert.equal(mixer.state, null);
+  await mixer.listen();
+  assert.equal(mixer.state, "running");
+  mixer.pause();
+  assert.equal(mixer.state, "suspended");
+});

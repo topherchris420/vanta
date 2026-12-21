@@ -78,6 +78,11 @@ export default function BoatDeck() {
     };
   }, [aboard]);
 
+  // The letter and the end card are read and clicked: let the mouse go.
+  useEffect(() => {
+    if ((story.phase === "letter" || story.phase === "end") && document.pointerLockElement) document.exitPointerLock?.();
+  }, [story.phase]);
+
   useEffect(() => {
     if (!showTimes) return undefined;
     const id = setInterval(() => setReadout(gameRef.current?.timings() ?? null), 500);
@@ -132,6 +137,7 @@ export default function BoatDeck() {
     drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
   };
   const onPointerUp = (event) => {
+    if (event.pointerType !== "mouse") hear();
     if (drag.current?.id === event.pointerId) drag.current = null;
   };
 
@@ -150,6 +156,7 @@ export default function BoatDeck() {
     gameRef.current?.setMove(dx / radius, -dy / radius);
   };
   const padEnd = () => {
+    hear();
     pad.current = null;
     if (knobRef.current) knobRef.current.style.transform = "";
     gameRef.current?.setMove(0, 0);
@@ -237,7 +244,10 @@ export default function BoatDeck() {
               hear();
               gameRef.current?.holdGive(true);
             }}
-            onPointerUp={() => gameRef.current?.holdGive(false)}
+            onPointerUp={() => {
+              hear();
+              gameRef.current?.holdGive(false);
+            }}
             onPointerCancel={() => gameRef.current?.holdGive(false)}
             onPointerLeave={() => gameRef.current?.holdGive(false)}
           >
