@@ -121,3 +121,18 @@ test("interior shader: the room's lamp at the open level, parted curtains open o
   assert.equal(INTERIOR.parted, 0.25);
   assert.match(INTERIOR_WGSL, /smoothstep\(width \* PARTED - 0\.03, width \* PARTED \+ 0\.03, abs\(o\.x\)\)/);
 });
+
+test("G-buffer: only window materials compile the room, by a pipeline constant", async () => {
+  const { code } = require("../lib/obscura/shaders/gbuffer");
+  assert.match(code, /override INTERIOR: bool = false;/);
+  assert.match(code, /if \(INTERIOR && m\.surface\.z > 0\.5 && in\.color\.a > 0\.2\)/);
+  const { GBufferPass } = await import("../lib/obscura/passes/gbuffer.js");
+  const device = { createPipelineLayout: () => ({}), createRenderPipeline: (descriptor) => ({ descriptor }) };
+  const pass = new GBufferPass(device, {}, {}, {});
+  const plain = { skinned: false, cull: "back", frontFace: "ccw", material: { userData: {} } };
+  const window = { ...plain, material: { userData: { interior: true } } };
+  assert.deepEqual(pass.pipeline(plain).descriptor.fragment.constants, { INTERIOR: 0 });
+  assert.deepEqual(pass.pipeline(window).descriptor.fragment.constants, { INTERIOR: 1 });
+  assert.notEqual(pass.pipeline(plain), pass.pipeline(window));
+  assert.equal(pass.pipeline(window), pass.pipeline({ ...window }));
+});
