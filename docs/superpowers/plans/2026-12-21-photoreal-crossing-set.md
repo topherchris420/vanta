@@ -182,7 +182,7 @@
   - `lib/obscura/shaders/interior.js`
 - Modify:
   - `lib/titanic/ship.js`
-  - `lib/obscura/resources.js` (`flags.w` = interior)
+  - `lib/obscura/resources.js` (`surface.z` = interior)
   - `lib/obscura/shaders/gbuffer.js`
   - `lib/obscura/passes/gi.js` (`emissiveOf` × `userData.tracedShare ?? 1`)
 - Test: `tests/titanicCabins.test.js`
@@ -204,7 +204,7 @@
   - `tracedShare`: the share-weighted mean of each state's level, between 0.3 and 0.6.
   - `interior shader is wired`:
     - the gbuffer code contains `interiorRoom(`;
-    - `resources.js` writes `userData.interior` to word 39;
+    - `resources.js` writes `userData.interior` to float 42 (`surface.z`);
     - `gi.js` reads `tracedShare`.
 - [ ] **Step 2: Run to see them fail.** Run: `node --test tests/titanicCabins.test.js`. Expected: FAIL.
 - [ ] **Step 3: Implement.**
