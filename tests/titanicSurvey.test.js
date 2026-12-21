@@ -84,3 +84,10 @@ test("the camera sits on survey.gd's orbit around the station", () => {
   assert.equal(fov, 46);
   assert.equal(tilt, -0.055);
 });
+
+test("the survey's panel says what survey.gd's paint() says", () => {
+  const ui = survey.UI;
+  for (const line of [ui.brand, ui.prior, ui.next, ui.reset, ui.done, ui.controls.keys, ui.controls.touch]) {
+    assert.ok(SURVEY_GD.includes(`"${line}"`), `not in survey.gd: ${line}`);
+  }
+});

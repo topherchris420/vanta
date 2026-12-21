@@ -1,6 +1,6 @@
 import hudText from "../../lib/titanic/hudText";
 import styles from "../../styles/BoatDeck.module.css";
-import { Brand, Primary } from "./RunHud";
+import { Brand, Primary, Secondary } from "./RunHud";
 
 const { TEXT, labTip, replyAlpha, struck, summary, tipAlpha } = hudText;
 
@@ -35,7 +35,7 @@ function Wave({ index, note, time, age, answer, onChime }) {
 
 // The lab, after the hymn (home): the passage, the six notes to play, a
 // reply from the deck to 1-6-1-2, and the crossing again.
-export default function Lab({ hud, touch, onChime, onAgain }) {
+export default function Lab({ hud, touch, onChime, onAgain, onLog }) {
   if (!hud || hud.phase !== "return") return null;
   const answer = tipAlpha(hud.time);
   const reply = replyAlpha(hud.reply);
@@ -64,6 +64,7 @@ export default function Lab({ hud, touch, onChime, onAgain }) {
       )}
       <div className={styles.choices}>
         <Primary onClick={onAgain}>{TEXT.home.again}</Primary>
+        <Secondary onClick={onLog}>{TEXT.home.log}</Secondary>
       </div>
     </section>
   );

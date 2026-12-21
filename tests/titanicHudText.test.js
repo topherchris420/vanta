@@ -123,3 +123,17 @@ test("the best time is kept in the browser and survives a store that refuses", (
   assert.doesNotThrow(() => hud.keepBest(refusing, 40));
   assert.equal(hud.readBest(null), 0);
 });
+
+test("the logbook: what we know, the sources and the crossing's controls, as hud.gd's logbook()", () => {
+  const log = hud.TEXT.log;
+  assert.equal(log.brand, "LOGBOOK    /    01");
+  assert.equal(log.title, "What we know");
+  assert.equal(log.paragraphs.length, 3);
+  assert.ok(log.paragraphs.every((rows) => rows.length === 3));
+  assert.equal(log.sources.length, 2);
+  assert.deepEqual(log.controls[0], ["Walk", "W A S D"]);
+  assert.ok(log.controls.every((row) => row.length === 2));
+  assert.equal(log.notes.length, 4);
+  assert.equal(hud.TEXT.title.log, "Ship survey, history & controls");
+  assert.equal(hud.TEXT.home.log, "Ship survey, history & controls");
+});

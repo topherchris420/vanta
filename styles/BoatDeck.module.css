@@ -1431,3 +1431,227 @@
     animation: none;
   }
 }
+
+/* The logbook (hud.gd logbook()): the ship's art under DARK at 0.945,
+   what is known on the left, the crossing's controls on the right. */
+.logbook {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: auto;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 37rem) minmax(0, 33rem);
+  gap: clamp(2rem, 7vw, 7.5rem);
+  align-content: start;
+  padding: clamp(1.5rem, 11vh, 86px) 1.5rem 2.5rem clamp(1.25rem, 7.3vw, 105px);
+  color: var(--ivory);
+  font-family: var(--book);
+  background:
+    linear-gradient(rgba(7, 17, 27, 0.945), rgba(7, 17, 27, 0.945)),
+    url(/titanic/art/atlantic.webp) center / cover no-repeat #02060b;
+}
+
+.logColumn {
+  min-width: 0;
+}
+
+.logTitle {
+  font-family: var(--book);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 4.2vw, 3.8rem);
+  line-height: 1;
+  margin: 2.6rem 0 0.9rem;
+  color: var(--ivory);
+}
+
+.logRule {
+  display: block;
+  height: 1px;
+  margin-bottom: 1.7rem;
+  background: rgba(240, 197, 130, 0.65);
+}
+
+.logPara {
+  margin: 0 0 1.15rem;
+  font-size: clamp(1.1rem, 1.8vw, 1.62rem);
+  line-height: 1.27;
+}
+
+.logSource {
+  display: grid;
+  gap: 0.55rem;
+  margin: 1.6rem 0 1.5rem;
+  font-family: var(--radio);
+  font-size: clamp(0.85rem, 1.25vw, 1.12rem);
+  white-space: pre-wrap;
+}
+
+.logActions {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 16.5rem);
+  gap: 1.1rem;
+  align-items: stretch;
+}
+
+.logActions .secondary {
+  border: 1px solid rgba(240, 197, 130, 0.45);
+}
+
+.logHeading {
+  margin: 4.1rem 0 1.4rem;
+  letter-spacing: 0.21em;
+}
+
+.logControls {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 0 1.6rem;
+  font-family: var(--radio);
+  font-size: clamp(1rem, 1.45vw, 1.31rem);
+}
+
+.logControls div {
+  display: grid;
+  grid-template-columns: 12rem 1fr;
+}
+
+.logControls dt,
+.logControls dd {
+  margin: 0;
+  white-space: pre;
+}
+
+.logNotes {
+  margin: 0 0 1rem;
+  font-size: clamp(1.02rem, 1.55vw, 1.38rem);
+  line-height: 1.3;
+}
+
+/* The survey (survey.gd paint()): gradients at the top and the foot, the
+   station's name and lines in a band above the foot, its four buttons. */
+.survey {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--ivory);
+}
+
+.surveyTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: clamp(1rem, 7vh, 56px) clamp(1rem, 4vw, 57px) 3.5rem;
+  background: linear-gradient(rgba(7, 17, 27, 0.946), rgba(7, 17, 27, 0));
+}
+
+.surveyCount {
+  margin: 0;
+  letter-spacing: 0.13em;
+}
+
+.surveyHint {
+  position: absolute;
+  top: clamp(4.4rem, 14vh, 106px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font-family: var(--radio);
+  font-size: clamp(0.8rem, 1.2vw, 1.12rem);
+  white-space: pre;
+  text-shadow: 0 1px 3px #000;
+}
+
+.surveyPanel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2rem;
+  padding: 1.3rem clamp(1rem, 4vw, 57px) clamp(1rem, 4.6vh, 36px);
+  background: linear-gradient(rgba(7, 17, 27, 0.75), rgba(7, 17, 27, 0.75)) bottom / 100% calc(100% - 0px) no-repeat;
+  border-top: 1px solid rgba(240, 197, 130, 0.59);
+}
+
+.surveyPanel::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 107px;
+  background: linear-gradient(rgba(7, 17, 27, 0), rgba(7, 17, 27, 0.6));
+  pointer-events: none;
+}
+
+.surveyWords {
+  min-width: 0;
+  font-family: var(--radio);
+  font-size: clamp(0.95rem, 1.45vw, 1.38rem);
+}
+
+.surveyWords p {
+  margin: 0.25rem 0 0;
+}
+
+.surveyName {
+  margin: 0 0 0.6rem;
+  font-family: var(--book);
+  font-weight: 400;
+  font-size: clamp(2rem, 3.3vw, 2.95rem);
+  line-height: 1;
+}
+
+.surveyButtons {
+  pointer-events: auto;
+  flex: none;
+  display: grid;
+  grid-template-columns: 9.3rem 13rem;
+  gap: 0.9rem 1.2rem;
+}
+
+.surveyButtons .primary,
+.surveyButtons .secondary {
+  min-height: 3.1rem;
+}
+
+.surveyButtons .secondary {
+  border: 1px solid rgba(240, 197, 130, 0.45);
+  background: rgba(7, 17, 27, 0.78);
+}
+
+.surveyFade {
+  position: absolute;
+  inset: 0;
+  background: var(--dark);
+}
+
+@media (max-width: 900px) {
+  .logbook {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .logHeading {
+    margin-top: 1.5rem;
+  }
+
+  .surveyPanel {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .surveyButtons {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .surveyHint {
+    white-space: normal;
+    padding: 0 1rem;
+  }
+}

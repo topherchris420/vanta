@@ -14,7 +14,9 @@
 // to settle. Then it plays the crossing (/boat-deck?run): the brief, the
 // deck with its clock, the valve held shut, the lost card and a rewind, the
 // letter, the hymn and the lab's 1-6-1-2. It writes PNGs and summary.json
-// to the out directory. BOAT_DECK_ONLY=walk or =run checks one of the two.
+// to the out directory. Last, from the title: the logbook, the ship survey
+// (two stations, browsed by key and by button) and back, then the crossing
+// begun from the title. BOAT_DECK_ONLY=walk, =run or =survey checks one.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -219,6 +221,78 @@ async function crossing(browser) {
   return result;
 }
 
+// The logbook and the ship survey, from the title, and the crossing after.
+async function surveyCheck(browser) {
+  const result = { pictures: {}, steps: [] };
+  const note = (step, detail = "") => {
+    result.steps.push(step);
+    console.log(`survey: ${step}`, detail);
+  };
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+  const page = await context.newPage();
+  page.setDefaultTimeout(WAIT);
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  await page.addInitScript(() => {
+    window.__obscuraReadback = true;
+  });
+  const hud = () => page.evaluate(() => window.__boatDeck?.hud ?? null);
+  const shot = async (name, { measured = true } = {}) => {
+    await page.screenshot({ path: path.join(out, `${name}.png`) });
+    await page.screenshot({ path: path.join(out, `${name}.jpg`), type: "jpeg", quality: 82 });
+    result.pictures[name] = { file: `${name}.png`, ...(measured ? await brightness(page) : {}) };
+  };
+
+  await page.goto(`${base}/boat-deck`, { waitUntil: "load" });
+  await page.getByRole("button", { name: "Ship survey, history & controls" }).click();
+  await page.getByRole("heading", { name: "What we know" }).waitFor();
+  await page.getByText("John Law Hume was twenty-one", { exact: false }).waitFor();
+  await shot("survey-logbook", { measured: false });
+  note("logbook");
+
+  await page.getByRole("button", { name: "Explore the ship" }).click();
+  await until(async () => (await hud())?.phase === "survey", "the survey");
+  await page.getByRole("heading", { name: "The liner" }).waitFor();
+  await page.getByText("EXTERIOR MODEL     /     01     OF     12").waitFor();
+  await framesPass(page, FRAMES);
+  await shot("survey-liner");
+  result.mode = await page.evaluate(() => window.__boatDeck.mode);
+  note("the liner", JSON.stringify(result.pictures["survey-liner"]));
+
+  await page.focus("[data-deck]");
+  await page.keyboard.press("ArrowRight");
+  await until(async () => (await hud()).survey.index === 1, "the right arrow to the counter stern");
+  await page.getByRole("button", { name: "Next" }).click();
+  await until(async () => (await hud()).survey.index === 2, "Next to the docking bridge");
+  await page.getByRole("button", { name: "Previous" }).click();
+  await page.getByRole("button", { name: "Previous" }).click();
+  await page.getByRole("button", { name: "Previous" }).click();
+  await until(async () => (await hud()).survey.index === 11, "Previous to wrap round to the port bow");
+  await page.getByRole("heading", { name: "The port bow" }).waitFor();
+  await framesPass(page, FRAMES);
+  await shot("survey-bow");
+  note("browsed", "→, Next, Previous ×3 to 12 of 12");
+
+  await page.getByRole("button", { name: "Back to logbook" }).click();
+  await page.getByRole("heading", { name: "What we know" }).waitFor();
+  await page.getByRole("button", { name: "BACK", exact: true }).click();
+  await page.getByRole("button", { name: /CROSS TO 1912/ }).waitFor();
+  note("back to the title");
+
+  // The crossing begins from the title after the survey, from its start.
+  await page.getByRole("button", { name: /CROSS TO 1912/ }).click();
+  await until(async () => (await hud())?.phase === "brief", "the brief after the survey");
+  const begun = await hud();
+  assert.equal(begun.left, begun.total, "the crossing starts with its whole clock");
+  note("crossed", `left ${begun.left}`);
+  result.errors = errors;
+  await context.close();
+  return result;
+}
+
 async function run() {
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH || undefined,
@@ -226,7 +300,7 @@ async function run() {
   });
   const summary = { base, frames: FRAMES, viewports: {} };
   try {
-    for (const setup of ONLY === "run" ? [] : VIEWPORTS) {
+    for (const setup of ONLY === "run" || ONLY === "survey" ? [] : VIEWPORTS) {
       const context = await browser.newContext({ viewport: setup.viewport, deviceScaleFactor: setup.deviceScaleFactor, isMobile: setup.isMobile, hasTouch: setup.hasTouch });
       const page = await context.newPage();
       page.setDefaultTimeout(600000);
@@ -276,7 +350,7 @@ async function run() {
     }
 
     // The WebGL stand-in, for browsers without WebGPU.
-    if (ONLY !== "run") {
+    if (ONLY !== "run" && ONLY !== "survey") {
       const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
       const page = await context.newPage();
       const errors = [];
@@ -290,7 +364,8 @@ async function run() {
       await context.close();
     }
 
-    if (ONLY !== "walk") summary.run = await crossing(browser);
+    if (ONLY !== "walk" && ONLY !== "survey") summary.run = await crossing(browser);
+    if (ONLY !== "walk" && ONLY !== "run") summary.survey = await surveyCheck(browser);
   } finally {
     await browser.close();
     fs.writeFileSync(path.join(out, "summary.json"), JSON.stringify(summary, null, 2));
@@ -302,8 +377,14 @@ async function run() {
     assert.ok(result.walkedMetres > 0.3, `${name}: walking moves the eye (${result.walkedMetres} m)`);
     assert.ok(result.views["port-boats"].mean > 3, `${name}: the deck is lit`);
   }
-  if (ONLY !== "run") assert.equal(summary.webgl.mode, "webgl");
-  if (ONLY !== "walk") {
+  if (ONLY !== "run" && ONLY !== "survey") assert.equal(summary.webgl.mode, "webgl");
+  if (ONLY !== "walk" && ONLY !== "run") {
+    const { survey } = summary;
+    assert.equal(survey.mode, "obscura", "the survey is drawn by Obscura");
+    assert.deepEqual(survey.errors, [], "the logbook and the survey raised no errors");
+    assert.ok(survey.pictures["survey-liner"].mean > 3, "the liner is lit in the survey");
+  }
+  if (ONLY !== "walk" && ONLY !== "survey") {
     const { run } = summary;
     assert.equal(run.mode, "obscura", "the crossing is drawn by Obscura");
     assert.deepEqual(run.errors, [], "the crossing raised no errors");

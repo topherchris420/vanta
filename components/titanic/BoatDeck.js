@@ -3,6 +3,7 @@ import hudText from "../../lib/titanic/hudText";
 import styles from "../../styles/BoatDeck.module.css";
 import { faces } from "./fonts";
 import Lab from "./Lab";
+import { Logbook, SurveyPanel } from "./Logbook";
 import RunHud, { Brand, Primary, Secondary, useHud } from "./RunHud";
 
 const { PASSAGES, TEXT, bestLine, nextPassage, passageLabel, readBest } = hudText;
@@ -22,6 +23,7 @@ const KEYS = new Set([
   "Space",
   "KeyQ",
   "Enter",
+  "KeyR",
   "Digit1",
   "Digit2",
   "Digit3",
@@ -59,7 +61,7 @@ const keepPassage = (passage) => {
 
 // The title (hud.gd's title): cross to 1912 in the chosen passage, or walk
 // the deck freely.
-function Title({ passage, best, onCross, onPassage, onWalk }) {
+function Title({ passage, best, onCross, onPassage, onLog, onWalk }) {
   const bestText = bestLine(best);
   return (
     <section className={styles.title} aria-label="A Name in October">
@@ -80,6 +82,7 @@ function Title({ passage, best, onCross, onPassage, onWalk }) {
         <div className={styles.choices}>
           <Primary onClick={onCross}>{TEXT.title.begin}</Primary>
           <Secondary onClick={onPassage}>{passageLabel(passage)}</Secondary>
+          <Secondary onClick={onLog}>{TEXT.title.log}</Secondary>
           <Secondary onClick={onWalk}>Walk the deck</Secondary>
         </div>
         {bestText && <p className={cx(styles.caps, styles.mist, styles.fine, styles.best)}>{bestText}</p>}
@@ -117,6 +120,9 @@ export default function BoatDeck() {
   const [best, setBest] = useState(0);
   const [touch, setTouch] = useState(false);
   const [locked, setLocked] = useState(false);
+  // The logbook and the ship survey, over the title or the lab.
+  const [screen, setScreen] = useState(null);
+  const logFrom = useRef("title");
 
   // Browsers let a page make sound only after a key or a touch: the first
   // one aboard starts the deck's sound.
@@ -132,12 +138,13 @@ export default function BoatDeck() {
 
   // Aboard, to walk or to cross: the deck is built once for each, and a
   // crossing already built begins again.
-  const board = useCallback(async (next, { passage: chosen } = {}) => {
+  const board = useCallback(async (next, { passage: chosen, survey = false } = {}) => {
     setAboard(true);
     setKind(next);
     const current = gameRef.current;
     if (current && current.game === next) {
-      if (next === "run") current.begin({ passage: chosen });
+      if (survey) current.survey.open();
+      else if (next === "run") current.begin({ passage: chosen });
       current.start();
       hostRef.current?.focus();
       return;
@@ -160,6 +167,7 @@ export default function BoatDeck() {
       gameRef.current = made;
       setGame(made);
       window.__boatDeck = made;
+      if (survey) made.survey.open();
       made.start();
       hostRef.current?.focus();
     } catch (error) {
@@ -228,11 +236,32 @@ export default function BoatDeck() {
   const phase = kind === "run" ? (hud?.phase ?? story.phase) : story.phase;
 
   const toTitle = () => {
+    setScreen(null);
     gameRef.current?.stop();
     if (document.pointerLockElement) document.exitPointerLock?.();
     setBest(readBest(storage()));
     setAboard(false);
   };
+  // The logbook from the title or the lab; the survey from the logbook, on
+  // the crossing's deck (built for it if need be), and back.
+  const openLog = (from) => {
+    logFrom.current = from;
+    setScreen("log");
+  };
+  const openSurvey = () => {
+    hear();
+    setScreen("survey");
+    board("run", { passage, survey: true });
+  };
+  const closeSurvey = () => {
+    gameRef.current?.survey.close();
+    setScreen("log");
+    if (logFrom.current === "title") {
+      gameRef.current?.stop();
+      setAboard(false);
+    }
+  };
+
   const cyclePassage = () => {
     const next = nextPassage(passage);
     setPassage(next);
@@ -247,6 +276,11 @@ export default function BoatDeck() {
     }
     if (event.code === "KeyF") {
       setShowTimes((value) => !value);
+      return;
+    }
+    if (screen === "survey" && (event.code === "Escape" || event.code === "Backspace")) {
+      event.preventDefault();
+      closeSurvey();
       return;
     }
     if (event.code === "Escape" || event.code === "KeyP") {
@@ -273,6 +307,11 @@ export default function BoatDeck() {
   const onPointerDown = (event) => {
     if (!aboard) return;
     hear();
+    if (screen === "survey") {
+      drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      hostRef.current.setPointerCapture?.(event.pointerId);
+      return;
+    }
     if (event.pointerType === "mouse") {
       if (kind === "run" && phase !== "run") return;
       if (kind === "run" && document.pointerLockElement === hostRef.current) {
@@ -292,6 +331,11 @@ export default function BoatDeck() {
       return;
     }
     if (drag.current?.id !== event.pointerId) return;
+    if (screen === "survey") {
+      gameRef.current?.survey.orbit(event.clientX - drag.current.x, event.clientY - drag.current.y);
+      drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      return;
+    }
     gameRef.current?.look(event.clientX - drag.current.x, event.clientY - drag.current.y, "touch");
     drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
   };
@@ -352,6 +396,9 @@ export default function BoatDeck() {
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
+        onWheel={(event) => {
+          if (screen === "survey") gameRef.current?.survey.zoom(event.deltaY < 0 ? 0.925 : 1.08);
+        }}
         data-phase={status.phase}
         data-engine={status.mode ?? ""}
       />
@@ -361,6 +408,7 @@ export default function BoatDeck() {
           best={best}
           onCross={() => board("run", { passage })}
           onPassage={cyclePassage}
+          onLog={() => openLog("title")}
           onWalk={() => board("walk")}
         />
       )}
@@ -430,9 +478,23 @@ export default function BoatDeck() {
               hear();
               game.begin();
             }}
+            onLog={() => openLog("lab")}
           />
+          {screen === "survey" && (
+            <SurveyPanel
+              hud={hud}
+              touch={touch}
+              onStep={(n) => {
+                hear();
+                game.survey.step(n);
+              }}
+              onReset={() => game.survey.reset()}
+              onDone={closeSurvey}
+            />
+          )}
         </>
       )}
+      {screen === "log" && <Logbook onBack={() => setScreen(null)} onSurvey={openSurvey} />}
       {walking && story.phase === "walk" && story.near && (
         <div className={styles.prompt} role="status">
           <span className={styles.ring} style={{ "--give": story.give }} aria-hidden="true" />
