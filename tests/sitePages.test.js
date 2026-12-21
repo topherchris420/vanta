@@ -7,7 +7,7 @@ const { experiments, experimentAt, seriesAt } = require("../data/experiments");
 const ROOT = path.resolve(__dirname, "..");
 const SITE = "https://mitpress.vercel.app";
 const CORE = ["/", "/studio", "/research"];
-const COMPANIONS = { "/returning-note": "/second-hearing", "/held-note": "/studio" };
+const COMPANIONS = { "/returning-note": "/second-hearing", "/held-note": "/studio", "/boat-deck": "/studio" };
 const UNLISTED = ["/altma", "/umbra"];
 
 // Every page file the static export writes, as the address a visitor types.
