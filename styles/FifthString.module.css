@@ -65,6 +65,7 @@
 }
 .modes button { font: var(--type); color: var(--muted-bright); }
 .panel .archive { gap: 0 1.1rem; }
+.handoff { font: var(--type); margin: 0.45rem 0 0; }
 .panel button.back { font: var(--type); color: var(--oxide); text-align: left; }
 .message { color: var(--oxide); font: var(--type); }
 .message:not(:empty) { padding: 0.55rem 0 0.95rem; }
@@ -104,7 +105,7 @@
   .desk { width:min(100%, 56svh); }
   .panel { display:flex; flex-direction:column; }
   .panel .lede { order:2; margin:0.45rem 0 1.2rem; font-size:0.955rem; }
-  .panel .modes, .panel .archive, .panel .back, .panel .message, .panel details { order:3; }
+  .panel .modes, .panel .archive, .panel .handoff, .panel .back, .panel .message, .panel details { order:3; }
   .panel .message:not(:empty) { order:1; }
   .panel > div:nth-of-type(2) { margin-bottom:0.65rem; }
   .panel header > div { display:none; }

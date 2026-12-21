@@ -327,10 +327,11 @@ export default function FifthString({ assets, drawer, screening }) {
         const result = readWave(new Uint8Array(await take.arrayBuffer()));
         next = originals.current.slice();
         result.pages.forEach((p,i) => { next[i]=fromInk(p); });
-        which = 0;
+        const fragment = result.count < COUNT;
+        which = fragment ? result.pages.length - 1 : 0;
         text = result.pages.length+" of 5 pages read from stereo. "+
-          (result.count<COUNT ? "An unfinished edge stays blank. Unplayed pages keep their original prints." :
-            "Listen to play them as a new score.");
+          (fragment ? "Page "+numbers[which]+" holds the end of the take. Unplayed pages keep their original prints. " : "")+
+          "Choose Draw a part to answer, then listen and save a new WAV.";
       } else {
         if (!["image/jpeg","image/png","image/webp"].includes(take.type)) throw Error("Choose a JPEG, PNG, WebP or a saved stereo WAV.");
         url = URL.createObjectURL(take);
@@ -457,11 +458,13 @@ export default function FifthString({ assets, drawer, screening }) {
         {!wide && listen}
         <div className={styles.files+" "+cut.archive}>
           <button type="button" disabled={!loaded} onClick={savePage}>Save print ↓</button>
-          <SaveTake player={player} title="The Fifth String" />
+          <SaveTake player={player} title="The Fifth String" buttonText="Save WAV to share ↓"
+            onSaved={()=>setMessage("Send the original stereo WAV as a file, not as a voice message or converted audio. The next player can open it here and draw an answer. A coarse version of the print travels with it.")} />
           <button type="button" disabled={!loaded || busy || reading} onClick={()=>file.current.click()}>Open WAV or picture</button>
           {assets.film && <a className={cut.film} href="#x-film">Watch film ↗</a>}
           <input hidden type="file" ref={file} accept=".wav,audio/wav,image/jpeg,image/png,image/webp" aria-label="Open Study X take or picture" onChange={open} />
         </div>
+        <p className={cut.handoff}>Play with someone: draw a line, listen for at least a second, then pause and save the WAV. Files stay in this tab unless you share them.</p>
         {wave && <button type="button" className={cut.back} onClick={replay}>Use the five returns as a new score →</button>}
         <div className={cut.message} role="status">{reading ? "Reading locally…" : drawing ?
           "Draw across the paper. Each touch sounds a note. Listen plays your line from left to right." : message}</div>

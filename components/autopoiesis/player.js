@@ -168,7 +168,7 @@ export function usePlayer({ sources, make, count, seconds, onFrame, onEnd, monit
 
   function saveTake(name) {
     const frames = Math.min(Math.floor(elapsed.current * RATE), take.current.length * Math.round(seconds * RATE));
-    if (frames <= 0) return;
+    if (frames <= 0) return false;
     const bytes = wav(frames), data = new DataView(bytes.buffer);
     let offset = 44;
     for (const { audio } of take.current) {
@@ -180,6 +180,7 @@ export function usePlayer({ sources, make, count, seconds, onFrame, onEnd, monit
       }
     }
     download(new Blob([bytes], { type: "audio/wav" }), name + ".wav");
+    return true;
   }
   const listen = (mode) => engine.current?.monitor?.listen(mode);
   return { state, time, total, toggle, stop, pause, saveTake, listen };

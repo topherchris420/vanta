@@ -38,9 +38,9 @@ export function Transport({ player, name, reset, disabled, children }) {
   );
 }
 
-export function SaveTake({ player, title }) {
+export function SaveTake({ player, title, buttonText = "Save take ↓", onSaved }) {
   const ready = player.state === "done" || (player.state === "paused" && player.time >= 1);
-  return ready && <button type="button" onClick={() => player.saveTake(title)}>Save take ↓</button>;
+  return ready && <button type="button" onClick={() => { if (player.saveTake(title)) onSaved?.(); }}>{buttonText}</button>;
 }
 
 export function StudyName({ children, number }) {
