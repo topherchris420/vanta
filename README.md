@@ -18,6 +18,14 @@ Two notes become a print. Change one, then reopen the original PNG and hear the 
 
 <sub>A Vers3Dynamics film from <a href="https://github.com/topherchris420/topherchris420/blob/main/docs/atlas.md">Projects Beyond Art</a>, inspired by the demonstration films of Bell Labs and the work of Experiments in Art and Technology.</sub>
 
+## What a Note Becomes
+
+[![Watch What a Note Becomes: a gold ripple on black beside the words “Pick a note in Vanta. See where it takes you.”](public/films/what-a-note-becomes.webp)](public/films/Vanta-What-a-Note-Becomes-Captioned.mp4?raw=true)
+
+A single chime unfurls into a pattern, then folds back into the instrument. A 14-second visual interpretation of Vanta’s chimes, with an original synthesized score.
+
+[**Watch with sound**](public/films/Vanta-What-a-Note-Becomes-Captioned.mp4?raw=true) · [Pick a note in Vanta](https://mitpress.vercel.app/)
+
 ## Inside the studio
 
 <a href="https://mitpress.vercel.app/studio">
