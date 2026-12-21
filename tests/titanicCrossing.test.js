@@ -302,3 +302,50 @@ test("checks can jump to any phase of the crossing and hold its clock", () => {
   assert.equal(session.phase, "brief");
   assert.equal(session.time, 6);
 });
+
+test("Q on the deck sends the signal: its tone, and the marker grows for 4 s (choose assist)", () => {
+  const { mixer, session } = started();
+  session.signal();
+  assert.equal(mixer.named("one").filter((call) => call[1] === "signal").length, 0, "nothing in the brief");
+  session.skip();
+  play(session, 6);
+  assert.equal(session.hud().assist, 0);
+  session.signal();
+  assert.deepEqual(mixer.named("one").at(-1), ["one", "signal", { db: -16, rate: 1.5 }]);
+  assert.equal(session.hud().assist, 4);
+});
+
+test("Return to lab leaves the hymn for the lab, and only the hymn", () => {
+  const { mixer, player, session } = started();
+  session.home();
+  assert.equal(session.phase, "brief");
+  atJohn(session, player);
+  play(session, 1.2, { move: [0, 0], use: true });
+  session.proceed();
+  play(session, SCENE.quiet + 3, still, 0.1);
+  assert.equal(session.phase, "hymn");
+  session.home();
+  assert.equal(session.phase, "return");
+  assert.deepEqual(mixer.named("one").at(-1), ["one", "lab", { db: -2 }]);
+});
+
+test("the HUD names the stretch of deck as hud.gd does, with where the player is and the steam's pressure", () => {
+  const { player, session } = started();
+  session.skip();
+  for (const [s, zone] of [[20, "2ND CLASS"], [50, "AMIDSHIPS"], [80, "1ST CLASS"]]) {
+    player.z = -s;
+    assert.equal(session.hud().zone, zone);
+    assert.equal(session.hud().s, s);
+  }
+  session.run.pressure = 0.4;
+  assert.equal(session.hud().pressure, 0.4);
+});
+
+test("the HUD's use prompt follows where the player stands, as update_goal does each frame, even with the clock held", () => {
+  const { player, session } = started();
+  session.skip();
+  session.held = true;
+  Object.assign(player, { x: 3.3, z: -26.4 });
+  assert.equal(session.hud().action, "valve");
+  assert.equal(session.hud().prompt, "Turn the red valve");
+});

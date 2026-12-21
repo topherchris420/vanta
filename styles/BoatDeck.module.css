@@ -5,6 +5,16 @@
   color: #e9e2d2;
   font-family: Georgia, "Times New Roman", serif;
   overflow: hidden;
+  /* hud.gd's colours. */
+  --gold: #f0c582;
+  --ivory: #fff5e1;
+  --mist: #c5d3d6;
+  --blue: #86d6e5;
+  --crimson: #ff9977;
+  --dark: #07111b;
+  --pen: #392c20;
+  --book: var(--folio-book), Georgia, "Times New Roman", serif;
+  --radio: var(--folio-radio), "Arial Narrow", sans-serif;
 }
 
 .stage {
@@ -15,29 +25,6 @@
   cursor: crosshair;
 }
 
-.threshold {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(34rem, calc(100% - 2.5rem));
-  transform: translate(-50%, -50%);
-  line-height: 1.5;
-}
-
-.threshold h1 {
-  font-size: clamp(2.2rem, 6vw, 3.6rem);
-  font-weight: 400;
-  margin: 0.2rem 0 1rem;
-  letter-spacing: 0.01em;
-}
-
-.kicker,
-.small {
-  font-size: 0.86rem;
-  color: #b9b09c;
-}
-
-.small a,
 .leave {
   color: #e9e2d2;
 }
@@ -235,4 +222,1212 @@
 .sound:focus-visible {
   outline: 2px solid #f3c983;
   outline-offset: 3px;
+}
+
+/* In the crossing the links keep out of the screens' way: at the foot of
+   the deck on a desktop, out of the touch controls' way on a phone. */
+.leave.low {
+  top: auto;
+  bottom: 1.1rem;
+}
+
+.sound.low {
+  top: auto;
+  bottom: 2.6rem;
+}
+
+@media (pointer: coarse) {
+  .low {
+    display: none;
+  }
+}
+
+/* ---- The crossing (games/folio/game/hud.gd), laid out from its 1440 by 810
+   reference. Runs of spaces in the lines are hud.gd's gaps. ---- */
+
+.caps {
+  font-family: var(--radio);
+  font-weight: 500;
+  font-size: clamp(0.72rem, 1.18vw, 1.06rem);
+  letter-spacing: 0.17em;
+  white-space: pre;
+  color: var(--ivory);
+}
+
+.fine {
+  font-size: clamp(0.66rem, 1.1vw, 1rem);
+}
+
+.gold {
+  color: var(--gold);
+}
+
+.mist {
+  color: var(--mist);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin: 0;
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 4px;
+  border-top: 0.9px solid transparent;
+  background: linear-gradient(var(--gold), var(--gold)) center / 100% 0.9px no-repeat;
+}
+
+.mark i {
+  display: block;
+  width: 2px;
+  background: var(--gold);
+}
+
+.primary {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0 1.3rem 0 1.4rem;
+  font-family: var(--radio);
+  font-weight: 500;
+  font-size: clamp(1rem, 1.32vw, 1.2rem);
+  letter-spacing: 0.14em;
+  white-space: pre;
+  color: var(--ivory);
+  background: rgba(240, 197, 130, 0.17);
+  border: 1px solid var(--gold);
+  cursor: pointer;
+}
+
+.primary svg {
+  width: 2rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.primary:hover,
+.primary:focus-visible {
+  color: var(--dark);
+  background: var(--gold);
+  outline: none;
+}
+
+.secondary {
+  pointer-events: auto;
+  position: relative;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.5rem 0 1.5rem;
+  text-align: left;
+  font-family: var(--radio);
+  font-weight: 500;
+  font-size: clamp(1.05rem, 1.46vw, 1.32rem);
+  white-space: pre;
+  color: var(--mist);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid rgba(197, 211, 214, 0.16);
+  cursor: pointer;
+}
+
+.secondary:hover,
+.secondary:focus-visible {
+  color: var(--gold);
+  background: rgba(240, 197, 130, 0.1);
+  outline: none;
+}
+
+.secondary:hover::before,
+.secondary:focus-visible::before {
+  content: "";
+  position: absolute;
+  left: 0.42rem;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  background: var(--gold);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.choices {
+  display: grid;
+  gap: 0;
+  width: min(24rem, 100%);
+}
+
+.choices .primary {
+  margin-bottom: 0.7rem;
+}
+
+.lede {
+  font-family: var(--book);
+  font-size: clamp(1.15rem, 2.02vw, 1.82rem);
+  line-height: 1.22;
+  margin: 0 0 0.5rem;
+}
+
+.headline {
+  font-family: var(--book);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 5.6vw, 5rem);
+  line-height: 1;
+  margin: 2.4rem 0 1.1rem;
+  color: var(--ivory);
+}
+
+/* The title, over the ship at night. */
+.title {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  color: var(--ivory);
+  font-family: var(--book);
+  background:
+    linear-gradient(90deg, rgba(2, 5, 9, 0.94) 0%, rgba(4, 9, 14, 0) 62%),
+    linear-gradient(180deg, rgba(3, 8, 12, 0) 56%, rgba(2, 5, 8, 0.93) 100%),
+    url(/titanic/art/atlantic.webp) center / cover no-repeat #02060b;
+}
+
+.titleColumn {
+  width: min(34rem, calc(100% - 3rem));
+  padding: clamp(1.5rem, 8vh, 4.6rem) 0 4.5rem clamp(1.5rem, 6.5vw, 6rem);
+}
+
+.when {
+  margin: clamp(1.4rem, 9vh, 6.9rem) 0 0;
+}
+
+.name {
+  font-family: var(--book);
+  font-weight: 400;
+  font-size: clamp(3.4rem, min(7.8vw, 13.5vh), 7rem);
+  line-height: 0.86;
+  letter-spacing: -0.005em;
+  margin: clamp(1rem, 4vh, 2.4rem) 0 0;
+}
+
+.rule {
+  position: relative;
+  display: block;
+  width: 5.2rem;
+  height: 1.5px;
+  margin: clamp(0.9rem, 3vh, 1.5rem) 0 clamp(1rem, 3.4vh, 1.6rem);
+  background: var(--gold);
+}
+
+.rule::after {
+  content: "";
+  position: absolute;
+  right: -0.9rem;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  background: var(--gold);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.title .lede {
+  max-width: 27rem;
+  margin-bottom: clamp(1rem, 3vh, 1.6rem);
+}
+
+.best {
+  margin: 1.8rem 0 0;
+}
+
+.engine {
+  margin: 1.4rem 0 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: rgba(197, 211, 214, 0.78);
+}
+
+.warning {
+  position: absolute;
+  right: clamp(1.25rem, 4.5vw, 4rem);
+  bottom: 1.1rem;
+  margin: 0;
+  font-family: var(--radio);
+  font-size: 0.95rem;
+  white-space: pre;
+  color: rgba(197, 211, 214, 0.9);
+}
+
+@media (max-width: 700px) {
+  .title {
+    background:
+      linear-gradient(180deg, rgba(2, 5, 9, 0.78) 0%, rgba(2, 5, 9, 0.9) 100%),
+      url(/titanic/art/atlantic.webp) 62% center / cover no-repeat #02060b;
+  }
+  .warning {
+    position: static;
+    padding: 0 1.5rem 1.5rem;
+    white-space: normal;
+  }
+}
+
+/* The brief, the quiet beat and the hymn: letterbox bars over the deck. */
+.cinema {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--ivory);
+  font-family: var(--book);
+}
+
+.cinema::before,
+.cinema::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 66px;
+  background: #000;
+}
+
+.cinema::before {
+  top: 0;
+}
+
+.cinema::after {
+  bottom: 0;
+}
+
+.hymnScreen::before,
+.hymnScreen::after {
+  height: 72px;
+}
+
+.briefScreen {
+  background:
+    linear-gradient(180deg, rgba(7, 17, 27, 0.45) 65px, rgba(7, 17, 27, 0) 213px),
+    linear-gradient(0deg, rgba(7, 17, 27, 0.9) 62px, rgba(7, 17, 27, 0) 311px);
+}
+
+.barTop,
+.barBottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.barTop {
+  top: 0;
+  height: 66px;
+  justify-content: space-between;
+  padding: 0 clamp(1rem, 4.4vw, 63px);
+}
+
+.hymnScreen .barTop,
+.hymnScreen .barBottom {
+  height: 72px;
+}
+
+.barBottom {
+  bottom: 0;
+  height: 66px;
+  padding: 0 clamp(0.75rem, 3.3vw, 47px) 0 clamp(1rem, 4.2vw, 60px);
+}
+
+.briefDate {
+  position: absolute;
+  left: clamp(1.25rem, 6.25vw, 90px);
+  top: 43%;
+}
+
+.briefDate::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(7, 17, 27, 0.79), rgba(7, 17, 27, 0) 61%);
+}
+
+.briefDate p {
+  margin: 0;
+}
+
+.briefDay {
+  font-size: clamp(3rem, 5.4vw, 4.9rem);
+  line-height: 1;
+  margin-top: 0.9rem !important;
+}
+
+.briefSea {
+  font-size: clamp(1.3rem, 2.15vw, 1.95rem);
+  margin-top: 0.4rem !important;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+}
+
+.link i {
+  display: block;
+  width: 2px;
+  background: rgba(197, 211, 214, 0.38);
+}
+
+.link i.lit {
+  background: var(--gold);
+}
+
+.skip {
+  pointer-events: auto;
+  margin-left: auto;
+  min-height: 47px;
+  padding: 0 1.4rem;
+  font-family: var(--radio);
+  font-weight: 500;
+  font-size: clamp(1rem, 1.46vw, 1.32rem);
+  white-space: pre;
+  color: var(--mist);
+  background: rgba(7, 17, 27, 0.78);
+  border: 0;
+  border-bottom: 1px solid rgba(197, 211, 214, 0.16);
+  cursor: pointer;
+}
+
+.skip:hover,
+.skip:focus-visible {
+  color: var(--gold);
+  background: rgba(240, 197, 130, 0.1);
+  outline: none;
+}
+
+.subtitle {
+  position: absolute;
+  left: 50%;
+  bottom: 74px;
+  z-index: 1;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  margin: 0;
+  padding: 0.28rem 1.05rem 0.45rem;
+  transform: translateX(-50%);
+  font-family: var(--radio);
+  font-weight: 500;
+  font-size: clamp(1rem, 1.67vw, 1.5rem);
+  line-height: 1.3;
+  text-align: center;
+  white-space: pre-line;
+  color: var(--ivory);
+  background: rgba(7, 17, 27, 0.82);
+}
+
+.briefSubtitle {
+  bottom: 120px;
+}
+
+.groan {
+  background: none;
+  font-size: clamp(0.95rem, 1.4vw, 1.25rem);
+  color: var(--mist);
+  text-shadow: 0 1px 4px rgba(0, 6, 12, 0.8);
+}
+
+@media (max-width: 700px) {
+  .briefScreen .wireless,
+  .briefScreen .link {
+    display: none;
+  }
+}
+
+/* On the deck (playing). */
+.deckHud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--ivory);
+  font-family: var(--book);
+  background:
+    linear-gradient(180deg, rgba(7, 17, 27, 0.88) 0, rgba(7, 17, 27, 0) 181px),
+    linear-gradient(0deg, rgba(7, 17, 27, 0.84) 0, rgba(7, 17, 27, 0) 129px);
+}
+
+.deckTop {
+  position: absolute;
+  left: clamp(1rem, 3.4vw, 49px);
+  top: 32px;
+  max-width: 36%;
+}
+
+.deckTop p {
+  margin: 0;
+}
+
+.objective {
+  margin-top: 0.55rem !important;
+  font-size: clamp(1.4rem, 2.64vw, 2.4rem);
+  line-height: 1.1;
+  text-shadow: 0 1px 4px rgba(0, 6, 12, 0.65);
+}
+
+.strip {
+  position: absolute;
+  left: 37.5%;
+  width: 25%;
+  top: 40px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--radio);
+}
+
+.stripLine {
+  position: relative;
+  flex: 1;
+  height: 1.4px;
+  background: rgba(255, 245, 225, 0.38);
+}
+
+.tick {
+  position: absolute;
+  top: -4px;
+  width: 1px;
+  height: 8px;
+  background: rgba(255, 245, 225, 0.8);
+}
+
+.stripDone {
+  position: absolute;
+  left: 0;
+  top: -0.5px;
+  height: 2.3px;
+  background: var(--gold);
+}
+
+.stripHere,
+.stripEnd {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.stripHere {
+  background: var(--gold);
+}
+
+.stripEnd {
+  left: 100%;
+  border: 1.5px solid var(--gold);
+  box-sizing: border-box;
+}
+
+.timer {
+  position: absolute;
+  left: calc(100% - clamp(70px, 12vw, 174px));
+  top: 32px;
+  transform: translateX(-50%);
+  text-align: center;
+  color: var(--gold);
+}
+
+.timer p {
+  margin: 0;
+  color: inherit;
+}
+
+.warn {
+  color: var(--crimson);
+}
+
+.clock {
+  margin-top: 0.15rem !important;
+  font-size: clamp(2rem, 3.05vw, 2.75rem);
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-shadow: 0 1px 4px rgba(0, 6, 12, 0.65);
+}
+
+.untimed {
+  color: var(--ivory) !important;
+}
+
+.lookHint {
+  position: absolute;
+  right: clamp(1rem, 3.3vw, 47px);
+  top: 130px;
+  margin: 0;
+  font-family: var(--radio);
+  white-space: pre;
+  text-shadow: 0 1px 3px rgba(0, 6, 12, 0.65);
+}
+
+.marker {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.marker::before {
+  content: "";
+  position: absolute;
+  left: -9.5px;
+  top: -9.5px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: rgba(7, 17, 27, 0.7);
+}
+
+.marker i {
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border: 1.66px solid var(--gold);
+  transform: rotate(45deg);
+}
+
+.marker i::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  background: var(--gold);
+}
+
+.marker.big::before {
+  left: -12.5px;
+  top: -12.5px;
+  width: 25px;
+  height: 25px;
+}
+
+.marker.big i {
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+}
+
+.marker.big i::after {
+  inset: 3.3px;
+}
+
+.marker.big::after {
+  content: "";
+  position: absolute;
+  left: -15px;
+  top: -15px;
+  width: 30px;
+  height: 30px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1.66px solid var(--gold);
+  animation: markerRing 0.75s linear infinite;
+}
+
+@keyframes markerRing {
+  from {
+    transform: scale(1);
+    opacity: 0.62;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.optional i,
+.optional.big::after {
+  border-color: var(--blue);
+}
+
+.optional i::after {
+  background: var(--blue);
+}
+
+.markerLabel {
+  position: absolute;
+  left: 0;
+  top: -36px;
+  transform: translateX(-50%);
+  font-family: var(--radio);
+  font-weight: 500;
+  font-size: clamp(1rem, 1.32vw, 1.19rem);
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 6, 12, 0.75);
+}
+
+.promptBox {
+  position: absolute;
+  left: 50%;
+  bottom: 137px;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: min(420px, calc(100% - 2rem));
+  min-height: 73px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 22px 4px;
+  font-family: var(--radio);
+  font-weight: 500;
+  font-size: clamp(1.15rem, 1.67vw, 1.5rem);
+  color: var(--ivory);
+  background: rgba(7, 17, 27, 0.89);
+  border-top: 1px solid rgba(240, 197, 130, 0.56);
+}
+
+.holdWord {
+  font-size: 1.06rem;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+.holdBar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--gold);
+}
+
+.keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  font: 500 1.06rem var(--radio);
+  color: inherit;
+  background: rgba(2, 8, 17, 0.83);
+  border: 1.1px solid rgba(197, 211, 214, 0.71);
+}
+
+.keycap.gold {
+  border-color: rgba(240, 197, 130, 0.71);
+}
+
+.latch {
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  width: min(454px, calc(100% - 2rem));
+  min-height: 129px;
+  bottom: 113px;
+  padding: 16px 44px 18px;
+  border-top: 0;
+  text-align: center;
+}
+
+.track {
+  position: relative;
+  width: 100%;
+  height: 11px;
+  background: rgba(197, 211, 214, 0.36);
+}
+
+.band {
+  position: absolute;
+  left: 30.6%;
+  width: 38.8%;
+  top: -1px;
+  bottom: -1px;
+  background: var(--gold);
+}
+
+.needle {
+  position: absolute;
+  top: -11px;
+  width: 4.8px;
+  height: 32px;
+  margin-left: -2.4px;
+  background: var(--ivory);
+}
+
+.deckNotice {
+  position: absolute;
+  left: clamp(1rem, 3.5vw, 51px);
+  bottom: 150px;
+  margin: 0;
+  font-family: var(--radio);
+  font-weight: 500;
+  font-size: clamp(1.05rem, 1.53vw, 1.38rem);
+  white-space: pre;
+  text-shadow: 0 1px 3px rgba(0, 6, 12, 0.75);
+}
+
+.centred {
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: pre-wrap;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+}
+
+.braceCue {
+  position: absolute;
+  left: 50%;
+  top: 107px;
+  transform: translateX(-50%);
+  width: min(460px, calc(100% - 2rem));
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--crimson);
+  background: rgba(7, 17, 27, 0.884);
+}
+
+.braceCue .caps {
+  color: inherit;
+  font-size: clamp(0.9rem, 1.39vw, 1.25rem);
+}
+
+.braceCue i {
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  height: 3px;
+  background: currentColor;
+}
+
+.gripped {
+  color: var(--blue);
+}
+
+.keys {
+  position: absolute;
+  left: clamp(1rem, 3.2vw, 46px);
+  bottom: 22px;
+  margin: 0;
+  display: flex;
+  gap: 23px;
+  font-family: var(--radio);
+  font-weight: 500;
+  font-size: clamp(0.95rem, 1.25vw, 1.12rem);
+  color: var(--mist);
+}
+
+.keys span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.stamina {
+  position: absolute;
+  left: 50%;
+  bottom: 21px;
+  width: 184px;
+  height: 3px;
+  margin-left: -92px;
+  background: rgba(197, 211, 214, 0.5);
+}
+
+.stamina i {
+  display: block;
+  height: 100%;
+  background: var(--ivory);
+}
+
+.tired i {
+  background: var(--crimson);
+}
+
+.touchButtons {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 320px;
+  height: 380px;
+  transform-origin: bottom right;
+}
+
+.round {
+  pointer-events: auto;
+  position: absolute;
+  border-radius: 50%;
+  font: 500 1.3rem var(--radio);
+  color: var(--ivory);
+  background: rgba(7, 17, 27, 0.65);
+  border: 2px solid var(--mist);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.round.on {
+  border-color: var(--gold);
+}
+
+.use {
+  right: 56px;
+  bottom: 94px;
+  width: 118px;
+  height: 118px;
+}
+
+.braceButton {
+  right: 204px;
+  bottom: 48px;
+  width: 92px;
+  height: 92px;
+}
+
+.dash {
+  right: 206px;
+  bottom: 173px;
+  width: 88px;
+  height: 88px;
+}
+
+.assist {
+  right: 73px;
+  bottom: 270px;
+  width: 80px;
+  height: 80px;
+}
+
+@media (pointer: coarse) {
+  .deckHud .promptBox,
+  .deckHud .deckNotice {
+    bottom: 205px;
+  }
+  .deckHud .subtitle {
+    bottom: 30px;
+  }
+}
+
+@media (max-width: 700px) {
+  .strip,
+  .keys,
+  .lookHint {
+    display: none;
+  }
+  .deckTop {
+    max-width: 58%;
+    top: 18px;
+  }
+  .timer {
+    top: 18px;
+  }
+  .touchButtons {
+    transform: scale(0.72);
+  }
+  .deckHud .promptBox,
+  .deckHud .deckNotice {
+    bottom: 290px;
+  }
+}
+
+/* The letter, delivered. */
+.runLetter {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  color: var(--ivory);
+  font-family: var(--book);
+  background:
+    linear-gradient(90deg, rgba(7, 17, 27, 0.45), rgba(7, 17, 27, 0) 49%),
+    linear-gradient(90deg, rgba(7, 17, 27, 0) 39%, rgba(7, 17, 27, 0.78)),
+    linear-gradient(180deg, rgba(7, 17, 27, 0) 68%, rgba(7, 17, 27, 0.86)),
+    url(/titanic/art/letter.webp) center / cover no-repeat #0b1218;
+}
+
+.runLetter > .brand {
+  position: absolute;
+  left: clamp(1.25rem, 5vw, 73px);
+  top: 66px;
+}
+
+.letterTo {
+  position: absolute;
+  left: clamp(1.25rem, 5vw, 72px);
+  bottom: 70px;
+}
+
+.letterTo p {
+  margin: 0;
+}
+
+.letterName {
+  margin-top: 0.6rem !important;
+  font-size: clamp(2.4rem, 4.5vw, 4.05rem);
+  line-height: 1;
+}
+
+.letterRole {
+  margin-top: 0.5rem !important;
+  font-size: clamp(1.1rem, 1.74vw, 1.56rem);
+  white-space: pre;
+  color: var(--mist);
+}
+
+.sheet {
+  position: absolute;
+  right: clamp(1.25rem, 6vw, 88px);
+  top: 57px;
+  box-sizing: border-box;
+  width: min(588px, calc(100% - 2.5rem));
+  max-height: calc(100% - 90px);
+  overflow: auto;
+  padding: 38px 46px 28px;
+  color: var(--pen);
+  background: #efdfbd;
+  box-shadow: 17px 23px 0 rgba(0, 0, 0, 0.36);
+  outline: 1px solid rgba(57, 44, 32, 0.24);
+  outline-offset: -14px;
+}
+
+.hand {
+  margin: 0;
+  font-family: var(--folio-ink), "Segoe Print", cursive;
+  font-size: clamp(1.25rem, 2.22vw, 2rem);
+  line-height: 1.28;
+  white-space: pre-line;
+}
+
+.sheet .primary {
+  width: min(349px, 100%);
+  margin: 1.6rem 0 0 auto;
+  color: var(--ivory);
+  background: var(--dark);
+}
+
+.sheet .primary:hover,
+.sheet .primary:focus-visible {
+  color: var(--dark);
+  background: var(--gold);
+}
+
+@media (max-width: 900px) {
+  .letterTo,
+  .runLetter > .brand {
+    display: none;
+  }
+  .sheet {
+    top: 1.25rem;
+    max-height: calc(100% - 2.5rem);
+    padding: 28px 26px 22px;
+  }
+}
+
+/* The hymn. */
+.born,
+.dedication {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  margin: 0;
+  text-align: center;
+  text-shadow: 0 1px 5px rgba(0, 6, 12, 0.75);
+}
+
+.born {
+  bottom: 28%;
+  font-size: clamp(1.4rem, 2.36vw, 2.12rem);
+  line-height: 1.27;
+}
+
+.dedication {
+  top: 74%;
+  font-size: clamp(1.15rem, 2.08vw, 1.88rem);
+}
+
+.progress {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 1.6px;
+  background: var(--gold);
+}
+
+.hymnName {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font-size: clamp(1.25rem, 2.08vw, 1.88rem);
+}
+
+.hymnScreen .skip {
+  position: relative;
+  z-index: 1;
+  min-height: 42px;
+}
+
+.fade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+}
+
+@media (max-width: 700px) {
+  .hymnName {
+    position: static;
+    text-align: left;
+    font-size: 1.1rem;
+  }
+}
+
+/* Lost: the letter still in the pocket. */
+.art {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: clamp(2rem, 20vh, 162px) 1.5rem 3rem clamp(1.5rem, 7.8vw, 112px);
+  color: var(--ivory);
+  font-family: var(--book);
+  background:
+    linear-gradient(rgba(7, 17, 27, 0.72), rgba(7, 17, 27, 0.72)),
+    url(/titanic/art/atlantic.webp) center / cover no-repeat #02060b;
+}
+
+.lost .choices {
+  margin-top: 2.3rem;
+}
+
+/* The lab (home): six notes to play. */
+.lab {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: clamp(1.5rem, 10vh, 84px) 1.5rem 2.5rem clamp(1.25rem, 6.4vw, 92px);
+  color: var(--ivory);
+  font-family: var(--book);
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(134, 214, 229, 0.05), rgba(7, 17, 27, 0) 60%),
+    var(--dark);
+}
+
+.lab .headline {
+  margin: 2.4rem 0 0.6rem;
+  font-size: clamp(2.8rem, 5.97vw, 5.4rem);
+}
+
+.summary {
+  margin: 1.1rem 0 0;
+  font-family: var(--radio);
+  font-weight: 500;
+  font-size: clamp(1rem, 1.46vw, 1.32rem);
+  white-space: pre-wrap;
+}
+
+.waves {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 193px));
+  gap: 7px;
+  margin-top: 2rem;
+}
+
+.wave {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0.6rem 0 0.4rem;
+  color: color-mix(in srgb, var(--blue) calc(var(--hit) * 100%), var(--mist));
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.wave.sixth {
+  color: color-mix(in srgb, var(--blue) calc(var(--hit) * 100%), var(--gold));
+}
+
+.wave:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.strokes {
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 130px;
+  opacity: calc(0.46 + var(--strength) * 0.41);
+}
+
+.strokes i {
+  display: block;
+  width: 1.5px;
+  background: currentColor;
+}
+
+.wave .caps {
+  margin-top: 1rem;
+  color: inherit;
+  opacity: min(1, var(--strength));
+}
+
+.labTip,
+.labLine {
+  margin: 1.4rem 0 0;
+  min-height: 2rem;
+  font-family: var(--radio);
+  font-weight: 500;
+  font-size: clamp(1.1rem, 1.67vw, 1.5rem);
+}
+
+.labTip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 4rem;
+  white-space: pre;
+  color: var(--gold);
+}
+
+.reply {
+  color: var(--blue);
+}
+
+.lab .choices {
+  margin-top: 1.8rem;
+  width: min(19.3rem, 100%);
+}
+
+@media (max-width: 700px) {
+  .waves {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .strokes {
+    gap: 1px;
+    height: 96px;
+  }
+  .strokes i {
+    width: 1px;
+  }
+  .labTip {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marker.big::after {
+    animation: none;
+  }
 }

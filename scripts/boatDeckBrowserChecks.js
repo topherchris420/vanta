@@ -11,7 +11,10 @@
 //
 // For a desktop and a phone viewport it opens the deck, walks, and takes
 // pictures from set places once the probes and the exposure have had frames
-// to settle. It writes PNGs and summary.json to the out directory.
+// to settle. Then it plays the crossing (/boat-deck?run): the brief, the
+// deck with its clock, the valve held shut, the lost card and a rewind, the
+// letter, the hymn and the lab's 1-6-1-2. It writes PNGs and summary.json
+// to the out directory. BOAT_DECK_ONLY=walk or =run checks one of the two.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -24,6 +27,9 @@ fs.mkdirSync(out, { recursive: true });
 // Frames each view is given before its picture: enough for the probe volume
 // (every probe each frame in checks), the exposure and the anti-aliasing.
 const FRAMES = Number(process.env.BOAT_DECK_FRAMES || 6);
+const ONLY = process.env.BOAT_DECK_ONLY || "";
+// How long any one wait may last (a software GPU draws a frame in seconds).
+const WAIT = Number(process.env.BOAT_DECK_WAIT || 600000);
 
 const VIEWS = [
   { name: "port-boats", x: 2.3, z: -58, yaw: 0, pitch: 0.02 },
@@ -40,7 +46,7 @@ const VIEWPORTS = [
   { name: "phone", viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, views: VIEWS.slice(0, 2) },
 ];
 
-const until = async (check, what, timeout = 600000) => {
+const until = async (check, what, timeout = WAIT) => {
   const end = Date.now() + timeout;
   for (;;) {
     if (await check()) return;
@@ -70,6 +76,149 @@ const brightness = (page) =>
     return { mean: sum / (data.length / 4), brightShare: bright / (data.length / 4), width: canvas.width, height: canvas.height };
   });
 
+// The crossing, from the brief to the lab. Each step waits for what the
+// page shows, so a missing screen fails here with what was awaited.
+async function crossing(browser) {
+  const result = { pictures: {}, steps: [] };
+  const note = (step, detail = "") => {
+    result.steps.push(step);
+    console.log(`run: ${step}`, detail);
+  };
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+  const page = await context.newPage();
+  page.setDefaultTimeout(WAIT);
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  await page.addInitScript(() => {
+    window.__obscuraReadback = true;
+  });
+  const hud = () => page.evaluate(() => window.__boatDeck?.hud ?? null);
+  const phase = async () => (await hud())?.phase ?? null;
+  const reach = (wanted) => until(async () => (await phase()) === wanted, `the ${wanted}`);
+  const picture = async (name) => {
+    await framesPass(page, FRAMES);
+    const file = path.join(out, `${name}.png`);
+    await page.screenshot({ path: file });
+    await page.screenshot({ path: file.replace(/\.png$/, ".jpg"), type: "jpeg", quality: 82 });
+    result.pictures[name] = { file: path.basename(file), ...(await brightness(page)) };
+    console.log(`run: picture ${name}`, JSON.stringify(result.pictures[name]));
+  };
+  const deck = "[data-deck]";
+  // A screen of the page as it stands (the letter, the lost card, the lab).
+  const shot = async (name) => {
+    await page.screenshot({ path: path.join(out, `${name}.png`) });
+    await page.screenshot({ path: path.join(out, `${name}.jpg`), type: "jpeg", quality: 82 });
+    result.pictures[name] = { file: `${name}.png` };
+  };
+  // A software GPU draws a frame in seconds while the crossing's clocks run
+  // in real time: the clock is held for pictures and let go to play.
+  const hold = (phase, time = 0) => page.evaluate(([p, t]) => window.__boatDeck.skipTo(p, t, { hold: true }), [phase, time]);
+  const release = (phase, time = 0) => page.evaluate(([p, t]) => window.__boatDeck.skipTo(p, t), [phase, time]);
+
+  await page.goto(`${base}/boat-deck?run`, { waitUntil: "load" });
+  await reach("brief");
+  await hold("brief", 1.5);
+  await page.getByText("TEMPORAL LINK").waitFor();
+  await page.getByText("15 April").waitFor();
+  result.mode = await page.evaluate(() => window.__boatDeck.mode);
+  note("brief", result.mode);
+  await release("brief", 1.5);
+  await page.getByRole("button", { name: /Skip/ }).click();
+  await reach("run");
+  const clock = page.locator('[data-hud="clock"]');
+  await clock.waitFor();
+  assert.match(await clock.textContent(), /^\d\d:\d\d$/, "the run shows its clock");
+  note("run", await clock.textContent());
+  await hold("run");
+  await picture("run-start");
+
+  // The steam across the deck, then the wheel held until the valve is shut.
+  await page.evaluate(() => window.__boatDeck.teleport({ x: 2.9, z: -23.6, yaw: -0.12, pitch: -0.04 }));
+  await picture("run-steam");
+  await page.evaluate(() => window.__boatDeck.teleport({ x: 3.3, z: -26.4, yaw: -0.4, pitch: -0.1 }));
+  await page.getByText("Turn the red valve").waitFor();
+  await release("run", 8);
+  await page.focus(deck);
+  await page.keyboard.down("KeyE");
+  await until(async () => (await hud()).pressure >= 0.999, "the valve to shut");
+  await page.keyboard.up("KeyE");
+  await hold("run", 8);
+  note("valve", "pressure 1");
+
+  // The deck beyond the steam: the falls, the passenger at the line and the
+  // gate's people.
+  await page.evaluate(() => window.__boatDeck.teleport({ x: 3.4, z: -40.5, yaw: -0.05, pitch: -0.02 }));
+  await picture("run-crowd");
+
+  // Lost, and rewound: the run starts over, its clock full and the steam on.
+  await page.evaluate(() => window.__boatDeck.skipTo("lost"));
+  await page.getByText("The hymn has begun.").waitFor();
+  await shot("lost");
+  note("lost");
+  await page.getByRole("button", { name: "REWIND THE CROSSING" }).click();
+  await reach("brief");
+  const rewound = await hud();
+  assert.equal(rewound.left, rewound.total, "rewinding fills the clock");
+  assert.equal(rewound.pressure, 0, "rewinding opens the steam again");
+  note("rewound", JSON.stringify({ left: rewound.left, pressure: rewound.pressure }));
+
+  // The letter, the hymn, and Return to lab.
+  await page.evaluate(() => window.__boatDeck.skipTo("letter"));
+  await page.getByRole("button", { name: "HEAR THE HYMN" }).waitFor();
+  await shot("letter");
+  await page.getByRole("button", { name: "HEAR THE HYMN" }).click();
+  await reach("quiet");
+  await page.evaluate(() => window.__boatDeck.skipTo("hymn", 30));
+  await page.getByText("Johnann Law Hume Costin was born").waitFor();
+  await shot("hymn");
+  note("hymn");
+  await page.getByRole("button", { name: "Return to lab" }).click();
+  await reach("return");
+  await page.getByText("One more note.").waitFor();
+  await until(async () => (await hud()).subtitle === null, "the return's words to end");
+  await page.focus(deck);
+  for (const key of ["Digit1", "Digit6", "Digit1", "Digit2"]) await page.keyboard.press(key);
+  await page.getByText("A reply from the deck").waitFor();
+  note("lab", "1-6-1-2 answered");
+  await shot("lab");
+  await page.getByRole("button", { name: "PLAY AGAIN" }).click();
+  await reach("brief");
+  const again = await hud();
+  assert.equal(again.left, again.total, "playing again fills the clock");
+  note("again");
+  result.errors = errors;
+  await context.close();
+
+  // On a phone: the brief's Skip by touch, and the deck's touch buttons.
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const touch = await phone.newPage();
+  touch.setDefaultTimeout(WAIT);
+  const touchErrors = [];
+  touch.on("pageerror", (error) => touchErrors.push(error.message));
+  touch.on("console", (message) => {
+    if (message.type() === "error") touchErrors.push(message.text());
+  });
+  await touch.addInitScript(() => {
+    window.__obscuraReadback = true;
+  });
+  await touch.goto(`${base}/boat-deck?run`, { waitUntil: "load" });
+  await until(() => touch.evaluate(() => window.__boatDeck?.hud?.phase === "brief"), "the phone's brief");
+  await touch.evaluate(() => window.__boatDeck.skipTo("brief", 1.5));
+  await touch.getByRole("button", { name: /Skip/ }).tap();
+  await until(() => touch.evaluate(() => window.__boatDeck.hud.phase === "run"), "the phone's run");
+  for (const name of ["USE", "Brace", "Run", "Find"]) await touch.getByRole("button", { name, exact: true }).waitFor();
+  await touch.evaluate(() => window.__boatDeck.skipTo("run", 0, { hold: true }));
+  await framesPass(touch, 3);
+  await touch.screenshot({ path: path.join(out, "phone-run.png") });
+  result.phone = { errors: touchErrors };
+  note("phone", "touch buttons shown");
+  await phone.close();
+  return result;
+}
+
 async function run() {
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH || undefined,
@@ -77,7 +226,7 @@ async function run() {
   });
   const summary = { base, frames: FRAMES, viewports: {} };
   try {
-    for (const setup of VIEWPORTS) {
+    for (const setup of ONLY === "run" ? [] : VIEWPORTS) {
       const context = await browser.newContext({ viewport: setup.viewport, deviceScaleFactor: setup.deviceScaleFactor, isMobile: setup.isMobile, hasTouch: setup.hasTouch });
       const page = await context.newPage();
       page.setDefaultTimeout(600000);
@@ -127,17 +276,21 @@ async function run() {
     }
 
     // The WebGL stand-in, for browsers without WebGPU.
-    const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
-    const page = await context.newPage();
-    const errors = [];
-    page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto(`${base}/boat-deck?aboard&engine=webgl`, { waitUntil: "load" });
-    await until(() => page.evaluate(() => Boolean(window.__boatDeck)), "the WebGL deck to load");
-    await framesPass(page, 20);
-    await page.screenshot({ path: path.join(out, "desktop-webgl.png") });
-    await page.screenshot({ path: path.join(out, "desktop-webgl.jpg"), type: "jpeg", quality: 82 });
-    summary.webgl = { mode: await page.evaluate(() => window.__boatDeck.mode), timings: await page.evaluate(() => window.__boatDeck.timings()), errors };
-    await context.close();
+    if (ONLY !== "run") {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+      const page = await context.newPage();
+      const errors = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      await page.goto(`${base}/boat-deck?aboard&engine=webgl`, { waitUntil: "load" });
+      await until(() => page.evaluate(() => Boolean(window.__boatDeck)), "the WebGL deck to load");
+      await framesPass(page, 20);
+      await page.screenshot({ path: path.join(out, "desktop-webgl.png") });
+      await page.screenshot({ path: path.join(out, "desktop-webgl.jpg"), type: "jpeg", quality: 82 });
+      summary.webgl = { mode: await page.evaluate(() => window.__boatDeck.mode), timings: await page.evaluate(() => window.__boatDeck.timings()), errors };
+      await context.close();
+    }
+
+    if (ONLY !== "walk") summary.run = await crossing(browser);
   } finally {
     await browser.close();
     fs.writeFileSync(path.join(out, "summary.json"), JSON.stringify(summary, null, 2));
@@ -149,7 +302,14 @@ async function run() {
     assert.ok(result.walkedMetres > 0.3, `${name}: walking moves the eye (${result.walkedMetres} m)`);
     assert.ok(result.views["port-boats"].mean > 3, `${name}: the deck is lit`);
   }
-  assert.equal(summary.webgl.mode, "webgl");
+  if (ONLY !== "run") assert.equal(summary.webgl.mode, "webgl");
+  if (ONLY !== "walk") {
+    const { run } = summary;
+    assert.equal(run.mode, "obscura", "the crossing is drawn by Obscura");
+    assert.deepEqual(run.errors, [], "the crossing raised no errors");
+    assert.deepEqual(run.phone.errors, [], "the crossing on a phone raised no errors");
+    assert.ok(run.pictures["run-start"].mean > 3, "the deck is lit at the start of the run");
+  }
   console.log("Boat deck checks passed.");
 }
 
