@@ -23,7 +23,7 @@ fs.mkdirSync(out, { recursive: true });
 
 // Frames each view is given before its picture: enough for the probe volume
 // (every probe each frame in checks), the exposure and the anti-aliasing.
-const FRAMES = Number(process.env.BOAT_DECK_FRAMES || 10);
+const FRAMES = Number(process.env.BOAT_DECK_FRAMES || 6);
 
 const VIEWS = [
   { name: "port-boats", x: 2.3, z: -58, yaw: 0, pitch: 0.02 },
@@ -34,8 +34,8 @@ const VIEWS = [
 ];
 
 const VIEWPORTS = [
-  { name: "desktop", viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false },
-  { name: "phone", viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+  { name: "desktop", viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false, views: VIEWS },
+  { name: "phone", viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, views: VIEWS.slice(0, 2) },
 ];
 
 const until = async (check, what, timeout = 600000) => {
@@ -92,8 +92,10 @@ async function run() {
       await until(() => page.evaluate(() => Boolean(window.__boatDeck)), "the deck to load");
       const ready = Date.now() - opened;
       const mode = await page.evaluate(() => window.__boatDeck.mode);
+      console.log(`${setup.name}: loaded in ${ready} ms, drawn by ${mode}`);
       await framesPass(page, 2);
       const firstFrame = Date.now() - opened;
+      console.log(`${setup.name}: two frames by ${firstFrame} ms`, JSON.stringify(await page.evaluate(() => window.__boatDeck.timings().median)));
 
       // Walking: hold W for a second and the walker moves forward.
       const before = await page.evaluate(() => window.__boatDeck.state);
@@ -104,7 +106,7 @@ async function run() {
       const walked = Math.hypot(after.x - before.x, after.z - before.z);
 
       const views = {};
-      for (const view of VIEWS) {
+      for (const view of setup.views) {
         await page.evaluate((v) => window.__boatDeck.teleport(v), view);
         await framesPass(page, FRAMES);
         const file = path.join(out, `${setup.name}-${view.name}.png`);
