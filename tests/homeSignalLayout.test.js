@@ -138,6 +138,9 @@ test(
     // slider moves between the two, and both ways in are plain links.
     const studioWindow = html.match(/<section[^>]*aria-labelledby="studio-window-title"[\s\S]*?<\/section>/)?.[0] ?? "";
     assert.match(studioWindow, /<h2[^>]*>Deus sive Natura<\/h2>/);
+    for (const light of ["day", "night"]) {
+      assert.ok(studioWindow.includes(`srcSet="/studio/window-${light}-960.webp 960w, /studio/window-${light}.webp 1600w"`));
+    }
     assert.match(studioWindow, /<input[^>]*type="range"[^>]*aria-label="[^"]+"/);
     assert.match(studioWindow, /<a[^>]*href="\/studio"/);
     assert.match(studioWindow, /<a[^>]*href="\/studio\?tier=ultra"/);
