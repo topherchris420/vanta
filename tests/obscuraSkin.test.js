@@ -54,3 +54,28 @@ test("only skin materials are shaded as skin; unlit stays unlit", () => {
   assert.equal(skin.shadingModel({ userData: {} }), 0);
   assert.equal(skin.shadingModel({}), 0);
 });
+
+test("the lighting pass lights every shading model but unlit, and gives skin its own diffuse", () => {
+  const lighting = require("../lib/obscura/shaders/lighting");
+  assert.doesNotMatch(lighting.code, /emissive\.a < 0\.5/, "skin (2) must not fall into the unlit path");
+  assert.match(lighting.code, /shading != 1u/);
+  assert.match(lighting.code, /textureStore\(skinOut/);
+});
+
+test("skin's diffuse is blurred by the measured kernel, then put back over the lit picture", () => {
+  const program = require("../lib/obscura/shaders/skin");
+  const [blur, composite] = program.programs;
+  assert.deepEqual(blur.entryPoints, [{ stage: "compute", name: "cs_blur" }]);
+  assert.deepEqual(composite.entryPoints.map((e) => e.name), ["vs_main", "fs_composite"]);
+  const kernel = skin.skinKernel();
+  assert.equal(program.TAPS, kernel.length / 4);
+  // The kernel's centre tap, red weight, is in the shader as a constant.
+  const centre = (kernel.length / 4 - 1) / 2;
+  assert.ok(blur.code.includes(kernel[centre * 4 + 1].toFixed(6)));
+});
+
+test("a material marked as skin is written as shading model 2", () => {
+  const fs = require("node:fs");
+  const source = fs.readFileSync(require.resolve("../lib/obscura/resources.js"), "utf8");
+  assert.match(source, /words\[o \+ 37\] = shadingModel\(material\)/);
+});
