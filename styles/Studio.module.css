@@ -1037,6 +1037,81 @@
   color: var(--amber);
 }
 
+/* --------------------------------------------------------- hand camera */
+
+.handCamera {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0.9rem var(--hud-pad) max(1rem, env(safe-area-inset-bottom));
+  background: linear-gradient(0deg, #050806f2 55%, #050806b8 82%, transparent);
+  pointer-events: auto;
+}
+
+.handCameraFilm {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.86rem;
+  color: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+.handCameraFilm progress {
+  flex: 1;
+  height: 2px;
+  appearance: none;
+  border: 0;
+  background: #f2fbf72e;
+}
+.handCameraFilm progress::-webkit-progress-bar { background: #f2fbf72e; }
+.handCameraFilm progress::-webkit-progress-value { background: var(--amber); }
+.handCameraFilm progress::-moz-progress-bar { background: var(--amber); }
+
+.handCameraDials {
+  display: grid;
+  grid-template-columns: 7rem 9rem minmax(8rem, 1fr) minmax(8rem, 1fr) auto;
+  align-items: end;
+  gap: 0.8rem 1.6rem;
+}
+.handCameraDials label { display: grid; gap: 0.35rem; font-size: 0.86rem; color: var(--muted-bright); }
+.handCameraDials label > span { display: flex; justify-content: space-between; gap: 0.6rem; }
+.handCameraDials label[data-off="true"] { opacity: 0.5; }
+.handCameraDials output { color: var(--paper); font-variant-numeric: tabular-nums; }
+.handCameraDials select {
+  min-height: 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--paper);
+  font: inherit;
+  padding: 0 0.6rem;
+}
+.handCameraDials input[type="range"] { width: 100%; min-height: 2.75rem; margin: 0; accent-color: var(--amber); }
+.handCameraActions { display: flex; gap: 0.6rem; }
+.handCameraActions .primary { min-height: 2.75rem; white-space: nowrap; }
+.handCameraActions .hudButton { white-space: nowrap; }
+.handCameraHint { margin: 0.7rem 0 0; font-size: 0.86rem; color: var(--muted-bright); }
+
+@media (max-width: 1080px) {
+  .handCameraDials { grid-template-columns: 1fr 1fr; }
+  .handCameraActions { grid-column: 1 / -1; }
+  .handCameraActions > * { flex: 1; padding-inline: 0.6rem; }
+}
+
+.introUltra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.9rem;
+  margin: 0.4rem 0 0;
+  font-size: 0.86rem;
+  color: #e4dbcb;
+}
+
+@media (max-width: 760px) {
+  .hudControls .hudButton[data-optional] { display: none; }
+}
+
 /* ------------------------------------------------------------------ map */
 
 .map {

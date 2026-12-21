@@ -10,9 +10,9 @@ import Intervals from "../components/Intervals";
 import Navbar from "../components/Navbar";
 import PortfolioFinder from "../components/PortfolioFinder";
 import ProjectChannel from "../components/ProjectChannel";
-import Reveal from "../components/Reveal";
 import ScrollProgress from "../components/ScrollProgress";
 import ScrollToTop from "../components/ScrollToTop";
+import StudioWindow from "../components/StudioWindow";
 import SignalConsole from "../components/SignalConsole";
 import useSignalAudio from "../hooks/useSignalAudio";
 import signalExperience from "../lib/signalExperience";
@@ -353,7 +353,7 @@ export default function Home() {
         >
           <div className={styles.heroHead}>
             <p className={styles.instrumentLabel}>
-              Christopher Woodyard / captain of my soul
+              Christopher Woodyard, captain of my soul
             </p>
             <h1 id="signal-title" className={styles.signalTitle}>
               <span>Five notes.</span> <span>One chord.</span>
@@ -363,10 +363,10 @@ export default function Home() {
             <p className={styles.heroLead}>I make strange things and test whether they work.</p>
             <div className={styles.heroActions}>
               <a href="/studio" className={styles.signalPrimary}>
-                Visit the 3D studio <span aria-hidden="true">↗</span>
+                Visit the 3D studio
               </a>
               <a href="#work" className={styles.heroQuiet}>
-                Browse the work <span aria-hidden="true">↓</span>
+                Browse the work
               </a>
             </div>
             <div className={styles.heroListen}>
@@ -416,7 +416,7 @@ export default function Home() {
               />
             </ErrorBoundary>
           </ChimeStage>
-          <a className={styles.editionCue} href="#practice">Scroll to tune <span aria-hidden="true">↓</span></a>
+          <a className={styles.editionCue} href="#practice">Scroll to tune</a>
         </section>
 
         <FrequencyRail
@@ -426,14 +426,12 @@ export default function Home() {
           onPreview={setPreviewChannelId}
           onPreviewEnd={endChannelPreview}
         />
+        <StudioWindow />
         <section id="practice" className={styles.editionPractice} aria-label="About Christopher Woodyard">
-          <a href="/studio" className={styles.studioPostcard}>
-            <span className={styles.studioPostcardStill} aria-hidden="true" />
-            <span className={styles.studioPostcardLabel}>
-              <span>Inside the studio</span>
-              <strong>Deus sive Natura</strong>
-            </span>
-          </a>
+          <div className={styles.practiceAsk}>
+            <p>The medium changes. The question usually doesn&rsquo;t:</p>
+            <p className={styles.signalQuestion}>What happens if we actually try it?</p>
+          </div>
           <div className={styles.heroAbout}>
             <div className={styles.signalSummary}>
               <p>
@@ -445,15 +443,11 @@ export default function Home() {
                 And when code isn&rsquo;t the right medium, I write poems,
                 paint, and make music as Indigo People.
               </p>
-              <p>The medium changes. The question usually doesn&rsquo;t:</p>
-              <p className={styles.signalQuestion}>
-                What happens if we actually try it?
-              </p>
             </div>
             <p className={styles.nowSignal}>
               <span className={styles.nowLabel}>Now</span>
               <a href={`#work-${nowWork.id}`}>{now.text}</a>
-              <a href="#lab-dispatch">See what’s new <span aria-hidden="true">↓</span></a>
+              <a href="#lab-dispatch">See what’s new</a>
             </p>
             <nav
               className={styles.identityLinks}
@@ -492,13 +486,12 @@ export default function Home() {
           <div className={styles.workIndex}>
             <div className={styles.workIndexLead}>
             <div className={styles.workIndexIntro}>
-              <p className={styles.instrumentLabel}>Selected work / 01—05</p>
               <h2>Begin anywhere.</h2>
               <p>
                 Choose a channel to explore it, or go straight to a piece by name.
               </p>
               <a className={styles.experimentJump} href="#experiments">
-                Try a live experiment <span aria-hidden="true">↓</span>
+                Try a live experiment
               </a>
             </div>
             <nav className={styles.workIndexLinks} aria-label="Choose an instrument">
@@ -529,7 +522,6 @@ export default function Home() {
             </div>
             <section id="lab-dispatch" aria-labelledby="lab-dispatch-title" className={`${styles.experimentShelf} ${styles.dispatchShelf}`}>
               <div>
-                <p className={styles.instrumentLabel}>Recent work</p>
                 <h3 id="lab-dispatch-title">From the lab bench.</h3>
               </div>
               <nav aria-label="Recent work and demos">
@@ -537,14 +529,12 @@ export default function Home() {
                   <a key={href} href={href}>
                     <strong>{title}</strong>
                     <span>{note}</span>
-                    <span aria-hidden="true">↗︎</span>
                   </a>
                 ))}
               </nav>
             </section>
             <div id="experiments" className={`${styles.experimentShelf} ${styles.experimentSeries}`}>
               <div>
-                <p className={styles.instrumentLabel}>Open experiments</p>
                 <h3>Try it yourself.</h3>
               </div>
               <nav aria-label="Interactive experiments">
@@ -556,11 +546,9 @@ export default function Home() {
                     </i>
                     <strong>{title}</strong>
                     <span>{action}</span>
-                    <span aria-hidden="true">↗︎</span>
                   </a>
                 ))}
                 <p className={styles.seriesLoop}>
-                  <strong>{String(shelf.experiments.length).padStart(2, "0")} → 01</strong>
                   Each plate starts silent and ends by handing you the next.
                   The last one leads back to the first.
                 </p>
@@ -601,33 +589,30 @@ export default function Home() {
           data-signal-channel="rest"
         >
           <div className={styles.gatewayIntro}>
-            <p className={styles.instrumentLabel}>Underneath / Research atlas</p>
             <h2 id="research-gateway-title">What the work stands on.</h2>
             <p>The papers and sources the work keeps returning to, his own
               preprints beside other people&rsquo;s. Every stated link says why
               it is there.</p>
-            <a href="/research" className={styles.signalPrimary}>Enter the research atlas <span aria-hidden="true">→</span></a>
+            <a href="/research" className={styles.signalPrimary}>Enter the research atlas</a>
           </div>
           <div className={styles.gatewayIndex}>
-            <div className={styles.gatewayStats}><span><strong>{curatedKnowledge.documents.length}</strong> indexed records</span><span><strong>{String(disciplineCount).padStart(2, "0")}</strong> disciplines</span></div>
+            <div className={styles.gatewayStats}><span><strong>{curatedKnowledge.documents.length}</strong> indexed records</span><span><strong>{disciplineCount}</strong> disciplines</span></div>
             <nav aria-label="Research starting points">
-              <a href="/research?q=Dynamic+Location+Theory"><span>01 / Location</span><strong>A theory, and the clocks that bound it</strong><span aria-hidden="true">→</span></a>
-              <a href="/research?q=DRR-WR-001"><span>02 / Rhythm &amp; lag</span><strong>Which sensor moved first?</strong><span aria-hidden="true">→</span></a>
-              <a href="/research?q=Oversight"><span>03 / Oversight</span><strong>Who checks the record</strong><span aria-hidden="true">→</span></a>
+              <a href="/research?q=Dynamic+Location+Theory"><strong>A theory, and the clocks that bound it</strong><span>Location</span></a>
+              <a href="/research?q=DRR-WR-001"><strong>Which sensor moved first?</strong><span>Rhythm and lag</span></a>
+              <a href="/research?q=Oversight"><strong>Who checks the record</strong><span>Oversight</span></a>
             </nav>
             <p>A local catalog for discovery, not verification. Follow the original source before citing.</p>
           </div>
         </section>
 
-        <Reveal
-          as="footer"
+        <footer
           id="contact"
           className={styles.signalFooter}
           aria-label="Contact"
           data-signal-channel={CODA_ID}
           style={{ "--title-em": measureHeadlineEm(collaborationHeadline) }}
         >
-          <p className={styles.instrumentLabel}>Coda / Channel open</p>
           <h2>{collaborationHeadline}</h2>
           <a
             href={`mailto:${person.email}`}
@@ -661,7 +646,7 @@ export default function Home() {
               Vers3Dynamics, the open lab.
             </p>
           </div>
-        </Reveal>
+        </footer>
       </main>
 
       <ScrollToTop />

@@ -147,7 +147,7 @@ export default function ChannelArtifact({
             <p>{artifact.text}</p>
             <footer>
               <a href={artifact.href} target="_blank" rel="noopener noreferrer">
-                {artifact.source} <span aria-hidden="true">↗</span>
+                {artifact.source}
               </a>
             </footer>
           </blockquote>

@@ -117,8 +117,10 @@ test("the grain's well shrinks with the gain and has a floor", () => {
 
 test("the output shader reads the camera uniform", () => {
   const output = require("../lib/obscura/shaders/output");
-  assert.ok(output.bindings.some(([group, binding]) => group === 1 && binding === 4));
-  assert.match(output.code, /@group\(1\) @binding\(4\) var<uniform> camera: Camera;/);
+  assert.ok(output.bindings.some(([group, binding]) => group === 1 && binding === 6));
+  assert.match(output.code, /@group\(1\) @binding\(6\) var<uniform> camera: Camera;/);
+  // Beside the local tone and balance the engine works out for itself.
+  assert.match(output.code, /@group\(1\) @binding\(5\) var<uniform> develop: Develop;/);
 });
 
 test("the output shader's AgX is film.js's AgX", () => {

@@ -107,7 +107,9 @@ const capture = (page) =>
     // 3. Ultra itself: it starts, the visitor walks, picks and turns the
     //    lights down, and a frame is saved.
     const { page, errors } = await open(browser, () => {
-      window.__obscuraReadback = true;
+      // Two samples a pixel: enough to see the long exposure open, develop
+      // and finish on a software GPU.
+      window.__obscuraReadback = { filmSamples: 2 };
       // Keep each WebGPU device the page is given, so the check can lose
       // Ultra's mid-walk.
       window.__gpuDevices = [];
@@ -246,6 +248,43 @@ const capture = (page) =>
       await page.evaluate(() => window.__vantaStudio.setExposureCompensation(0));
       await exposureSettles("at the metered exposure again");
       console.log(`ok lighting controls: direct only ${lit.metered.toFixed(1)} -> ${direct.metered.toFixed(1)} nits; +1 EV takes EV100 ${bounced.ev.toFixed(2)} -> ${brighter.ev.toFixed(2)}`);
+    }
+
+    // The hand camera: a longer lens narrows the view, an open aperture
+    //    develops a long exposure focused where the visitor clicks, and the
+    //    photograph is a PNG. Putting it away gives the walking view back.
+    {
+      const fov = () => page.evaluate(() => window.__vantaStudio.debug().camera.fov);
+      const walking = await fov();
+      await page.keyboard.press("c");
+      const camera = page.getByRole("region", { name: "Camera" });
+      await camera.getByLabel("Lens").selectOption("85");
+      await camera.getByLabel("Aperture").selectOption("1.4");
+      await until(async () => (await fov()) < 20, "the 85 mm lens narrows the view");
+      const focus = camera.getByLabel(/^Focus/);
+      const from = await focus.inputValue();
+      await page.mouse.click(640, 300);
+      await until(async () => (await focus.inputValue()) !== from, "a click focuses");
+      await until(
+        () => page.evaluate(() => {
+          const film = window.__vantaStudio.getExposureProgress();
+          return Boolean(film?.of) && film.samples >= film.of;
+        }),
+        "the exposure develops",
+        600000,
+      );
+      await camera.getByText("Developed", { exact: true }).waitFor();
+      const [download] = await Promise.all([
+        page.waitForEvent("download"),
+        camera.getByRole("button", { name: "Save photograph" }).click(),
+      ]);
+      assert.equal(download.suggestedFilename(), "vanta-studio.png");
+      const saved = fs.readFileSync(await download.path());
+      assert.equal(saved.subarray(1, 4).toString(), "PNG");
+      await page.keyboard.press("Escape");
+      await camera.waitFor({ state: "detached" });
+      await until(async () => Math.abs((await fov()) - walking) < 0.5, "the walking view comes back");
+      console.log(`ok camera: 85 mm at f/1.4, focused by a click, developed and saved (${Math.round(saved.length / 1024)} KB)`);
     }
 
     const day = await capture(page);

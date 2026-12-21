@@ -428,15 +428,20 @@ and stays high dynamic range until the last step. The bounced light is computed 
 you walk, not baked. The rooms, instruments, tour, map, computer and archive work as
 they do on High.
 
-![The Hall and the Library by day and after dark, on High (left) and Ultra (right).](screenshots/studio/ultra-comparison.jpg)
+| Afternoon, long exposure | After dark, long exposure |
+| --- | --- |
+| ![The Hall in the afternoon, with sunlight crossing the oak floor](../public/studio/window-day.webp) | ![The Hall after dark, lit by its lamps and screens](../public/studio/window-night.webp) |
 
-- **Choosing it.** Graphics under Help offers "Ultra (live light, WebGPU)" only when
+An earlier comparison shows [High beside the first version of Ultra](screenshots/studio/ultra-comparison.jpg).
+
+- **Choosing it.** The opening screen has a **Turn on Ultra lighting** button, and Graphics under Help offers "Ultra (live light, WebGPU)" only when
   the browser hands out a WebGPU adapter, and `/studio?tier=ultra` asks for it from the
   address. The studio never picks Ultra by itself. The WebGL room stays on screen while
   Obscura starts (pipelines, the ray hierarchy, the first pass over the probes), then
   the canvases swap. A failed start, a lost device or a validation error during startup
-  drops the studio to High and announces it. The frame governor steps down from Ultra
-  to High as it does from any tier. Obscura is a separate download, fetched only when
+  drops the studio to High and announces it. When frames run slow, the frame governor
+  first lowers the resolution Ultra draws at (to 85%, 70%, then 60%), and only then
+  steps down to High. Obscura is a separate download, fetched only when
   Ultra is chosen.
 - **What gives way.** On Ultra the WebGL post chain, the traced transport volume and
   local visibility maps, the baked room reflections and atlases, the hand-tuned window
@@ -449,7 +454,7 @@ they do on High.
   | Light | Level |
   | --- | --- |
   | Sun at 8.44° | about 40,000 lux, from a clear atmosphere's air mass (Kasten–Young, turbidity 3), coloured by the same transmittance |
-  | Lake panorama | 4,000 nits per unit of its linear colour by day; 2 after dark |
+  | Lake panorama | 4,000 nits per unit of its linear colour by day; 12 after dark |
   | Moon | 1.5 lux, bluish |
   | Lamps | three.js intensity × 40 cd (points) or × 60 cd (spots): the desk lamp near 50 cd, the gallery spots near 1,000 cd |
   | Bulbs, shades, the softbox face | 900 nits per unit of their colour |
@@ -460,7 +465,7 @@ they do on High.
   brightest 4% left out, sets where the eye adapts: three stops a second toward a
   brighter scene, about one toward a darker one. As on the other tiers, the eye adapts
   only partly around a held level, and after dark it is held back further, so night
-  stays a night.
+  stays a night. Ultra keeps 30% of that hold, because its lamps light the room.
 - **The frame.** The engine draws a G-buffer and lights it once per pixel. The sun's
   shadow is a 4096 × 2048 map, softened by the sun's own size: the penumbra widens
   with the distance to the blocker. Every studio lamp is computed analytically per
@@ -482,6 +487,28 @@ they do on High.
   for a few passes, then settle again. Glowing surfaces (lamp shades, screens, the softbox)
   are re-read every frame, so a lamp that dims takes its glow out of the traced scene
   too. Chrisw is in the traced shadows as a set of capsules.
+- **Bounced light at each pixel.** Probes half a metre apart are too coarse for the
+  shade under a table. So each half-resolution pixel also sends one ray a frame over its
+  own surface and shades what it lands on. Few rays find the sunlit patch that lights a
+  room, so pixels share the good ones: each keeps its best path in a reservoir and weighs
+  its neighbours' paths too, checking with a second ray that the light can reach it
+  (ReSTIR GI, Ouyang et al. 2021). The result is averaged over frames and smoothed by a
+  filter that stops at edges (five à-trous passes). The filter allows for shared paths
+  not being independent samples. Without that allowance it mistakes noise for detail and
+  leaves blotches. The probes still supply every bounce before the last one, and stand in
+  where a pixel has no history yet.
+- **Pictures on what rays hit.** Fixed surfaces keep their textures for rays: one 256-pixel
+  layer per material, filtered by the ray's footprint. A reflection of the rug shows the
+  rug, and light bounced from a painting takes its colours.
+- **Long exposure.** Stand still for a few frames and Obscura replaces the live estimate
+  with a path tracer. It follows up to four bounces from random points in each pixel and
+  averages 384 samples. The probes answer only for what comes after the fourth bounce.
+  A young average is right but grainy, so each pixel also keeps the spread of its
+  samples. Until that noise is too small to see, the average corrects the smooth live
+  picture over the surface around it, and replaces it pixel by pixel only where it holds
+  detail the noise cannot explain. It exposes one pixel in sixteen each frame at first,
+  and more while frames stay quick, so looking around stays smooth. Anything that moves
+  starts its own pixels again. The live picture returns the moment you move.
 - **Reflections and glass.** Surfaces smoother than 0.55 trace a reflection ray per
   pixel at half resolution, shaded at its hit like a probe ray. The rays are
   accumulated over frames and filtered by roughness. Rougher surfaces take their
@@ -490,10 +517,22 @@ they do on High.
 - **The camera.** Temporal anti-aliasing jitters the camera by a Halton sequence and
   blends each frame into the history, clipped in YCoCg so moving things don't smear.
   Bloom is a six-level chain mixed in at 4%, so it never adds light. A thin haze
-  (0.02 per metre) scatters the sun through the shadow map into shafts at half
+  (0.007 per metre) scatters the sun through the shadow map into shafts at half
   resolution. Dust motes drift in the sunlight. On a display that reports
   `(dynamic-range: high)` the canvas is extended-range `rgba16float`, so the
   highlights keep going above white.
+  The meter also finds the average colour of the light, by dividing what matte surfaces
+  send back by their own colour. The picture is then balanced 80% of the way an eye in
+  that room would adapt (CAT16, with CIECAM16's degree of adaptation), so lamplight stays
+  warm without turning everything orange. Last, a bilateral grid measures the brightness
+  of each region and brings very bright and very dark ones toward the middle, leaving the
+  detail within them alone. That keeps the lake visible through the windows of a dim room.
+- **Taking a photograph.** Press **C** or choose **Camera** while walking, on any tier.
+  Pick a 24, 35, 50 or 85 mm lens, drag to frame the picture and set the exposure. On
+  Ultra you can also open the aperture (f/8 to f/1.4) and click what should be sharp. The
+  long exposure samples the whole lens, so the blur is optical, not a filter. A line
+  shows how far the picture has developed. **Save photograph** downloads a PNG. **Escape**
+  puts the camera away.
 - **Help's lighting controls.** **Diffuse lighting** (and **G**) works on Ultra as on
   the other tiers. **Direct only** leaves the probes' diffuse light out of the picture
   and keeps the reflections. The probes go on tracing, so switching back is immediate.
@@ -547,7 +586,7 @@ Their backgrounds were removed and the images resized for the studio.
 
 | Tier | Pixel ratio | Shadows | Post-processing | Bounced light | Accent lights | Plate grains | Frame cap |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ultra (WebGPU) | ≤ 1.5 | sun 4096 × 2048, soft; lamps traced | TAA, metered exposure, bloom, haze | live probes, traced | every lamp | 9,000 | none |
+| Ultra (WebGPU) | ≤ 1.5 | sun 4096 × 2048, soft; lamps traced | TAA, metered exposure and white balance, local tone, bloom, haze | live probes and one traced path per half-resolution pixel; path traced when still | every lamp | 9,000 | none |
 | High | ≤ 1.5, 2× MSAA | sun 2048 and key light 1024, soft | GTAO, metering and lens scatter | up to 3 bounces | yes | 9,000 | none |
 | Balanced | ≤ 1.5 | sun 1024, soft | metering, lens scatter and FXAA | up to 3 bounces | yes | 5,000 | none |
 | Light | 1 | cached sun 1024 | none | up to 3 bounces | gallery track and record shelf | 2,200 | 30 fps |
@@ -709,11 +748,15 @@ The renderer loads `transport.bin` and the current bake runs without Godot.
   Anything that moves, and the reading lamp's shade, casts no traced shadow or bounce and
   shows in no reflection. The glow of a fixed shade or screen is followed as it changes.
 - Ultra's speed has been measured only on a software GPU, where a frame takes seconds.
-  Use the per-pass GPU timings on real hardware. The probe budget (2,048 a frame) and the
-  half-resolution reflections and haze are the levers if a GPU can't keep up.
-- Ultra's bounced light can still look faintly mottled near small, very bright sources
-  (a sunlit patch of floor, a window onto the sky). Each probe traces 96 rays a pass,
-  and more rays a probe is the lever, at a matching cost on the GPU.
+  Use the per-pass GPU timings on real hardware. The probe budget (2,048 a frame), the
+  resolution steps in `lib/studio/quality.js` and the half-resolution passes are the
+  levers if a GPU can't keep up.
+- While you move, Ultra's bounced light is an estimate from few rays, so fine contact
+  shade is soft and small bright sources can shimmer. Standing still resolves it.
+- The long exposure limits how bright one path may be, to avoid stray white dots. Very
+  concentrated light, such as sun focused by glass, comes out dimmer than it should.
+- The aperture blurs only the long exposure. While the camera moves the picture is sharp
+  throughout.
 - On Ultra, the dust motes are lit by the sun only, so they vanish after dark. Glass and
   other transparent surfaces ignore normal and roughness maps; the studio's glass has
   none.

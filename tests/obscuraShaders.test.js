@@ -91,7 +91,7 @@ for (const { file, module } of modules) {
 test("Direct only scales the diffuse bounce of shaded surfaces, not of the probes", () => {
   const lighting = require(path.join(directory, "lighting.js")).code;
   const transparent = require(path.join(directory, "transparent.js")).code;
-  const { INDIRECT_AT_HIT } = require(path.join(directory, "reflections.js"));
+  const { INDIRECT_AT_HIT } = require(path.join(directory, "tracedScene.js"));
   const probes = require(path.join(directory, "probes.js")).code;
   assert.match(lighting, /s\.diffuse \* indirect \* frame\.gi\.w/);
   assert.match(transparent, /s\.diffuse \* indirect \* frame\.gi\.w/);

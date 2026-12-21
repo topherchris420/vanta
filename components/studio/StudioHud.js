@@ -146,6 +146,7 @@ export default function StudioHud({
   showPrompt,
   mouseLook,
   canMap = true,
+  onCamera,
   apiRef,
 }) {
   if (showPrompt && mouseLook) {
@@ -198,6 +199,11 @@ export default function StudioHud({
         <div className={styles.hudControls}>
           {lightControl}
           {soundControl}
+          {canMap && showPrompt && (
+            <button type="button" className={styles.hudButton} data-optional="" aria-keyshortcuts="C" onClick={onCamera}>
+              Camera
+            </button>
+          )}
           {canMap && (
             <button type="button" className={styles.hudButton} aria-haspopup="dialog" aria-keyshortcuts="M" aria-pressed={panels.map} onClick={() => onToggle("map")}>
               Map
@@ -260,6 +266,7 @@ export default function StudioHud({
             {canMap && !touch && (
               <div><dt>Mouse</dt><dd>While walking, press L to hide the controls and look freely. Click at the centre dot to use an object. Escape releases the mouse.</dd></div>
             )}
+            {canMap && <div><dt>Camera</dt><dd>Press C to take a photograph. Choose a lens and drag to frame it. With Ultra graphics, open the aperture, click what should be sharp and hold still while the picture develops.</dd></div>}
             <div><dt>Use</dt><dd>Click or tap what you want, or press E for what is in front of you.</dd></div>
             <div><dt>Play</dt><dd>In the Hall, tap a hanging shape or press 1 to 5. Watch the monitor and the two wall displays. Turn sound on to hear it.</dd></div>
             <div><dt>Leave</dt><dd>Escape, or Back to the studio, always returns you to your feet.</dd></div>

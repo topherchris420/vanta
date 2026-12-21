@@ -134,7 +134,13 @@ test(
       assert.ok(shelf.includes(escaped(action)), `experiment shelf says what to do at ${href}`);
     }
 
-    assert.match(html, /href="\/studio"[^>]*studioPostcard[^>]*>[\s\S]*?Inside the studio[\s\S]*?Deus sive Natura/);
+    // The studio stands across the page by day and after dark; one labelled
+    // slider moves between the two, and both ways in are plain links.
+    const studioWindow = html.match(/<section[^>]*aria-labelledby="studio-window-title"[\s\S]*?<\/section>/)?.[0] ?? "";
+    assert.match(studioWindow, /<h2[^>]*>Deus sive Natura<\/h2>/);
+    assert.match(studioWindow, /<input[^>]*type="range"[^>]*aria-label="[^"]+"/);
+    assert.match(studioWindow, /<a[^>]*href="\/studio"/);
+    assert.match(studioWindow, /<a[^>]*href="\/studio\?tier=ultra"/);
     // A stranger learns what Christopher makes before any metaphor.
     const hero = html.match(/<section[^>]*id="top"[\s\S]*?<\/section>/)?.[0] ?? "";
     assert.match(hero, /I make strange things/);
