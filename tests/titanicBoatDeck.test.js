@@ -196,3 +196,11 @@ test("the eye keeps lit surfaces from burning out", () => {
   // A dim highlight does not open the exposure beyond what the meter says.
   assert.equal(heldEv100(3, 0.01), 3 + EXPOSURE.bias);
 });
+
+test("globes and lit windows shine in the colour of the lamps behind them", () => {
+  const colour = photometry.glowColour();
+  const lamp = astronomy.blackbody(photometry.LAMP.kelvin);
+  colour.forEach((c, i) => assert.ok(Math.abs(c - lamp[i]) < 1e-9, `channel ${i}`));
+  const luminance = 0.2126 * colour[0] + 0.7152 * colour[1] + 0.0722 * colour[2];
+  assert.ok(Math.abs(luminance - 1) < 1e-6, "unit luminance: the nits are the material's");
+});
