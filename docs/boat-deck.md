@@ -19,6 +19,17 @@ Every value the engine carries is radiance in nits, in half-float buffers, from 
 - **Lamp shadows:** these are traced too, as a ratio estimator that picks one lamp per pixel in proportion to its light.
 - **Reflections:** reflections on varnish, brass and the sea are traced through the same BVH.
 
+## Smoke, air and the eye
+
+- **Funnel smoke:** each of the three working funnels trails a plume aft (the 11.6 m/s apparent wind from dead ahead), a Gaussian tube that widens 7 cm per metre and thins as it spreads, keeping its mass across each section. Coal smoke absorbs more than it scatters (albedo 0.25). It is lit from below by the deck lamps, four drawn at random per step and weighted up so the estimate is unbiased, and from above by the night sky's 0.002 lux. Where it passes in front of the stars, it hides them.
+- **Lamp light in the air:** clear maritime air (about 40 km visibility) scatters a little of every lamp toward the eye, integrated along each view ray in closed form.
+- **The eye's glare:** the bloom chain now follows the CIE general glare spread function (`lib/obscura/glare.js`) for a 30-year-old with brown eyes. Each blur scale carries the share of a point's light the eye scatters into its ring of angles, outside the central 0.2°. That is the light that surrounds a lamp at night. The studio keeps its old even bloom.
+- **Lit windows:** the cabins' windows show drawn curtains lit from behind, so they read as rooms and not as flat panels of light.
+
+## The sea at 22.5 knots
+
+`scripts/bakeKelvinWake.py` bakes the ship's own waves from first principles. In the ship's frame each plane wave travelling at angle θ to the course must keep pace, so on deep water its wavenumber is g/(U cos θ)². Summed over θ from a crest at the bow and a trough at the stern, that gives Kelvin's pattern: transverse waves about 86 m long astern and divergent waves along the 19.47° wedge, with the steepest slope set to 0.075. The bake also lays foam where the bow wave breaks along the forward hull and in the propeller wake astern. The sea around the ship takes these maps (`public/titanic/sea/`), so the stars' reflections break up inside the wake and stay sharp outside it.
+
 ## The night itself
 
 `astronomy.js` turns the ship's position (41°44'N 49°57'W), ship's time and heading (266°) into the sidereal time and the celestial frame.
