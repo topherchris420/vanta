@@ -124,7 +124,10 @@ test("every palette colour of the set has a material, and only light sources glo
     assert.ok(name in photometry.MATERIALS, `${name} has a material`);
     const material = photometry.MATERIALS[name];
     assert.ok(material.roughness > 0 && material.roughness <= 1);
-    if (material.nits) assert.equal(material.kind, "glow");
+    if (material.nits) {
+      assert.equal(material.kind, "glow");
+      assert.ok(material.kelvin >= 2000 && material.kelvin <= 3500, `${name} glows like a filament lamp`);
+    }
   }
   assert.ok(photometry.MATERIALS.flame.nits > 20 * photometry.MATERIALS.cabin.nits, "a lamp globe outshines a window");
 });
