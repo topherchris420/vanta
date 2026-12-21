@@ -6,16 +6,18 @@ const BoatDeck = dynamic(() => import("../components/titanic/BoatDeck"), { ssr: 
 
 const TITLE = "The Boat Deck | Vanta";
 const DESCRIPTION =
-  "Walk the Titanic's boat deck at 11:40 p.m. on 14 April 1912, lit by its own lamps and the stars, in vanta's own WebGPU engine.";
+  "Carry a letter across the Titanic's boat deck on the night of 14 April 1912, or walk it freely, lit by its own lamps and the stars, in vanta's own WebGPU engine.";
 
-// A companion to the studio's recording, A Name in October: its ship and
-// deck plan, walked freely in the first person and drawn by Obscura.
+// A Name in October, drawn by Obscura: the crossing, the logbook, the ship
+// survey and the free walk. The studio computer opens it in a frame, which it
+// knows by the vanta-recording tag (lib/studio/recording.js).
 export default function BoatDeckPage() {
   return (
     <>
       <Head>
         <title>{TITLE}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="vanta-recording" content="A Name in October" />
       </Head>
       <ShareTags path="/boat-deck" title={TITLE} description={DESCRIPTION} />
       <BoatDeck />

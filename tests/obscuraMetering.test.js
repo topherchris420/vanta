@@ -86,3 +86,19 @@ test("the meter weighs the centre of the frame most and still counts the edges",
   assert.ok(corner > 0.1, "the edges still count");
   assert.ok(meterWeight(0.5, 0.56) > meterWeight(0.5, 0.44), "the lower half (v down) counts a little more");
 });
+
+test("percentileLuminance of a black picture is null", () => {
+  const { percentileLuminance } = require("../lib/obscura/metering");
+  const counts = new Uint32Array(HISTOGRAM.bins);
+  counts[0] = 1000;
+  assert.equal(percentileLuminance(counts, 0.97), null);
+});
+
+test("percentileLuminance at 0.97 passes over a bulb filling one per cent of the frame", () => {
+  const { percentileLuminance } = require("../lib/obscura/metering");
+  const counts = new Uint32Array(HISTOGRAM.bins);
+  counts[binOf(1)] = 99;
+  counts[binOf(1000)] = 1;
+  near(Math.log2(percentileLuminance(counts, 0.97)), 0, 0.12, "log2 nits at 0.97");
+  near(Math.log2(percentileLuminance(counts, 0.995)), Math.log2(1000), 0.12, "log2 nits at 0.995");
+});

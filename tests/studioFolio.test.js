@@ -7,10 +7,13 @@ const project = path.join(__dirname, "../games/folio/game");
 const web = path.join(__dirname, "../public/studio/folio");
 const html = fs.readFileSync(path.join(web, "game.html"), "utf8");
 
-test("the computer requests the production route and keeps a plain-file fallback", () => {
+test("the computer opens the edition the browser can draw and walks on from a missing page", () => {
   const desktop = fs.readFileSync(path.join(__dirname, "../components/studio/Desktop.js"), "utf8");
-  assert.match(desktop, /src="\/studio\/folio\/game"/);
-  assert.match(desktop, /frame\.src = "\/studio\/folio\/game\.html"/);
+  assert.match(desktop, /chooseSource\(navigator\.gpu\)/);
+  assert.match(desktop, /src=\{SOURCES\[source\]\.src\}/);
+  assert.match(desktop, /if \(!frame\.contentDocument\?\.querySelector\(SOURCES\[source\]\.marker\) && nextSource\(source\) !== source\)/);
+  assert.match(desktop, /if \(event\.data === MESSAGES\.unsupported\)/);
+  assert.match(desktop, /event\.origin !== window\.location\.origin \|\| event\.source !== frameRef\.current\?\.contentWindow/);
   assert.match(html, /<canvas id="canvas"/);
 });
 

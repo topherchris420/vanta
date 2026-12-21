@@ -5,6 +5,7 @@ const path = require("node:path");
 const astronomy = require("../lib/titanic/astronomy");
 const { buildSky, CATALOGUE } = require("../lib/titanic/sky");
 const photometry = require("../lib/titanic/photometry");
+const film = require("../lib/obscura/film");
 const { buildWalkGrid, isBlocked, nearestOpen, walk } = require("../lib/titanic/walk");
 const { makeSurface, TILE_METRES } = require("../lib/titanic/textures");
 const { SKY } = require("../lib/obscura/shaders/sky");
@@ -111,10 +112,10 @@ test("lamps are 16 candela at 2400 K and reach to a fiftieth of a lux", () => {
 });
 
 test("the camera's white balance turns its own white point neutral and keeps the lamps warm", () => {
-  const gains = photometry.whiteBalance();
-  const white = astronomy.blackbody(photometry.CAMERA_WHITE_KELVIN).map((c, i) => c * gains[i]);
-  white.forEach((c) => assert.ok(Math.abs(c - 1) < 1e-9));
-  const lamp = astronomy.blackbody(photometry.LAMP.kelvin).map((c, i) => c * gains[i]);
+  const m = film.whiteBalance({ kelvin: photometry.CAMERA_WHITE_KELVIN, adaptation: 1 });
+  const apply = ([r, g, b]) => [m[0] * r + m[1] * g + m[2] * b, m[3] * r + m[4] * g + m[5] * b, m[6] * r + m[7] * g + m[8] * b];
+  apply(astronomy.blackbody(photometry.CAMERA_WHITE_KELVIN)).forEach((c) => assert.ok(Math.abs(c - 1) < 0.02, `${c}`));
+  const lamp = apply(astronomy.blackbody(photometry.LAMP.kelvin));
   assert.ok(lamp[0] > lamp[2], "a 2400 K lamp still reads warm");
 });
 
@@ -191,4 +192,111 @@ test("the boat deck ships the set and its deck plan beside the page", () => {
     const source = fs.readFileSync(path.join(ROOT, "games/folio/game/geo", file));
     assert.ok(shipped.equals(source), `${file} matches the game's set`);
   }
+});
+
+test("the eye keeps lit surfaces from burning out", () => {
+  const { EXPOSURE, heldEv100, protectedEv100 } = photometry;
+  // Nothing bright metered: the meter alone, within the eye's range.
+  assert.equal(heldEv100(-3, null), EXPOSURE.min);
+  assert.ok(Number.isFinite(heldEv100(Number.NaN, null)));
+  // A wall at 20 nits: the exposure closes until it is at most 0.6 of full scale.
+  const ev = heldEv100(0, 20);
+  assert.ok(20 / (1.2 * 2 ** ev) <= 0.6 + 1e-9, `20 nits at EV ${ev}`);
+  assert.ok(Math.abs(ev - protectedEv100(20)) < 1e-9);
+  // Never past the eye's limit.
+  assert.equal(heldEv100(0, 1e9), EXPOSURE.max);
+  // A dim highlight does not open the exposure beyond what the meter says.
+  assert.equal(heldEv100(3, 0.01), 3 + EXPOSURE.bias);
+});
+
+test("globes and lit windows shine in the colour of the lamps behind them", () => {
+  const colour = photometry.glowColour();
+  const lamp = astronomy.blackbody(photometry.LAMP.kelvin);
+  colour.forEach((c, i) => assert.ok(Math.abs(c - lamp[i]) < 1e-9, `channel ${i}`));
+  const luminance = 0.2126 * colour[0] + 0.7152 * colour[1] + 0.0722 * colour[2];
+  assert.ok(Math.abs(luminance - 1) < 1e-6, "unit luminance: the nits are the material's");
+});
+
+test("surfaces: rounded edges by kind, light wear on a new ship", () => {
+  const { surfaceFor } = photometry;
+  assert.deepEqual(surfaceFor("teak"), { bevel: 0.015, wear: 0 });
+  assert.deepEqual(surfaceFor("varnish"), { bevel: 0.01, wear: 0 });
+  assert.deepEqual(surfaceFor("iron"), { bevel: 0.003, wear: 0.2 });
+  assert.deepEqual(surfaceFor("ivory"), { bevel: 0.004, wear: 0.03 });
+  assert.deepEqual(surfaceFor("brass"), { bevel: 0.0015, wear: 0 });
+  assert.deepEqual(surfaceFor("glass"), { bevel: 0, wear: 0 });
+  assert.deepEqual(surfaceFor("no such material"), surfaceFor("paint"));
+});
+
+test("backlit close-ups open up", () => {
+  const { EXPOSURE, heldEv100 } = photometry;
+  assert.equal(EXPOSURE.backlight, 0.5);
+  // A face against lamps: open half a stop on what the camera would set,
+  // the lamps' protection included, as a camera's backlight compensation
+  // does.
+  assert.equal(heldEv100(1, 50, { backlit: true }), heldEv100(1, 50) - 0.5);
+  assert.equal(heldEv100(1, null, { backlit: true }), heldEv100(1, null) - 0.5);
+  assert.equal(heldEv100(-2, null, { backlit: true }), EXPOSURE.min);
+  // Not backlit: unchanged.
+  assert.equal(heldEv100(1, 50, { backlit: false }), heldEv100(1, 50));
+  const game = fs.readFileSync(require.resolve("../lib/titanic/game.js"), "utf8");
+  assert.match(game, /heldEv100\(metered, reading\?\.highlight \?\? null, \{ backlit: backlit\(\) \}\)/);
+  assert.match(game, /bridgeFor\(obscura\.defaultBridge, \{\n\s+backlit: \(\) => \(isRun \? crossing\.phase : story\.phase\) === "quiet",/);
+});
+
+test("the run's props are kept apart from the static set, each at its own pivot", () => {
+  const ship = fs.readFileSync(require.resolve("../lib/titanic/ship.js"), "utf8");
+  // Wheel, gauge, gate, the falls' line, the loose trunk and the folio stand
+  // move in the run, so they are not baked into the static set or the walk.
+  assert.match(ship, /export const PROPS = \["Wheel", "Manometer", "Gate", "Line", "LooseTrunk", "Stand"\];/);
+  assert.match(ship, /const LATER = new Set\(\["PersonalEffects", "Trunks", "Tender"\]\);/);
+  assert.match(ship, /return \{ ship, lamps, sea, walkGrid, deck, materials, props \};/);
+  // Every prop sits at the GLB's origin, so its pivot is the origin.
+  const glb = fs.readFileSync(path.join(ROOT, "public/titanic/olympic.glb"));
+  const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString());
+  for (const name of ["Wheel", "Manometer", "Gate", "Line", "LooseTrunk", "Stand"]) {
+    const node = json.nodes.find((n) => n.name === name);
+    assert.ok(node, name);
+    assert.equal(node.translation ?? null, null, name);
+    assert.equal(node.rotation ?? null, null, name);
+  }
+});
+
+test("the ship survey takes the camera, the light and the sound while it is open", () => {
+  const game = fs.readFileSync(require.resolve("../lib/titanic/game.js"), "utf8");
+  assert.match(game, /import surveyLib from "\.\/survey";/);
+  // The crossing waits while the survey is open, and does not begin under it.
+  assert.match(game, /if \(surveying\) surveyFrame\(dt\);\n    else if \(isRun\) runFrame\(dt\);/);
+  assert.match(game, /if \(isRun && !begun && !surveying\) api\.begin\(\);/);
+  // survey.gd's study key, through Obscura's sun.
+  assert.match(game, /const \[x, y, z\] = \[-0\.73, 0\.81, 0\.58\];/);
+  assert.match(game, /color: \[0\.782, 0\.729, 0\.69\]/);
+  assert.match(game, /sun: \(\) => \(study\(\) \? STUDY_KEY :/);
+  assert.match(game, /study: \(\) => Boolean\(surveying\),/);
+  // Its own mix, and the page's switch between the survey and the logbook.
+  assert.match(game, /mixer\.enter\("survey"\);/);
+  assert.match(game, /survey: \{\n      open\(\) \{/);
+  assert.match(game, /if \(surveying\) \{\n        const stop = surveyLib\.STOPS\[surveying\.index\];\n        return \{ phase: "survey"/);
+});
+
+test("the run is played on Obscura from the crossing, the crowd and the props", () => {
+  const game = fs.readFileSync(require.resolve("../lib/titanic/game.js"), "utf8");
+  // The story and its rules, the people, the moving set.
+  assert.match(game, /import crossingLib from "\.\/crossing";/);
+  assert.match(game, /import runLib from "\.\/run";/);
+  assert.match(game, /import crowdLib from "\.\/crowd";/);
+  assert.match(game, /import propsLib from "\.\/props";/);
+  assert.match(game, /forceWebgl = false, mode = "walk", passage = "clock" \} = \{\}\)/);
+  // The lamps and the glows burn at the run's level: dipping, failing in the blackout.
+  assert.match(game, /color: candela\.map\(\(channel\) => channel \* level\)/);
+  assert.match(game, /emissive: \(material\) => \(material\.userData\?\.nits \?\? 0\) \* lamps\(\)/);
+  // People shadow the lamps; the steam is lit motes.
+  assert.match(game, /capsules: \(\) => capsules\(\)/);
+  assert.match(game, /particles: \(\) => particles\(\)/);
+  // The sky at 02:03 in the run.
+  assert.match(game, /time: state\.time \+ \(isRun \? SKY_OFFSET : 0\)/);
+  // Nothing is drawn behind the lab and the lost card.
+  assert.match(game, /const hidden = isRun && !surveying && \(crossing\.phase === "return" \|\| crossing\.phase === "lost"\);/);
+  // The camera on the player: shake, bob, roll and fov, calm with reduced motion.
+  assert.match(game, /cameraOffsets\(crossing\.run, \{ calm: stillShots\(\) \}\)/);
 });
