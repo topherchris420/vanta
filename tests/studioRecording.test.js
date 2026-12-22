@@ -2,26 +2,21 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { GODOT, MESSAGES, SOURCES, cannotDraw, chooseSource, nextSource } = require("../lib/studio/recording");
+const { MESSAGES, PLAIN, SOURCES, cannotDraw, chooseSource, nextSource } = require("../lib/studio/recording");
 
 const hardware = { info: { isFallbackAdapter: false } };
 const gpu = (adapter) => ({ requestAdapter: async () => adapter });
 
-test("the recording is tried in Obscura first, then in Godot, each with its plain file", () => {
+test("1912 only ever opens the boat deck: as it is, or in its plainer WebGL picture", () => {
   assert.deepEqual(
-    SOURCES.map(({ edition, src }) => [edition, src]),
-    [
-      ["obscura", "/boat-deck"],
-      ["obscura", "/boat-deck.html"],
-      ["godot", "/studio/folio/game"],
-      ["godot", "/studio/folio/game.html"],
-    ]
+    SOURCES.map(({ src }) => src),
+    ["/boat-deck", "/boat-deck.html", "/boat-deck?engine=webgl", "/boat-deck.html?engine=webgl"]
   );
-  assert.equal(SOURCES[GODOT].src, "/studio/folio/game");
+  assert.equal(SOURCES[PLAIN].src, "/boat-deck?engine=webgl");
   assert.deepEqual([0, 1, 2, 3].map(nextSource), [1, 2, 3, 3]);
 });
 
-test("the messages are the Godot shell's three and one for a browser that cannot draw", () => {
+test("the messages: the game is up, home, left, or cannot draw", () => {
   assert.deepEqual(MESSAGES, {
     ready: "vanta:recording-ready",
     returned: "vanta:recording-returned",
@@ -44,27 +39,28 @@ test("a hardware WebGPU adapter opens Obscura", async () => {
   assert.equal(await chooseSource(gpu({})), 0);
 });
 
-test("without a usable adapter the Godot edition opens", async () => {
-  assert.equal(await chooseSource(undefined), GODOT);
-  assert.equal(await chooseSource(gpu(null)), GODOT);
-  assert.equal(await chooseSource({ requestAdapter: async () => Promise.reject(new Error("blocked")) }), GODOT);
-  assert.equal(await chooseSource({ requestAdapter: () => { throw new Error("blocked"); } }), GODOT);
+test("without an adapter, or with a software one, the plainer picture opens", async () => {
+  assert.equal(await chooseSource(undefined), PLAIN);
+  assert.equal(await chooseSource(gpu(null)), PLAIN);
+  assert.equal(await chooseSource({ requestAdapter: async () => Promise.reject(new Error("blocked")) }), PLAIN);
+  assert.equal(await chooseSource({ requestAdapter: () => { throw new Error("blocked"); } }), PLAIN);
+  assert.equal(await chooseSource(gpu({ info: { isFallbackAdapter: true } })), PLAIN);
+  assert.equal(await chooseSource(gpu({ isFallbackAdapter: true })), PLAIN);
 });
 
-test("a software adapter opens the Godot edition", async () => {
-  assert.equal(await chooseSource(gpu({ info: { isFallbackAdapter: true } })), GODOT);
-  assert.equal(await chooseSource(gpu({ isFallbackAdapter: true })), GODOT);
+test("a graphics card busy with the studio's room is not taken for a missing one", async () => {
+  assert.equal(await chooseSource({ requestAdapter: () => new Promise(() => {}) }, { timeout: 10 }), 0);
 });
 
-test("an adapter request that never settles gives way to Godot", async () => {
-  assert.equal(await chooseSource({ requestAdapter: () => new Promise(() => {}) }, { timeout: 10 }), GODOT);
-});
-
-test("the desktop is told when Obscura cannot draw, but not in the middle of play", () => {
-  assert.equal(cannotDraw({ phase: "fallback" }, false), true);
+test("the deck asks for the plainer picture only when it stops before it starts", () => {
   assert.equal(cannotDraw({ phase: "error" }, false), true);
   assert.equal(cannotDraw({ phase: "error" }, true), false);
-  for (const phase of ["idle", "loading", "engine", "ready"]) assert.equal(cannotDraw({ phase }, false), false);
+  // On "fallback" the deck goes on by itself, in WebGL.
+  for (const phase of ["idle", "loading", "engine", "fallback", "ready"]) assert.equal(cannotDraw({ phase }, false), false);
+});
+
+test("a deck that cannot draw its plainer picture either is left to say so", () => {
+  assert.match(read("components/studio/Desktop.js"), /event\.data === MESSAGES\.unsupported && source < PLAIN/);
 });
 
 const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
