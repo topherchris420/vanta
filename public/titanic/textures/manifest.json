@@ -1,0 +1,32 @@
+{
+ "kinds": {
+  "deck": {
+   "detail": "deck-detail.jpg",
+   "roughness": "deck-roughness.jpg",
+   "normal": "deck-normal.png"
+  },
+  "paint": {
+   "detail": "paint-detail.jpg",
+   "roughness": "paint-roughness.jpg",
+   "normal": "paint-normal.png"
+  },
+  "steel": {
+   "detail": "steel-detail.jpg",
+   "roughness": "steel-roughness.jpg",
+   "normal": "steel-normal.png"
+  },
+  "wood": {
+   "detail": "wood-detail.jpg",
+   "roughness": "wood-roughness.jpg",
+   "normal": "wood-normal.png"
+  },
+  "cloth": {
+   "detail": "cloth-detail.jpg",
+   "roughness": "cloth-roughness.jpg",
+   "normal": "cloth-normal.png"
+  },
+  "curtain": {
+   "emission": "curtain-emission.jpg"
+  }
+ }
+}
