@@ -4,7 +4,7 @@ A first-person historical fiction built with Godot 4.8 stable, its Compatibility
 
 ## Build
 
-The website ships the static export from `public/studio/folio/`. An ordinary site build needs only the existing Node.js dependencies. It does not start Godot. The terminal mounts a same-origin iframe on demand. Browsers with hardware WebGPU get the `/boat-deck` edition, drawn by the site's own engine (`lib/titanic`, `lib/obscura`); this export opens in every other browser and wherever that engine cannot start (`lib/studio/recording.js`). The shipped Web preset is single-threaded and uses WebGL 2.
+The website ships the static export from `public/studio/folio/`. An ordinary site build needs only the existing Node.js dependencies. It does not start Godot. The studio computer no longer opens it: 1912 always opens the `/boat-deck` edition (`lib/studio/recording.js`), drawn by the site's own engine (`lib/titanic`, `lib/obscura`), or in WebGL where there is no hardware WebGPU. The export stays at `/studio/folio/game`. The shipped Web preset is single-threaded and uses WebGL 2.
 
 For a new export, install the matching official Godot export templates, then run these commands at the repository root. Set `GODOT` to the absolute path of the editor if it is not on your PATH.
 

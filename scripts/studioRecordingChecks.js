@@ -1,10 +1,10 @@
-// The studio computer's 1912 code in a real browser: which edition of
-// A Name in October opens, and how one gives way to the other. Run against
+// The studio computer's 1912 code in a real browser: A Name in October
+// opens at the boat deck whatever the browser can draw. Run against
 // the static build with playwright-core installed outside the site:
 // CHROMIUM_PATH=/path/to/chrome node scripts/studioRecordingChecks.js http://localhost:3000 [out-dir]
 //
 // Headless Chromium's only WebGPU adapter is a software one, which the
-// studio turns down by design. The visits that need a hardware adapter hide
+// studio opens in WebGL by design. The visits that need a hardware adapter hide
 // that one fact (isFallbackAdapter); the engine then runs for real. The
 // studio's own room is left undrawn (no WebGL in the top page), so the
 // software GPU works on the game alone. The visits run side by side.
@@ -29,6 +29,14 @@ const passForHardware = () => {
 };
 const refuseDevice = () => {
   GPUAdapter.prototype.requestDevice = () => Promise.reject(new Error("refused for the check"));
+};
+// Longer than the desktop waits before it opens the deck (chooseSource).
+const slowAdapter = () => {
+  const real = GPU.prototype.requestAdapter;
+  GPU.prototype.requestAdapter = async function requestAdapter(...rest) {
+    await new Promise((resolve) => setTimeout(resolve, 4000));
+    return real.apply(this, rest);
+  };
 };
 const undrawnRoom = () => {
   if (window !== window.top) return;
@@ -108,27 +116,37 @@ const visits = {
       await s.back();
       assert.match(await notes.innerText(), /C5 · D5/);
     }),
-  none: () =>
-    visit("no WebGPU opens the Godot edition", { args: WEBGL, scripts: [() => delete Navigator.prototype.gpu] }, async (s) => {
-      await s.enter();
-      await s.opens("/studio/folio/game");
-      await s.ready();
-      await s.picture("godot-title");
-    }),
-  software: () =>
-    visit("a software adapter opens the Godot edition", { args: WEBGPU }, async (s) => {
-      assert.equal(await s.page.evaluate(async () => (await navigator.gpu.requestAdapter()).info.isFallbackAdapter), true, "the adapter is a software one");
-      await s.enter();
-      await s.opens("/studio/folio/game");
-    }),
-  refused: () =>
-    visit("a refused device gives way to the Godot edition", { args: WEBGPU, scripts: [passForHardware, refuseDevice] }, async (s) => {
+  slow: () =>
+    visit("a graphics card slow to answer still opens the game in Obscura", { args: WEBGPU, scripts: [passForHardware, slowAdapter] }, async (s) => {
       await s.enter();
       await s.opens("/boat-deck");
       await s.game.getByRole("button", { name: /CROSS TO 1912/ }).click();
-      await s.opens("/studio/folio/game");
-      await s.dialog.getByRole("button", { name: "Return to terminal" }).click();
+      await s.game.locator('[data-deck][data-phase="ready"][data-engine="obscura"]').waitFor();
+    }),
+  none: () =>
+    visit("no WebGPU opens the same game in WebGL", { args: WEBGL, scripts: [() => delete Navigator.prototype.gpu] }, async (s) => {
+      await s.enter();
+      await s.opens("/boat-deck?engine=webgl");
+      await s.ready();
+      await s.game.getByRole("button", { name: /CROSS TO 1912/ }).click();
+      await s.game.locator('[data-deck][data-phase="ready"][data-engine="webgl"]').waitFor();
+      await s.picture("webgl-brief");
+      await s.game.getByRole("button", { name: "Leave the game" }).click();
       await s.back();
+    }),
+  software: () =>
+    visit("a software adapter opens the same game in WebGL", { args: WEBGPU }, async (s) => {
+      assert.equal(await s.page.evaluate(async () => (await navigator.gpu.requestAdapter()).info.isFallbackAdapter), true, "the adapter is a software one");
+      await s.enter();
+      await s.opens("/boat-deck?engine=webgl");
+    }),
+  refused: () =>
+    visit("a refused device: the game goes on in WebGL where it is", { args: WEBGPU, scripts: [passForHardware, refuseDevice] }, async (s) => {
+      await s.enter();
+      await s.opens("/boat-deck");
+      await s.game.getByRole("button", { name: /CROSS TO 1912/ }).click();
+      await s.game.locator('[data-deck][data-phase="ready"][data-engine="webgl"]').waitFor();
+      await s.opens("/boat-deck");
     }),
 };
 

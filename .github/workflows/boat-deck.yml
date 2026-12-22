@@ -58,8 +58,8 @@ jobs:
           name: boat-deck-checks
           path: boat-deck-checks
           retention-days: 14
-  # The studio computer's 1912 code: this game where there is WebGPU, the
-  # Godot export elsewhere. Quick, so it does not wait for the deck's walk.
+  # The studio computer's 1912 code: this game, in WebGPU or, where there is
+  # none, in WebGL. Quick, so it does not wait for the deck's walk.
   recording:
     runs-on: ubuntu-latest
     timeout-minutes: 15

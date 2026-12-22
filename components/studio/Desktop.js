@@ -11,7 +11,7 @@ import WorkDetail from "./WorkDetail";
 import { ExternalLink } from "./Prose";
 
 const { listing, lookup } = terminalModel;
-const { GODOT, MESSAGES, SOURCES, chooseSource, nextSource } = recordingSources;
+const { MESSAGES, PLAIN, SOURCES, chooseSource, nextSource } = recordingSources;
 
 const APPS = {
   terminal: { title: "Terminal", glyph: ">_", size: [640, 400] },
@@ -368,14 +368,14 @@ export default function Desktop({
       if (event.data === MESSAGES.close) closeTransmission();
       if (event.data === MESSAGES.ready) setLoaded(true);
       if (event.data === MESSAGES.returned) setReturnedNote(true);
-      if (event.data === MESSAGES.unsupported) {
+      if (event.data === MESSAGES.unsupported && source < PLAIN) {
         setLoaded(false);
-        setSource((index) => Math.max(index, GODOT));
+        setSource(PLAIN);
       }
     };
     window.addEventListener("message", receive);
     return () => window.removeEventListener("message", receive);
-  }, [transmitting, closeTransmission]);
+  }, [transmitting, source, closeTransmission]);
 
   const openApp = useCallback((app, props = {}) => {
     if (!APPS[app]) return;
