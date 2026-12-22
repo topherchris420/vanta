@@ -109,7 +109,7 @@ const capture = (page) =>
     const { page, errors } = await open(browser, () => {
       // Two samples a pixel: enough to see the long exposure open, develop
       // and finish on a software GPU.
-      window.__obscuraReadback = { filmSamples: 2 };
+      window.__obscuraReadback = { filmSamples: 2, probesPerFrame: 11520 };
       // Keep each WebGPU device the page is given, so the check can lose
       // Ultra's mid-walk.
       window.__gpuDevices = [];
@@ -195,9 +195,8 @@ const capture = (page) =>
         return updates >= start + count || (finished && updates > start);
       }, `${count} probe updates`, 600000);
     };
-    // A finished picture, drawn after the given frame. Headless Chromium's
-    // software GPU draws a read-back frame every seven seconds or so, and
-    // twenty cycles of six frames take about a quarter of an hour.
+    // A finished picture, drawn after the given frame: twenty cycles of the
+    // probes, all of them traced each frame here, then the long exposure.
     const pictureSettles = async (when) => {
       const { frame: from } = await ultraStats();
       await until(
@@ -298,6 +297,9 @@ const capture = (page) =>
     // The day's light leaves the probes over a few cycles, and the meter
     // follows the room as it darkens: judge the exposure once the picture
     // is finished, which puts the exposure on its target.
+    // Nothing from here on looks at the pixels, and a software GPU's time goes
+    // mostly on them: a smaller picture finishes in minutes.
+    await page.setViewportSize({ width: 800, height: 500 });
     await pictureSettles("by night");
     const nightCamera = await ultraStats();
     assert.ok(
