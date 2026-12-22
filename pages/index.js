@@ -357,7 +357,7 @@ export default function Home() {
         >
           <div className={styles.heroPlate} data-plate="hero" data-tilt="66" data-spin="1" aria-hidden="true" />
           <div className={styles.heroCopy}>
-            <p className={styles.heroName}>Christopher Woodyard, captain of my soul</p>
+            <p className={styles.heroName}>captain of my soul</p>
             {/* "notes" is set with each letter at the width of its own string.
                 "chord" has five letters too, and sets them all in unison. */}
             <h1 id="signal-title" className={styles.headline} style={{ "--headline-em": headlineEm.toFixed(3) }}>

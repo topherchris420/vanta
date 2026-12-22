@@ -42,7 +42,7 @@ Rules:
 
 The page runs in this order:
 
-1. Hero: the name and "captain of my soul", "Five notes. One chord.", a plain line saying what he makes, two explicit paths (Visit the 3D studio, Browse the work), plus Browse with sound. The five playable chimes hang over the whole width, above the plate of sand they draw in. Striking one shows its figure and offers its works.
+1. Hero: "captain of my soul" (the name stands in the header), "Five notes. One chord.", a plain line saying what he makes, two explicit paths (Visit the 3D studio, Browse the work), plus Browse with sound. The five playable chimes hang over the whole width, above the plate of sand they draw in. Striking one shows its figure and offers its works.
 2. A six-stop rail: the hero plus five channels.
    Below it the studio stands across the full width of the page: two stills of the hall, by day and after dark, and one slider that draws the evening across them. Both stills come from the studio's High graphics tier, taken from the same place. Scrolling past brings the evening on; taking hold of the slider stops that and hands the hour to the visitor. The homepage never loads the 3D scene. After it comes the question the practice keeps asking, the Now line, and where the work lives (Vers3Dynamics, R.A.I.N. Observatory, source).
 3. The work index links each channel and each piece separately. Explore (Ctrl or Command + K) searches the portfolio, the experiment shelf and public companion pieces in the browser. Work and Experiments narrow the list without losing the query. Companions appear with experiments. Arrow keys move through results, Enter follows the selected link or first result and Escape closes the dialog. The index and shelf work without scripts.

@@ -147,6 +147,7 @@ test(
     // A stranger learns what Christopher makes before any metaphor.
     const hero = html.match(/<section[^>]*id="top"[\s\S]*?<\/section>/)?.[0] ?? "";
     assert.match(hero, /I make strange things/);
+    assert.match(hero, /<p[^>]*>captain of my soul<\/p>/, "the line stands alone; the header has the name");
     // The archive stands at the door to the atlas it draws. Without scripts it
     // is a still and a link.
     const gateway = html.match(/<section[^>]*aria-labelledby="research-gateway-title"[\s\S]*?<\/section>/)?.[0] ?? "";
