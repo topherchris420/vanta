@@ -737,7 +737,8 @@
   .practice,
   .sectionHead,
   .gateway { grid-template-columns: minmax(0, 1fr); }
-  .hero { align-content: end; padding-bottom: 1.5rem; }
+  /* Tall enough that a struck note's name clears the chimes above it. */
+  .hero { align-content: end; min-height: max(100svh - 3.6rem, 52rem); padding-bottom: 1.5rem; }
   .heroPlate { top: calc(46svh - min(50vw, 50svh)); }
   .headline { font-size: min(calc((100vw - 2 * var(--edge)) * 0.985 / var(--headline-em)), 9.5svh); }
   .readout { grid-column: 1; grid-row: 1; min-height: 8.75rem; padding: 0 0 0.75rem; }
@@ -806,7 +807,7 @@
 }
 
 @media (max-width: 360px) {
-  .hero { min-height: 45rem; }
+  .hero { min-height: 48.5rem; }
   .nav { gap: 0.4rem; }
   .brand { gap: 0.45rem; font-size: 0.9375rem; }
   .signalConsole { margin-right: -0.9rem; }
@@ -823,6 +824,10 @@
 
 @media (max-height: 520px) and (min-width: 721px) {
   .hero { min-height: 36rem; }
+}
+
+@media (max-height: 520px) and (min-width: 721px) and (max-width: 1000px) {
+  .hero { min-height: 43.5rem; }
 }
 
 @media (prefers-contrast: more) {
