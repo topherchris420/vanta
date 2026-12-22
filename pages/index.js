@@ -377,7 +377,7 @@ export default function Home() {
             </h1>
             <p className={styles.heroLead}>I make strange things and test whether they work.</p>
             <div className={styles.actions}>
-              <a href="/studio?tier=best" className={styles.primary}>Visit the 3D studio</a>
+              <a href="/studio" className={styles.primary}>Visit the 3D studio</a>
               <a href="#work" className={styles.quiet}>Browse the work</a>
               <button
                 type="button"

@@ -439,10 +439,7 @@ An earlier comparison shows [High beside the first version of Ultra](screenshots
 
 - **Choosing it.** The opening screen has a **Turn on Ultra lighting** button, and Graphics under Help offers "Ultra (live light, WebGPU)" only when
   the browser hands out a WebGPU adapter, and `/studio?tier=ultra` asks for it from the
-  address. The home page's **Visit the 3D studio** opens `/studio?tier=best`, which starts
-  on Ultra when WebGPU is backed by a graphics card, and leaves Graphics on Auto so the
-  governor may step down. Phones, software adapters and a plain `/studio` never start on
-  Ultra by themselves. The WebGL room stays on screen while
+  address. The studio never picks Ultra by itself. The WebGL room stays on screen while
   Obscura starts (pipelines, the ray hierarchy, the first pass over the probes), then
   the canvases swap. A failed start, a lost device or a validation error during startup
   drops the studio to High and announces it. When frames run slow, the frame governor
@@ -489,10 +486,10 @@ An earlier comparison shows [High beside the first version of Ultra](screenshots
   stops 6.5° below the horizon, in the blue hour. Under Help, **Sun** puts it anywhere
   from 10° below the horizon to 45° up, always on the same bearing. Shadows, bounced
   light, clouds and exposure follow.
-- **The film.** Ultra prints through AgX with a little contrast added
-  (`lib/obscura/film.js`), so strong light rolls off toward white where a clip would hold
-  sunlit oak at full orange. The rooms' air scatters 0.0009 per metre: beams show against
-  a shaded wall and nowhere else.
+- **The film.** Ultra prints through AgX (`lib/obscura/film.js`), so strong light rolls off
+  toward white where a clip would hold sunlit oak at full orange. Contrast is added until
+  the Hall's dark and middle tones fall where they do on High. The rooms' air scatters
+  0.0009 per metre: beams show against a shaded wall and nowhere else.
 - **The frame.** The engine draws a G-buffer and lights it once per pixel. The sun's
   shadow is a 4096 × 2048 map, softened by the sun's own size: the penumbra widens
   with the distance to the blocker. Every studio lamp is computed analytically per

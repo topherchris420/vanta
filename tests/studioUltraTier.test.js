@@ -40,18 +40,3 @@ test("?tier=ultra asks for Ultra only where WebGPU is available", () => {
   assert.equal(resolveRequestedTier("", "low", true), "low");
   assert.equal(resolveRequestedTier("?other=1&tier=medium", "high", false), "medium");
 });
-
-// The home page's door asks for the best the machine can draw. It is not a
-// choice of Ultra by the visitor, so it never reaches a phone or a software
-// adapter, and Graphics stays on Auto.
-test("the front door opens on Ultra only where a graphics card can draw it", () => {
-  const { asksForBest, resolveRequestedTier } = require("../lib/studio/quality");
-  assert.equal(asksForBest("?tier=best", { webgpu: true }), true);
-  assert.equal(asksForBest("?tier=best", { webgpu: true, isMobile: true }), false);
-  assert.equal(asksForBest("?tier=best", { webgpu: false }), false);
-  assert.equal(asksForBest("?tier=ultra", { webgpu: true }), false);
-  assert.equal(asksForBest("", { webgpu: true }), false);
-  assert.equal(resolveRequestedTier("?tier=best", "medium", true), "medium");
-  const page = require("node:fs").readFileSync(require("node:path").join(__dirname, "../pages/studio.js"), "utf8");
-  assert.match(page, /setTier\("ultra", \{ manual: false \}\)/);
-});
