@@ -81,11 +81,27 @@ test("a new head replaces the old one in every part of a dressed body", () => {
   assert.equal(kept.get(face).length, 0);
 });
 
-test("a new head's neck goes down inside the collar; the shoulders cast with it do not", () => {
-  // Three slivers: on the face, down the throat, out over the shoulder.
-  const positions = new Float32Array([0, 0.1, -0.1, 0.01, 0.1, -0.1, 0, 0.11, -0.1, 0.04, -0.03, 0, 0.05, -0.03, 0, 0.04, -0.02, 0, 0.05, -0.03, 0.02, 0.11, -0.03, 0.02, 0.05, -0.02, 0.02]);
-  const index = new Uint16Array([0, 1, 2, 3, 4, 5, 6, 7, 8]);
-  assert.deepEqual([...heads.collared(positions, index)], [0, 1, 2, 3, 4, 5]);
+test("a new head's neck goes down inside the collar: the shoulders cast with it are drawn in, not cut out", () => {
+  // The face, the throat, and out over the shoulder.
+  const positions = new Float32Array([0, 0.1, -0.1, 0.04, 0.04, 0.006, 0.12, -0.04, 0.006]);
+  const normals = new Float32Array([0, 0, -1, 1, 0, 0, 0, 1, 0]);
+  const neck = heads.collared(positions, normals);
+  assert.deepEqual([...neck.positions.slice(0, 6)], [...positions.slice(0, 6)]);
+  assert.deepEqual([...neck.normals.slice(0, 6)], [...normals.slice(0, 6)]);
+  const [x, y, z] = neck.positions.slice(6);
+  // No wider than a neck, 5 cm back, where the band's collars are.
+  const out = Math.hypot(x, z - 0.054);
+  assert.ok(out > 0.045 && out < 0.055, `${out}`);
+  // Further down than it was cast, for when he bends his head.
+  assert.ok(y < -0.05, `${y}`);
+  // Shaded as the side of a neck, not the top of a shoulder.
+  assert.ok(neck.normals[6] > 0.99);
+  // The chin stays where it is, though the throat behind it leans back.
+  const chin = heads.collared(new Float32Array([0, 0.008, -0.09, 0, 0.008, -0.045]), new Float32Array(6)).positions;
+  near(chin[2], -0.09);
+  assert.ok(chin[5] > -0.03, `${chin[5]}`);
+  // The model's own arrays are left as they were.
+  near(positions[6], 0.12);
 });
 
 test("heads are fitted to the Godot rigs, which still have the eyes and chin to fit to", () => {

@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { BAND } = require("../lib/titanic/band.js");
 const { ROLES } = require("../lib/titanic/crowd.js");
+const { HEADS, beheaded } = require("../lib/titanic/heads.js");
 
 const CAST = path.join(__dirname, "..", "public/titanic/cast");
 const SIZE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
@@ -97,5 +98,73 @@ for (const { role } of BAND) {
       for (let t = 0; t < index.length; t += 3) assert.ok(!(onHand(index[t]) && onHand(index[t + 1]) && onHand(index[t + 2])));
     }
     assert.ok(model.bytes < 2_200_000, `${model.bytes} bytes`);
+  });
+}
+
+// Where the head joint is, in the pose the model is written in.
+function headJoint(model) {
+  const inverse = model.accessor(model.json.skins[0].inverseBindMatrices);
+  const head = model.joints.indexOf("head");
+  return [12, 13, 14].map((k) => -inverse[head * 16 + k]);
+}
+
+const wornBy = (model) => model.primitives.filter((p) => ["Cloth", "Skin"].includes(model.json.materials[p.material].name)).map((p) => ({
+  geometry: { index: { array: model.accessor(p.indices) }, attributes: { skinIndex: { array: model.accessor(p.attributes.JOINTS_0) }, skinWeight: { array: model.accessor(p.attributes.WEIGHTS_0) } } },
+  positions: model.accessor(p.attributes.POSITION),
+}));
+
+for (const role of Object.keys(HEADS)) {
+  test(`${role}: when the new head goes on, his collar is left whole and stays on his chest`, () => {
+    const model = read(role);
+    const parts = wornBy(model);
+    const joint = headJoint(model);
+    const head = model.joints.indexOf("head");
+    const kept = beheaded(parts, ["head", "eyes"].map((name) => model.joints.indexOf(name)).filter((i) => i >= 0));
+    let top = -Infinity;
+    for (const part of parts) {
+      const { skinIndex, skinWeight } = part.geometry.attributes;
+      const one = skinWeight.array instanceof Uint8Array ? 255 : 1;
+      for (const v of new Set(kept.get(part))) {
+        const [x, y, z] = [0, 1, 2].map((k) => part.positions[v * 3 + k] - joint[k]);
+        // Round the neck: the bassist's sleeve is as high.
+        if (Math.hypot(x, z - 0.054) < 0.085) top = Math.max(top, y);
+        // Any of it that still turned with the old head would tear away.
+        for (let k = 0; k < 4; k += 1) if (skinIndex.array[v * 4 + k] === head) assert.ok(skinWeight.array[v * 4 + k] / one < 0.02, `vertex ${v} is ${skinWeight.array[v * 4 + k] / one} head`);
+      }
+    }
+    // Up to the back of a collar, or the scarf round it, and no old neck above.
+    assert.ok(top > 0.03 && top < 0.09, `${top} m above the joint`);
+  });
+}
+
+// The band, whom the letter and the hymn show close to.
+for (const { role } of BAND) {
+  test(`${role}: the cloth at the throat is fine enough to run as sewn`, () => {
+    const model = read(role);
+    const [x0, y0, z0] = headJoint(model);
+    const lengths = [];
+    for (const { positions, geometry } of wornBy(model)) {
+      const index = geometry.index.array;
+      const at = (v) => [0, 1, 2].map((k) => positions[v * 3 + k]);
+      // The front of the collar, between the leaves of a lapel.
+      const near = ([x, y, z]) => Math.hypot(x - x0, z - (z0 + 0.054)) < 0.085 && z < z0 + 0.03 && y > y0 - 0.06 && y < y0 + 0.01;
+      for (let t = 0; t < index.length; t += 3) {
+        const corners = [at(index[t]), at(index[t + 1]), at(index[t + 2])];
+        if (corners.every(near)) corners.forEach((a, i) => lengths.push(Math.hypot(...a.map((v, k) => v - corners[(i + 1) % 3][k]))));
+      }
+    }
+    const mean = lengths.reduce((sum, v) => sum + v, 0) / lengths.length;
+    assert.ok(mean < 0.0085, `${(mean * 1000).toFixed(1)} mm between points`);
+  });
+}
+
+for (const role of [...ROLES, ...BAND.map((seat) => seat.role)]) {
+  test(`${role}: no part of the face runs off its picture`, () => {
+    const model = read(role);
+    // Past the bottom the picture starts again from the top: hair, on a throat.
+    for (const p of model.primitives.filter((p) => model.json.materials[p.material].name === "Skin")) {
+      const uvs = model.accessor(p.attributes.TEXCOORD_0);
+      for (const v of new Set(model.accessor(p.indices))) for (const k of [0, 1]) assert.ok(uvs[v * 2 + k] >= 0 && uvs[v * 2 + k] <= 1, `${uvs[v * 2 + k]}`);
+    }
   });
 }

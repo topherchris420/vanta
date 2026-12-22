@@ -25,7 +25,10 @@ from types import SimpleNamespace
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
+from scipy.cluster.vq import kmeans2
 from scipy.interpolate import RBFInterpolator
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
 SIZE = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
@@ -40,6 +43,18 @@ CLOTH_TEXTURE = 1024
 CUFF, CAP = 0.012, 0.03
 # Where one body's head is cut to go on another's neck: above its collar.
 NECK = {"passenger": 1.55, "concert": 1.53}
+# Round the neck and down the lapels, where the edges of the cloth are seen
+# close to: heights, and how far from the neck's middle. No collar stands
+# higher than COLLAR_TOP; cloth-coloured hair may.
+COLLAR_LOW, COLLAR_TOP, COLLAR_REACH = 1.1, 1.545, 0.19
+# How high the old neck stands inside a collar that a new one goes down, and
+# how wide a strip of it lines the collar's edge above that.
+THROAT, LINING = 1.475, 0.007
+# Collars done up to the knot of a tie, and how high it stands.
+BUTTONED = {"player": 1.462, "concert": 1.462}
+# On these the deep crease where the jacket lies on the coat parts the two
+# more cleanly than their paint does: smoothing it out would show that.
+LIFEJACKETS = {"passenger", "passenger_alt", "lady"}
 # The front of the head, which the portrait is painted on: two corners in
 # metres, and pixels to the metre.
 FACE_LOW, FACE_HIGH, FACE_SCALE = (-0.1, 1.48), (0.1, 1.72), 2560
@@ -279,8 +294,9 @@ def maps_to(body, rig, role):
     return maps
 
 
-def weigh(body, rig, role):
-    """Weights to the rig's bones, in the body's own pose."""
+def weigh(body, rig, role, collar):
+    """Weights to the rig's bones, in the body's own pose. `collar` is how
+    far each vertex is collar, which stays on the chest when the head turns."""
     n = len(body.positions)
     x, y, z = body.positions.T
     w = {name: np.zeros(n) for name in rig.names}
@@ -310,6 +326,7 @@ def weigh(body, rig, role):
     if role in ("lady", "passenger", "passenger_alt"):
         # The lifebelt's collar stands round the neck and stays on the chest.
         head *= np.where(np.abs(x) > 0.085, smoothstep(1.53, 1.56, y), 1)
+    head *= 1 - collar
     chest = smoothstep(0.93, 1.05, y)
     w["head"] = rest * head
     w["chest"] = rest * (1 - head) * chest
@@ -604,6 +621,149 @@ def plain_badge(body, pixels):
     return colour + (gold - colour) * edge
 
 
+def neck_line(body):
+    """How far back the middle of the neck is."""
+    x, y, z = body.positions.T
+    return np.median(z[(y > 1.6) & (np.abs(x) < 0.09)])
+
+
+def near_collar(positions, neck):
+    """1 round the neck and down the lapels, 0 clear of them."""
+    x, y, z = positions.T
+    return smoothstep(COLLAR_LOW, COLLAR_LOW + 0.05, y) * smoothstep(COLLAR_TOP + 0.02, COLLAR_TOP, y) \
+        * smoothstep(COLLAR_REACH, COLLAR_REACH - 0.03, np.hypot(x, z - neck)) * smoothstep(0.08, 0.05, z - neck)
+
+
+def collar_of(body, pixels, tones):
+    """Which vertices are the clothes round the neck: what is not skin and
+    runs down unbroken into the clothes on the chest (hair and beards do
+    not). Read off the painting, since a collar and a throat stand at the
+    same height."""
+    had, side = tones[1], pixels.shape[0]
+    corners = body.weld[body.triangles]
+    count = body.weld.max() + 1
+    # Two dozen places on each triangle.
+    share = np.random.default_rng(1).dirichlet([1, 1, 1], 24)
+    at = (np.einsum("sk,tkc->tsc", share, body.uvs[body.triangles]) * side).astype(int).clip(0, side - 1)
+    seen = pixels[at[..., 1], at[..., 0]].astype(float)
+    away = np.abs(seen / (seen.sum(-1, keepdims=True) + 1) - had / had.sum()).sum(-1)
+    skin = ((away < 0.09) & (seen.sum(-1) > 0.4 * had.sum())).mean(1)
+    around = np.maximum(1, np.bincount(corners.reshape(-1), minlength=count))
+    cloth = np.bincount(corners.reshape(-1), np.repeat(skin, 3), count) / around < 0.5
+    height = np.zeros(count)
+    height[body.weld] = body.positions[:, 1]
+    cloth &= height < COLLAR_TOP
+    edges = np.concatenate([corners[:, [0, 1]], corners[:, [1, 2]], corners[:, [2, 0]]])
+    edges = edges[cloth[edges].all(1)]
+    _, piece = connected_components(coo_matrix((np.ones(len(edges)), edges.T), (count, count)), False)
+    worn = np.unique(piece[cloth & (height > 1.2) & (height < 1.42)])
+    return (cloth & np.isin(piece, worn))[body.weld]
+
+
+def hem(body, pixels, tones, beheaded):
+    """The generator folds a collar's edge every couple of centimetres:
+    finer along the folds, then smoothed, so it runs as sewn. The throat
+    moves with it, or the two would part in teeth; the chin does not."""
+    def near():
+        x, y, z = body.positions.T
+        chin = smoothstep(-0.045, -0.06, z - neck_line(body)) * smoothstep(1.465, 1.48, y)
+        return near_collar(body.positions, neck_line(body)) * np.where(collar_of(body, pixels, tones), 1, 1 - chin)
+
+    corners = body.weld[body.triangles]
+    p = body.positions[body.triangles]
+    face = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0])
+    face /= np.maximum(1e-12, np.linalg.norm(face, axis=1, keepdims=True))
+    # A vertex is on a fold where the triangles round it face apart.
+    count = body.weld.max() + 1
+    mean = np.stack([np.bincount(corners.reshape(-1), np.repeat(face[:, k], 3), count) for k in range(3)], 1)
+    flat = np.linalg.norm(mean, axis=1) / np.maximum(1, np.bincount(corners.reshape(-1), minlength=count))
+    collar = collar_of(body, pixels, tones)
+    fold = (flat < 0.77)[body.weld] & (near() > 0) & collar
+    seam = collar[body.triangles].any(1) & ~collar[body.triangles].all(1) & (near()[body.triangles].min(1) > 0)
+    refine(body, fold[body.triangles].any(1) | seam)
+    if beheaded:
+        # The skin beside the collar once more: the neck is cut there.
+        x, y, _ = body.positions.T
+        collar = collar_of(body, pixels, tones)
+        away, _ = cKDTree(body.positions[collar]).query(body.positions)
+        beside = ~collar & (away < 0.011) & (y > 1.44) & (y < COLLAR_TOP + 0.03) & (np.abs(x) < 0.1)
+        refine(body, beside[body.triangles].any(1))
+    round_off(body, near(), rounds=10)
+
+
+def tidied(body, pixels, tones, throat, reach=0.006, dyes=7):
+    """The generator's paint strays over the edges of the clothes round the
+    neck, a scrap of shirt on the waistcoat and the like. There each place
+    takes the cloth that most of what is within `reach` metres of it is.
+    Below `throat`, a buttoned collar shows no skin."""
+    side = pixels.shape[0]
+    covered, (place, facing) = spread(body.uvs, body.triangles, side, body.positions, body.normals)
+    around = covered & (near_collar(place.reshape(-1, 3), neck_line(body)).reshape(side, side) > 0)
+    colour, place = pixels[around].astype(float), place[around]
+    # The cloths: the colours most of it is painted in, near shades as one.
+    shades, _ = kmeans2(colour[::7], dyes, minit="++", seed=1)
+    shades = shades[~np.isnan(shades).any(1)]
+    apart = np.linalg.norm(shades[:, None] - shades, axis=2)
+    _, cloth_of = connected_components(coo_matrix(apart < 70), False)
+    far, shade = cKDTree(shades).query(colour)
+    skin = np.abs(shades / shades.sum(1, keepdims=True) - tones[1] / tones[1].sum()).sum(1) < 0.09
+    skin &= shades.sum(1) > 0.4 * tones[1].sum()
+    # Where two have run together, it is neither.
+    plain = (far < 40) & ~(skin[shade] & (place[:, 1] < throat))
+    votes = (cloth_of[shade][:, None] == np.arange(cloth_of.max() + 1)) * plain[:, None].astype(float)
+    # Counted at even steps over the cloth, however the texture is packed.
+    key = np.concatenate([place, facing[around] * 0.003], 1)
+    _, bead, size = np.unique(np.round(key / 0.0012).astype(int), axis=0, return_inverse=True, return_counts=True)
+    bead = bead.reshape(-1)
+    gather = lambda values: np.stack([np.bincount(bead, v, len(size)) for v in values.T], 1) / size[:, None]
+    beads, votes = gather(key), gather(votes)
+    tree = cKDTree(beads)
+
+    def near(points, count):
+        away, at = tree.query(points, k=count, distance_upper_bound=reach * 1.5)
+        found = np.isfinite(away)
+        return np.where(found, at, 0), np.exp(-((away / (reach * 0.6)) ** 2)) * found
+
+    # Evening out the vote, not its outcome, leaves a clean line.
+    at, pull = near(beads, 96)
+    for _ in range(3):
+        votes = np.einsum("nk,nkc->nc", pull, votes[at])
+        votes /= np.maximum(1e-9, votes.sum(1, keepdims=True))
+    kind = votes.argmax(1)
+    beside, weight = near(key, 12)
+    share = np.einsum("nk,nkc->nc", weight, votes[beside])
+    share /= np.maximum(1e-9, share.sum(1, keepdims=True))
+    first, second = np.argsort(-share, 1)[:, :2].T
+    row = np.arange(len(key))
+    middle = np.stack([(shades[cloth_of == k]).mean(0) for k in range(cloth_of.max() + 1)])
+
+    def painted(where, cloth):
+        """The colour of `cloth` there: its own paint, or, where that is some
+        other cloth's, what is beside it."""
+        out = colour[where]
+        wrong = ~(plain[where] & (cloth_of[shade[where]] == cloth))
+        at, pull = near(key[where][wrong], 96)
+        pull = pull * (kind[at] == cloth[wrong, None])
+        total = (pull * amount[at]).sum(1)
+        mixed = np.einsum("nk,nkc->nc", pull, paint[at]) / np.maximum(1e-6, total)[:, None]
+        out[wrong] = np.where(total[:, None] > 0.02, mixed, middle[cloth[wrong]])
+        return out
+
+    own = plain & (cloth_of[shade] == kind[bead])
+    paint = np.stack([np.bincount(bead, own * c, len(size)) for c in colour.T], 1)
+    amount = np.bincount(bead, own.astype(float), len(size))
+    done = painted(row, first)
+    # Across a texel or so one runs into the other, or the edge is a stair.
+    two = share[row, first] + share[row, second]
+    mix = smoothstep(0.62, 0.38, share[row, first] / np.maximum(1e-9, two))
+    edge = np.flatnonzero(mix > 0)
+    done[edge] += mix[edge, None] * (painted(edge, second[edge]) - done[edge])
+    out = pixels.copy()
+    out[around] = done.clip(0, 255).astype(out.dtype)
+    gutter = ndimage.distance_transform_edt(~covered, return_distances=False, return_indices=True)
+    return out[tuple(gutter)]
+
+
 def back_of_belt(body, pixels):
     """The generator left this lifebelt no back: it takes the front's."""
     low, high, scale = (-0.3, 1.0), (0.3, 1.6), 1000
@@ -735,16 +895,20 @@ class Figure:
             inside = (u > 0) & (u < 1) & (v > 0) & (v < 1) & (body.positions[:, 2] < depth[row, column] + limit)
             return mask[row, column] * inside
 
-        _, mask, _, depth, _ = paint_face(body, pixels, role, portrait)
+        _, mask, _, depth, tones = paint_face(body, pixels, role, portrait)
         refine(body, face_share(mask, depth)[body.triangles].max(1) > 0.02)
         round_off(body, face_share(mask, depth))
+        if role not in LIFEJACKETS:
+            hem(body, pixels, tones, role in BUTTONED)
+            pixels = tidied(body, pixels, tones, BUTTONED.get(role, 0))
         painted, mask, own, depth, tones = paint_face(body, pixels, role, portrait)
         self.tone = tones[0]
         own = skin_tone(own, tones)
         self.skin = own + (painted - own) * mask[..., None]
 
         self.maps = maps_to(body, rig, role)
-        self.weights = weigh(body, rig, role)
+        self.collar = collar_of(body, pixels, tones)
+        self.weights = weigh(body, rig, role, self.collar)
         # The hands, and the head and neck down to the collar.
         hands = self.weights[:, [rig.names.index(b) for b in ("hand.L", "hand.R")]].sum(1) > 0.3
         x, y, _ = body.positions.T
@@ -763,7 +927,8 @@ class Figure:
             body.triangles = body.triangles[~hidden]
         shares = face_share(mask, depth, 0.008)[body.triangles]
         self.on_view = np.stack(on_view(body.positions), 1)
-        self.face = (shares.max(1) > 0.01) & (body.normals[body.triangles][:, :, 2].max(1) < 0) & (self.on_view[body.triangles].min((1, 2)) > 0)
+        seen = self.on_view[body.triangles]
+        self.face = (shares.max(1) > 0.01) & (body.normals[body.triangles][:, :, 2].max(1) < 0) & (seen.min((1, 2)) > 0) & (seen.max((1, 2)) < 1)
 
     def leads(self, bones):
         """The vertices held mostly by one of these bones."""
@@ -800,6 +965,23 @@ class Figure:
             weights[:, sleeve] += weights[:, hand]
             weights[:, hand] = 0
         return positions, weights, ~beyond[body.triangles].all(1), closes[body.triangles].all(1)
+
+    def beheadable(self, weights):
+        """For a body the game gives another head: the head and neck held by
+        the head bone alone, whose triangles come off with it, down to a
+        strip of skin that lines the collar and stays with it. Cut at the
+        collar itself, its edge would be the triangles' teeth. Returns
+        (weights, the triangles wholly one or the other)."""
+        names, (x, y, _) = self.rig.names, self.body.positions.T
+        head, chest = names.index("head"), names.index("chest")
+        weights = weights.copy()
+        away, _ = cKDTree(self.body.positions[self.collar]).query(self.body.positions)
+        off = ~self.collar & (y > THROAT) & (away > LINING) & (np.abs(x) < 0.2)
+        weights[off] = np.eye(len(names))[head]
+        weights[~off, chest] += weights[~off, head]
+        weights[~off, head] = 0
+        corners = off[self.body.triangles]
+        return weights, corners.all(1) | ~corners.any(1)
 
     def seated(self, positions, weights):
         """The back of a long coat hangs from the hips when its wearer sits,
@@ -850,7 +1032,8 @@ def dyed(pixels, dye):
     """The player's navy coat in another colour: the dark blue cloth only."""
     r, g, b = pixels[..., 0], pixels[..., 1], pixels[..., 2]
     blue = smoothstep(-2, 5, b - np.maximum(r, g)) * smoothstep(90, 60, b)
-    light = pixels.mean(-1) / np.median(pixels.mean(-1)[blue > 0.9])
+    # Where white has bled into it, it is no lighter than a fold in the light.
+    light = np.minimum(1.6, pixels.mean(-1) / np.median(pixels.mean(-1)[blue > 0.9]))
     return pixels + blue[..., None] * (light[..., None] * np.array(dye, float) - pixels)
 
 
@@ -932,6 +1115,9 @@ def seat(name, figures, rigs, out):
         keep &= untorn
     if face:
         keep &= ~head(figure)
+    if name in FACED:
+        weights, whole = figure.beheadable(weights)
+        keep &= whole
     tone = FACED.get(name, donor.tone)
     materials, images = figure.materials(0), figure.images(dye=dye, tone=tone)
     parts = figure.parts(band, maps(figure), keep & ~closes, 0, positions, weights)
