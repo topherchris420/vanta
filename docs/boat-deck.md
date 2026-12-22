@@ -29,6 +29,10 @@ Every value the engine carries is radiance in nits, in half-float buffers, from 
 - **The eye's glare:** the bloom chain now follows the CIE general glare spread function (`lib/obscura/glare.js`) for a 30-year-old with brown eyes. Each blur scale carries the share of a point's light the eye scatters into its ring of angles, outside the central 0.2°. That is the light that surrounds a lamp at night. The studio keeps its old even bloom.
 - **Lit windows:** the cabins' windows show drawn curtains lit from behind, so they read as rooms and not as flat panels of light.
 
+## Photographed surfaces
+
+The deck planking, white paint, dark steel, teak, canvas and cabin curtains take photographs made with Higgsfield (`public/titanic/textures/`). `scripts/preparePhotoTextures.py` turns each into maps the engine reads: a grey detail map that multiplies the material's own colour (so the palette in `photometry.js` still sets the colour), a roughness scale, a tangent-space normal map from the photograph's fine relief, and for the curtains an emission map. Where a photograph's edges don't meet, the script cross-fades its last eighth into its first so it tiles without a seam. `lib/titanic/ship.js` reads `manifest.json` and falls back to the generated maps when a file is missing.
+
 ## The sea at 22.5 knots
 
 `scripts/bakeKelvinWake.py` bakes the ship's own waves from first principles. In the ship's frame each plane wave travelling at angle θ to the course must keep pace, so on deep water its wavenumber is g/(U cos θ)². Summed over θ from a crest at the bow and a trough at the stern, that gives Kelvin's pattern: transverse waves about 86 m long astern and divergent waves along the 19.47° wedge, with the steepest slope set to 0.075. The bake also lays foam where the bow wave breaks along the forward hull and in the propeller wake astern. The sea around the ship takes these maps (`public/titanic/sea/`), so the stars' reflections break up inside the wake and stay sharp outside it.

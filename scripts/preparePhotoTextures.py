@@ -5,9 +5,9 @@
 The folder holds any of deck, paint, steel, wood, cloth and curtain, each
 as .png or .jpg (the Higgsfield generations for the boat deck). For each:
 
-- Tile: the image is wrapped by half its size and its seams are hidden by
-  blending with the unwrapped image under a cross-shaped mask, so it
-  repeats without a visible edge.
+- Tile: along each axis whose two edges don't already meet, the last
+  eighth of the image is cross-faded into the first and dropped, so it
+  repeats without a visible edge and without ghosted copies of itself.
 - Detail: grey luminance scaled to a mean of 0.9, which multiplies the
   set's palette colour exactly as the generated detail maps do (the palette
   keeps the colour; the photograph brings the plank, rivet and weave).
@@ -37,16 +37,32 @@ TILE_METRES = {"deck": (1.404, 5.6), "paint": (1.83, 1.22), "steel": (1.83, 1.22
 RELIEF = {"deck": 0.004, "paint": 0.003, "steel": 0.004, "wood": 0.001, "cloth": 0.0006}
 
 
+def wrap_axis(rgb, axis):
+    """Join the image's far edge to its near edge along one axis.
+
+    Where the two edges already meet (the step across them is no larger
+    than the image's own steps) the axis is left alone. Otherwise the last
+    eighth is cross-faded into the first and dropped, so the tile repeats
+    through a short blend of its own two edges rather than a cut.
+    """
+    a = np.moveaxis(rgb, axis, 0)
+    n = a.shape[0]
+    grey = a.mean(axis=-1)
+    inner = np.abs(np.diff(grey, axis=0)).mean()
+    step = np.abs(grey[0] - grey[-1]).mean()
+    if step <= 1.3 * inner:
+        return rgb
+    band = max(8, n // 8)
+    t = np.linspace(0, 1, band, endpoint=False)
+    t = t * t * (3 - 2 * t)
+    shape = (band,) + (1,) * (a.ndim - 1)
+    head = a[n - band:] * (1 - t.reshape(shape)) + a[:band] * t.reshape(shape)
+    joined = np.concatenate([head, a[band:n - band]], axis=0)
+    return np.moveaxis(joined, 0, axis)
+
+
 def seamless(rgb):
-    h, w = rgb.shape[:2]
-    shifted = np.roll(np.roll(rgb, h // 2, axis=0), w // 2, axis=1)
-    y = np.abs(np.linspace(-1, 1, h))[:, None]
-    x = np.abs(np.linspace(-1, 1, w))[None, :]
-    # 1 near the image's own edges (where the shifted copy is whole), 0 at
-    # its centre (where the original is whole).
-    edge = np.clip(np.maximum(x, y) * 1.6 - 0.6, 0, 1)
-    edge = edge * edge * (3 - 2 * edge)
-    return rgb * (1 - edge[..., None]) + shifted * edge[..., None]
+    return wrap_axis(wrap_axis(rgb, 0), 1)
 
 
 def luminance(rgb):
