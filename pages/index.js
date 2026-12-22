@@ -377,7 +377,7 @@ export default function Home() {
             </h1>
             <p className={styles.heroLead}>I make strange things and test whether they work.</p>
             <div className={styles.actions}>
-              <a href="/studio" className={styles.primary}>Visit the 3D studio</a>
+              <a href="/studio?tier=best" className={styles.primary}>Visit the 3D studio</a>
               <a href="#work" className={styles.quiet}>Browse the work</a>
               <button
                 type="button"
@@ -580,6 +580,13 @@ export default function Home() {
                 </a>
               ))}
             </nav>
+            {/* What the sand beside this draws while all five notes sound
+                (lib/plate/iris.js). */}
+            <p className={styles.eyeNote}>
+              The third eye, open to God. When all five notes sound, the sand
+              takes the places of a pine cone&rsquo;s scales, each a golden angle on
+              from the last. The pineal gland is named for that cone.
+            </p>
             <div className={styles.colophon}>
               <p>
                 Tuned to one chord: {coda.notes.join(" · ")}

@@ -12,6 +12,10 @@ const STEP = 1 / 60;
 const TURN = 0.055;
 const SETTLE = 3.4;
 const TUNING = 2.6;
+// Seconds the sand takes to leave the chord's waves for the eye's scales, and
+// how fast the eye opens and shuts.
+const OPENING = 3.6;
+const LID = 1.6;
 // How far out of tune each wave arrives.
 const DETUNED = [1.1, -0.8, 0.62, -0.46, 1.5];
 // Each time frames run late the picture gives something up, and never asks for
@@ -88,10 +92,13 @@ export default function Plate({ ids, harmonics, sounding }) {
       let late = 0;
       let counted = 0;
       let press = 0;
+      let eye = 0;
       let finger = null;
       const opening = pose.light > 0.5 && !quiet.matches && window.scrollY < window.innerHeight * 0.4;
 
       const target = () => levelsFor(ids, soundingRef.current);
+      // All five notes together open the eye.
+      const whole = () => ids.every((id) => soundingRef.current.includes(id));
       const resize = () => {
         const [, scale] = QUALITY[quality];
         plate.resize(window.innerWidth, window.innerHeight, getSafePixelRatio(window.devicePixelRatio, mobile) * scale);
@@ -122,8 +129,10 @@ export default function Plate({ ids, harmonics, sounding }) {
       const settleAtOnce = () => {
         plate.levels.set(target());
         plate.phases.fill(0);
+        eye = whole() ? 1 : 0;
+        plate.setEye(eye);
         for (let i = 0; i < 40; i += 1) plate.step({ kick: 0.5 });
-        for (let i = 0; i < 200; i += 1) plate.step();
+        for (let i = 0; i < 260; i += 1) plate.step();
         setLight(1);
         show();
       };
@@ -157,6 +166,9 @@ export default function Plate({ ids, harmonics, sounding }) {
           wanted.forEach((level, i) => { plate.levels[i] += (level - plate.levels[i]) * amount; });
           const away = opening ? 1 - ease(clamp(clock / TUNING)) : 0;
           DETUNED.forEach((offset, i) => { plate.phases[i] = offset * away; });
+          const open = whole() && !(opening && clock < TUNING) ? 1 : 0;
+          eye += Math.max(-elapsed * LID * 2, Math.min(elapsed * LID, open - eye));
+          plate.setEye(ease(eye) * eye);
           owed = Math.min(owed + elapsed, STEP * 3);
           while (owed >= STEP) {
             plate.step({ kick, finger: finger && { ...finger, press } });
@@ -191,7 +203,7 @@ export default function Plate({ ids, harmonics, sounding }) {
         if (quiet.matches) return settleAtOnce();
         kick = Math.max(kick, 0.42);
         struckAt = clock;
-        return wake(SETTLE);
+        return wake(whole() ? OPENING : SETTLE);
       };
       const onScroll = () => (quiet.matches ? redraw() : wake(0));
       const onResize = () => { resize(); onScroll(); };
@@ -216,8 +228,12 @@ export default function Plate({ ids, harmonics, sounding }) {
       if (quiet.matches) settleAtOnce();
       else {
         plate.levels.set(target());
-        if (!opening) for (let i = 0; i < 120; i += 1) plate.step();
-        wake(opening ? TUNING + 2.4 : 0.6);
+        if (!opening) {
+          eye = whole() ? 1 : 0;
+          plate.setEye(eye);
+          for (let i = 0; i < 240; i += 1) plate.step();
+        }
+        wake(opening ? TUNING + OPENING : 0.6);
       }
       apiRef.current = { retune };
       setLive(true);

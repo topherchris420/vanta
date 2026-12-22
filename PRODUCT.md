@@ -49,7 +49,7 @@ The page runs in this order:
 4. Five channel sections. Each opens on its title, set as wide as its string is long, with its figure in the sand. A figure that shows one work stands beside that work; a quote, a gallery or a recording hangs over all of them, with the works in columns below. A work with more than five receipts shows four and folds the rest under "more".
 5. Intervals.
 6. The research atlas gateway, with the Event Horizon Archive at its door. The archive loads as it comes near.
-7. The coda: the collaboration footer (email first, then elsewhere links), where all five notes sound as one chord, closed by a colophon that names it.
+7. The coda: the collaboration footer (email first, then elsewhere links), where all five notes sound as one chord and the sand opens into the eye, with a line that says what the eye is, closed by a colophon that names the chord.
 
 State:
 
@@ -91,6 +91,8 @@ The home page is laid out on the chord it plays. `lib/chordGeometry.js` works ev
 - **Length.** The notes stand at 3 : 4 : 5 : 6 : 8, so their strings are 1, 3/4, 3/5, 1/2 and 3/8 as long. Titles, pictures and rules take those lengths. A string is the only rule the page draws, and it moves when it is crossed or sounded.
 - **Width.** Science Gothic has a width axis, and the same lengths fall on 200, 150, 120, 100 and 75. Each title is set at its string's width and sized from the font's own ink (`lib/typeMetrics.json`), so it begins and ends with the string. In the headline, "notes" sets each letter at the width of one string, and "chord" sets all five at their mean.
 - **Figure.** Each note is drawn with as many lobes as its place in the chord, as sand on a ringing plate. It is a drawing made from the physics, not a recording of a plate.
+- **The eye.** All five notes together open an eye in the sand: the third eye, open to God. The pineal gland is named for the pine cone, whose scales each sit a golden angle on from the last, so the iris is built the same way (`lib/plate/iris.js`): 610 places, the first 89 left open for the pupil, which makes the iris the pupil times the golden ratio squared. Light comes down into the pupil. It is the hero's figure and the coda's, and nothing else uses it.
+- **Proportion.** Uneven columns divide by the golden ratio (1.618 to 1) and space goes up by it (`--space-1` to `--space-5`). Strings, titles and pictures keep the chord's lengths.
 - **Colour.** Black ground, white type. Any other colour means a note is sounding: each channel has the enamel of its chime (`lib/enamels.js`), and brass means several notes at once.
 - **Voice.** Questions lean ten degrees; statements stand upright. Sentence case throughout, no labels above headings, no cards, no boxes.
 - The open experiments are etched plates on a graticule, numbered in series order, with a final line that says how the series loops.

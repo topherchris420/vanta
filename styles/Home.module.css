@@ -23,7 +23,14 @@
   --font-mono: var(--font-science), "Arial", sans-serif;
   /* One edge for everything, wide enough at the sides for the rail to stand in. */
   --edge: clamp(1.25rem, 5.6vw, 6rem);
-  --between: clamp(5rem, 13vh, 9rem);
+  /* Space goes up by the golden ratio, as the columns divide by it: each step
+     is the sum of the two before. */
+  --space-1: 1rem;
+  --space-2: 1.618rem;
+  --space-3: 2.618rem;
+  --space-4: 4.236rem;
+  --space-5: 6.854rem;
+  --between: clamp(var(--space-4), 13vh, var(--space-5));
   position: relative;
   min-height: 100vh;
   background: var(--ground);
@@ -241,11 +248,11 @@
 .hero {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
   align-items: end;
-  column-gap: 3rem;
+  column-gap: var(--space-3);
   min-height: max(100svh, 44rem);
-  padding-bottom: clamp(1.75rem, 5vh, 3.25rem);
+  padding-bottom: clamp(var(--space-2), 5vh, var(--space-3));
   overflow: clip;
 }
 /* The front of the stage falls into the dark where the words stand. */
@@ -420,7 +427,7 @@
   z-index: 3;
   inset: auto 0 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
   align-items: end;
   gap: 1.5rem 3rem;
   padding: 0 var(--edge) clamp(2rem, 6vh, 4rem);
@@ -441,7 +448,7 @@
 
 .practice {
   display: grid;
-  grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
   gap: 3rem;
   align-items: end;
   padding-block: var(--between);
@@ -544,9 +551,9 @@
 
 /* The works stand in columns. One with a picture takes the whole row, the
    picture as wide as the string its channel is played on. */
-.workList { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: clamp(3rem, 7vh, 4.5rem) clamp(2rem, 4vw, 4.5rem); margin: 0; padding: 0; list-style: none; }
+.workList { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: clamp(var(--space-3), 7vh, var(--space-4)) clamp(var(--space-2), 4vw, var(--space-4)); margin: 0; padding: 0; list-style: none; }
 .channelArtifact + .workList { margin-top: clamp(2.5rem, 6vh, 4rem); }
-.workEntry[data-pictured] { display: grid; grid-column: 1 / -1; grid-template-columns: calc(var(--length) * 100%) minmax(0, 1fr); align-items: start; column-gap: clamp(2rem, 4vw, 4.5rem); }
+.workEntry[data-pictured] { display: grid; grid-column: 1 / -1; grid-template-columns: calc(var(--length) * 100%) minmax(0, 1fr); align-items: start; column-gap: clamp(var(--space-2), 4vw, var(--space-4)); }
 
 .channelArtifact figure { margin: 0; }
 .artifactFigure a { display: block; }
@@ -594,7 +601,7 @@
 
 /* Intervals --------------------------------------------------------------- */
 
-.intervals { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0 clamp(2rem, 6vw, 7rem); padding-block: var(--between); }
+.intervals { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0 clamp(var(--space-2), 6vw, var(--space-5)); padding-block: var(--between); }
 .intervalsIntro { position: sticky; top: 5.5rem; align-self: start; }
 .intervalsIntro h2 { max-width: 12ch; }
 .intervalsHint { max-width: 44ch; margin: 0; color: var(--muted-bright); }
@@ -634,11 +641,11 @@
 
 /* Experiments and the bench ------------------------------------------------ */
 
-.sectionHead { display: grid; grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr); align-items: end; gap: 1rem 3rem; margin-bottom: clamp(2rem, 5vh, 3.5rem); }
+.sectionHead { display: grid; grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); align-items: end; gap: var(--space-1) var(--space-3); margin-bottom: clamp(var(--space-2), 5vh, var(--space-4)); }
 .sectionHead h2 { margin-bottom: 0; }
 .sectionHead p { margin: 0; color: var(--muted-bright); }
 .experiments { padding-top: var(--between); scroll-margin-top: 0; }
-.plates { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(2.25rem, 6vh, 4rem) clamp(1.25rem, 2.6vw, 3rem); }
+.plates { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(var(--space-2), 6vh, var(--space-4)) clamp(var(--space-1), 2.6vw, var(--space-3)); }
 .plates a { display: flex; flex-direction: column; text-decoration: none; }
 .plateEtching { position: relative; display: block; margin-bottom: 0.9rem; color: var(--muted-bright); font-style: normal; transition: color 200ms ease; }
 .plateEtching svg { display: block; width: 100%; height: auto; }
@@ -654,12 +661,12 @@
 .dispatch a > span { margin-top: 0.4rem; color: var(--muted-bright); font-size: 0.9375rem; line-height: 1.5; }
 
 .dispatch { padding-top: var(--between); scroll-margin-top: 0; }
-.dispatch nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem clamp(1.5rem, 4vw, 4.5rem); }
+.dispatch nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3) clamp(var(--space-2), 4vw, var(--space-4)); }
 .dispatch a { display: flex; flex-direction: column; text-decoration: none; }
 
 /* The atlas ---------------------------------------------------------------- */
 
-.gateway { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 3rem clamp(2rem, 6vw, 7rem); align-items: center; padding-block: var(--between); }
+.gateway { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--space-3) clamp(var(--space-2), 6vw, var(--space-5)); align-items: center; padding-block: var(--between); }
 .gatewayCopy > p { max-width: 52ch; margin: 0; color: var(--muted-bright); }
 .gatewayCopy nav { display: grid; margin-block: 1.5rem 1.75rem; }
 .gatewayCopy nav a { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; padding-block: 0.65rem; text-decoration: none; }
@@ -674,16 +681,17 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   align-items: center;
-  gap: 2rem clamp(1.5rem, 4vw, 4.5rem);
+  gap: var(--space-2) clamp(var(--space-2), 4vw, var(--space-4));
   min-height: 100svh;
   padding-block: 5.5rem 2.5rem;
 }
-.codaCopy h2 { margin: 0 0 2rem -0.04em; font-size: clamp(2.5rem, 5.1vw, 5.25rem); font-stretch: 129%; font-weight: 700; letter-spacing: -0.012em; line-height: 0.98; }
+.codaCopy h2 { margin: 0 0 var(--space-2) -0.04em; font-size: clamp(2.5rem, 5.1vw, 5.25rem); font-stretch: 129%; font-weight: 700; letter-spacing: -0.012em; line-height: 0.98; }
 .codaPlate { justify-self: center; width: min(100%, 100svh - 9rem); aspect-ratio: 1; }
 .elsewhere { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin-top: 1.5rem; }
 .elsewhere a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 500; text-decoration-color: var(--line-strong); text-underline-offset: 0.35em; }
 .elsewhere a:hover { text-decoration-color: currentColor; }
-.colophon { max-width: 56ch; margin-top: 2.5rem; color: var(--muted); font-size: 0.9375rem; }
+.eyeNote { max-width: 52ch; margin: var(--space-2) 0 0; line-height: 1.618; }
+.colophon { max-width: 56ch; margin-top: var(--space-2); color: var(--muted); font-size: 0.9375rem; }
 .colophon p { margin: 0.6rem 0 0; }
 
 /* Search -------------------------------------------------------------------- */
