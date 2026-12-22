@@ -4,7 +4,9 @@
 
 Vanta is Christopher Woodyard’s interactive portfolio. Writing, instruments, simulated worlds, art, and music each have a room in the studio and a note in the chord.
 
-[**Enter the studio**](https://mitpress.vercel.app/studio) · [Portfolio](https://mitpress.vercel.app/) · [Research atlas](https://mitpress.vercel.app/research)
+[**Make a playable print**](https://mitpress.vercel.app/studio). Choose **Play the Chord Press** on the opening screen.
+
+[Portfolio](https://mitpress.vercel.app/) · [Research atlas](https://mitpress.vercel.app/research)
 
 ## A picture that keeps a sound
 
