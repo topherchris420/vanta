@@ -1,0 +1,10 @@
+{
+  "width": 6144,
+  "height": 384,
+  "span": 0.314159,
+  "near": 0.9,
+  "far": 26,
+  "clearance": 0.418879,
+  "sunSkyline": 3.94,
+  "moonSkyline": 4.92
+}

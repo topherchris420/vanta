@@ -123,3 +123,10 @@ test("a material's glow can change after the build, returning the records to upl
   assert.deepEqual([...reordered.records].filter((_, i) => i % RECORD_WORDS === 0), albedo, "albedo and flags are untouched");
   assert.equal(setEmissive(reordered.records, new Uint32Array(0), [1, 1, 1]), null, "no triangles, nothing to upload");
 });
+
+test("a scene can correct a material's colour for the engine", () => {
+  const { albedoOf } = require("../lib/obscura/triangles");
+  assert.deepEqual(albedoOf({}), [1, 1, 1]);
+  assert.deepEqual(albedoOf({ color: { r: 0.5, g: 0.25, b: 1 } }), [0.5, 0.25, 1]);
+  assert.deepEqual(albedoOf({ color: { r: 0.5, g: 0.25, b: 1 }, userData: { albedo: [2, 4, 0.5] } }), [1, 1, 0.5]);
+});

@@ -75,15 +75,27 @@ function AnchoredPrompt({ apiRef, label, onInteract, touch }) {
   );
 }
 
+// The ridge across the lake stands four degrees up where the sun goes down.
+const sunPlace = (height) => {
+  const degrees = Math.abs(Math.round(height));
+  if (height < -0.25) return `${degrees}° below the horizon`;
+  return height < 4 ? `${degrees}° up, behind the ridge` : `${degrees}° up`;
+};
+
 // The scene keeps these choices when Help closes or the graphics tier
 // changes. Read back the current values when reopening the controls.
 function LightingControls({ apiRef }) {
   const scene = apiRef.current;
   const [ev, setEv] = useState(() => scene.getLighting().compensation);
   const [indirect, setIndirect] = useState(() => scene.getLighting().indirect);
+  const [sun, setSun] = useState(() => scene.getLighting().sun);
   const adjust = (value) => {
     scene.setExposureCompensation(value);
     setEv(value);
+  };
+  const moveSun = (value) => {
+    scene.setSunHeight(value);
+    setSun(scene.getLighting().sun);
   };
   return (
     <>
@@ -107,6 +119,17 @@ function LightingControls({ apiRef }) {
           onChange={event => adjust(Number(event.target.value))} />
         {ev !== 0 && <button type="button" className={styles.textButton} onClick={() => adjust(0)}>Reset exposure</button>}
       </div>
+      {sun && !sun.night && (
+        <div className={styles.control}>
+          <label htmlFor="studio-sun">
+            Sun
+            <output htmlFor="studio-sun">{sunPlace(sun.height)}</output>
+          </label>
+          <input type="range" id="studio-sun" min={sun.lowest} max={sun.highest} step="0.5" value={sun.height}
+            aria-valuetext={sunPlace(sun.height)} onChange={event => moveSun(Number(event.target.value))} />
+          {sun.moved && <button type="button" className={styles.textButton} onClick={() => moveSun(null)}>Reset sun</button>}
+        </div>
+      )}
     </>
   );
 }

@@ -439,7 +439,10 @@ An earlier comparison shows [High beside the first version of Ultra](screenshots
 
 - **Choosing it.** The opening screen has a **Turn on Ultra lighting** button, and Graphics under Help offers "Ultra (live light, WebGPU)" only when
   the browser hands out a WebGPU adapter, and `/studio?tier=ultra` asks for it from the
-  address. The studio never picks Ultra by itself. The WebGL room stays on screen while
+  address. The home page's **Visit the 3D studio** opens `/studio?tier=best`, which starts
+  on Ultra when WebGPU is backed by a graphics card, and leaves Graphics on Auto so the
+  governor may step down. Phones, software adapters and a plain `/studio` never start on
+  Ultra by themselves. The WebGL room stays on screen while
   Obscura starts (pipelines, the ray hierarchy, the first pass over the probes), then
   the canvases swap. A failed start, a lost device or a validation error during startup
   drops the studio to High and announces it. When frames run slow, the frame governor
@@ -456,9 +459,9 @@ An earlier comparison shows [High beside the first version of Ultra](screenshots
 
   | Light | Level |
   | --- | --- |
-  | Sun at 8.44° | about 40,000 lux, from a clear atmosphere's air mass (Kasten–Young, turbidity 3), coloured by the same transmittance |
-  | Lake panorama | 4,000 nits per unit of its linear colour by day; 12 after dark |
-  | Moon | 1.5 lux, bluish |
+  | Sun at 8.44° | about 56,000 lux facing it, coloured by the air it crosses |
+  | Sky | what the atmosphere scatters: near 600 nits overhead and 10,000 at the horizon beside that sun; 2 to 50 nits in the blue hour |
+  | Moon | a crescent of 1,500 nits, which lights nothing by itself |
   | Lamps | three.js intensity × 40 cd (points) or × 60 cd (spots): the desk lamp near 50 cd, the gallery spots near 1,000 cd |
   | Bulbs, shades, the softbox face | 900 nits per unit of their colour |
   | Screens | 180 nits per unit |
@@ -469,6 +472,27 @@ An earlier comparison shows [High beside the first version of Ultra](screenshots
   brighter scene, about one toward a darker one. As on the other tiers, the eye adapts
   only partly around a held level, and after dark it is held back further, so night
   stays a night. Ultra keeps 30% of that hold, because its lamps light the room.
+- **Outdoors.** Nothing past the glass is a photograph. `lib/obscura/atmosphere.js` works
+  out the sky from the sun's height alone: Rayleigh scattering by air, Mie scattering by
+  haze and absorption by ozone, with every order of scattering (Hillaire 2020, Bruneton's
+  coefficients). It gives the sun's colour and strength too, so the light on the floor
+  and the light on the mountains agree. `shaders/outdoors.js` draws the result into a
+  6144 × 768 half-float panorama whenever the sun moves: the clear sky, two decks of cloud
+  lit by the sun at their own height, the range, and the air between. The camera, the
+  probes, the reflections and the long exposure all read that one panorama, and add the
+  sun's disc, the moon, stars and the lake, whose glitter follows Cox and Munk's wave
+  slopes. The range is geometry, not a picture: `scripts/bakeStudioTerrain.cjs` raises
+  it, wears it down with 420,000 drops of rain, plants some 380,000 trees and stores
+  which way each point faces, how far it is and how high the sun must stand to reach it.
+  The other tiers keep `alpine-lake.webp`.
+- **The sun moves.** After dark, the sun sets behind the ridge over a few seconds and
+  stops 6.5° below the horizon, in the blue hour. Under Help, **Sun** puts it anywhere
+  from 10° below the horizon to 45° up, always on the same bearing. Shadows, bounced
+  light, clouds and exposure follow.
+- **The film.** Ultra prints through AgX with a little contrast added
+  (`lib/obscura/film.js`), so strong light rolls off toward white where a clip would hold
+  sunlit oak at full orange. The rooms' air scatters 0.0009 per metre: beams show against
+  a shaded wall and nowhere else.
 - **The frame.** The engine draws a G-buffer and lights it once per pixel. The sun's
   shadow is a 4096 × 2048 map, softened by the sun's own size: the penumbra widens
   with the distance to the blocker. Every studio lamp is computed analytically per
@@ -559,7 +583,9 @@ The visible mountain range is an original landscape. Run
 field from the lake outward and shades each visible slope. The 4096 × 768
 strip covers 360° of azimuth and 67.5° above the water. Alpha distinguishes
 land (128) from sky (255) so the same skyline can be lit two ways. Preserve
-that channel when re-encoding the texture. The terrace, grasses, maples and
+that channel when re-encoding the texture. Ultra's range is another landscape:
+`node scripts/bakeStudioTerrain.cjs` rebuilds `alpine-ground.webp`, `alpine-relief.webp`
+and `lib/studio/scene/alpineRange.json` together, in about 20 seconds. The terrace, grasses, maples and
 window frames are geometry. The distant shore stays at infinity.
 
 The following [CC0 assets from Poly Haven](https://polyhaven.com/license) are served from
@@ -763,7 +789,10 @@ The renderer loads `transport.bin` and the current bake runs without Godot.
 - On Ultra, the dust motes are lit by the sun only, so they vanish after dark. Glass and
   other transparent surfaces ignore normal and roughness maps; the studio's glass has
   none.
-- The sun is fixed at one hour of one afternoon. There is no time-of-day cycle.
+- The sun is fixed at one hour of one afternoon, except on Ultra, where Help moves it. It
+  rises and sets on one bearing, because the ridges' shadows are baked for that bearing.
+- Ultra's clouds are two flat decks. They take the sun's colour and shade themselves, but
+  cast no shadow on the range or the room, and do not drift.
 - The framed desktop shows the room as it was when you sat down; the scene is paused
   behind it, as it was when the desktop covered the whole screen.
 

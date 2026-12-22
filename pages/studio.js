@@ -32,7 +32,7 @@ const StudioStage = dynamic(() => import("../components/studio/StudioStage"), { 
 
 const { buildStudioContent } = studioContent;
 const { createTerminal } = terminalModel;
-const { TIERS, initialTier, resolveRequestedTier } = quality;
+const { TIERS, asksForBest, initialTier, resolveRequestedTier } = quality;
 const { CHLADNI_MODES, SYNTH_DEFAULTS, normalizeSynth, midiToFrequency } = instruments;
 
 const FOUND_KEY = "vanta:studio:found:v1";
@@ -121,6 +121,9 @@ export default function Studio({ documents, notes }) {
 
   /* ------------------------------------------------------------ runtime */
 
+  // Whether WebGPU here is a graphics card and not a software stand-in.
+  const graphicsCard = useRef(false);
+
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const coarse = window.matchMedia("(pointer: coarse)");
@@ -145,7 +148,11 @@ export default function Studio({ documents, notes }) {
     // Ultra only if one is given.
     if (navigator.gpu?.requestAdapter) {
       navigator.gpu.requestAdapter({ powerPreference: "high-performance" })
-        .then((adapter) => setWebgpu(Boolean(adapter)), () => setWebgpu(false));
+        .then((adapter) => {
+          const info = adapter?.info ?? adapter;
+          graphicsCard.current = Boolean(adapter) && !info.isFallbackAdapter && !adapter.isFallbackAdapter;
+          setWebgpu(Boolean(adapter));
+        }, () => setWebgpu(false));
     } else setWebgpu(false);
     try {
       const stored = JSON.parse(window.localStorage.getItem(FOUND_KEY) || "[]");
@@ -853,12 +860,16 @@ export default function Studio({ documents, notes }) {
   };
 
   // `?tier=ultra` waits for the scene and the adapter, then chooses Ultra as
-  // the visitor would.
+  // the visitor would. `?tier=best` starts there and leaves Graphics on Auto.
   const requestedTier = useRef(false);
   useEffect(() => {
     if (!apiReady || !webgpu || requestedTier.current) return;
     requestedTier.current = true;
     if (resolveRequestedTier(window.location.search, "high", true) === "ultra") onTier("ultra");
+    else if (asksForBest(window.location.search, { webgpu: graphicsCard.current, isMobile: isMobileDevice() })) {
+      api()?.setTier("ultra", { manual: false });
+      setTierId("ultra");
+    }
     // onTier only reaches the scene and state setters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [apiReady, webgpu]);
