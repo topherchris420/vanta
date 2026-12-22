@@ -35,3 +35,7 @@ test("runtime capabilities - getSafePixelRatio bounds", () => {
   assert.equal(runtime.getSafePixelRatio(1, false), 1);
   assert.equal(runtime.getSafePixelRatio(undefined, false), 1);
 });
+
+test("runtime capabilities - hasWebGL2 says no where there is no browser", () => {
+  assert.equal(runtime.hasWebGL2(), false);
+});

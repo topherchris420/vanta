@@ -1,22 +1,16 @@
 import { useRef } from "react";
 import signalExperience from "../lib/signalExperience";
+import enamels from "../lib/enamels";
 import styles from "../styles/Home.module.css";
 
 const { createFrequencyRailItems, resolveRailKeyIndex } = signalExperience;
 
-function NoteTrace({ frequency }) {
-  const d = Array.from({ length: 61 }, (_, x) => {
-    const t = x / 60;
-    const sample = Math.sin(Math.PI * t) * Math.sin(2 * Math.PI * (frequency / 115) * t);
-    return `${x ? "L" : "M"}${x} ${(12 + 9 * sample).toFixed(2)}`;
-  }).join(" ");
-  return <svg className={styles.editionTrace} aria-hidden="true" viewBox="0 0 60 24">
-    <path d="M0 12H60" opacity=".23" /><path d={d} />
-  </svg>;
-}
-
+// Where you are, as five strings at their true lengths. At the edge of a wide
+// screen it reads like a small harp; on a phone it is a keyboard under the
+// thumb. A held thread lights all of its strings at once.
 export default function FrequencyRail({
   channels,
+  geometry,
   activeId,
   chordIds = [],
   onPreview,
@@ -29,41 +23,28 @@ export default function FrequencyRail({
   // drives the preview, so tuning by keyboard previews exactly like hovering.
   const tune = (event) => {
     const index = linkRefs.current.indexOf(event.target);
-    const nextIndex = resolveRailKeyIndex({
-      key: event.key,
-      index,
-      count: items.length,
-    });
-
-    if (nextIndex === null) {
-      return;
-    }
-
+    const nextIndex = resolveRailKeyIndex({ key: event.key, index, count: items.length });
+    if (nextIndex === null) return;
     event.preventDefault();
     linkRefs.current[nextIndex]?.focus();
   };
 
   return (
-    <nav
-      className={styles.frequencyRail}
-      aria-label="Signal channels"
-      aria-describedby="frequency-rail-hint"
-    >
+    <nav className={styles.rail} aria-label="Signal channels" aria-describedby="frequency-rail-hint">
       <p id="frequency-rail-hint" className={styles.visuallyHidden}>
         Use the arrow keys to tune between channels.
       </p>
-      <ol className={styles.frequencyRailList} onKeyDown={tune}>
+      <ol onKeyDown={tune}>
         {items.map((item, index) => {
           const preview = () => onPreview(item.previewId);
-
+          const string = geometry.byId[item.id];
           return (
-            <li key={item.id} className={styles.frequencyRailItem}>
+            <li key={item.id}>
               <a
-                ref={(node) => {
-                  linkRefs.current[index] = node;
-                }}
+                ref={(node) => { linkRefs.current[index] = node; }}
                 href={item.href}
-                className={styles.frequencyRailLink}
+                className={styles.railLink}
+                style={string && { "--length": string.length, "--enamel": enamels[item.id].ink }}
                 aria-current={item.current}
                 data-chord={item.chord ? "true" : undefined}
                 onMouseEnter={preview}
@@ -71,9 +52,8 @@ export default function FrequencyRail({
                 onFocus={preview}
                 onBlur={onPreviewEnd}
               >
-                <span className={styles.editionNote}>{item.number}{index > 0 && ` / ${channels[index - 1].note}`}</span>
-                <span className={styles.frequencyRailLabel}>{item.label}</span>
-                {index > 0 && <NoteTrace frequency={channels[index - 1].frequency} />}
+                <span className={styles.railLabel}>{string ? item.label : "Top"}</span>
+                <span className={string ? styles.railString : styles.railTop} aria-hidden="true" />
               </a>
             </li>
           );

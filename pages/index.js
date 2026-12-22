@@ -2,46 +2,44 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Head from "next/head";
 import ChimeStage from "../components/ChimeStage";
-import CustomCursor from "../components/CustomCursor";
 import ErrorBoundary from "../components/ErrorBoundary";
 import { ExperimentEtching } from "../components/ExperimentEtching";
 import FrequencyRail from "../components/FrequencyRail";
 import Intervals from "../components/Intervals";
 import Navbar from "../components/Navbar";
+import Plate from "../components/Plate";
 import PortfolioFinder from "../components/PortfolioFinder";
 import ProjectChannel from "../components/ProjectChannel";
-import ScrollProgress from "../components/ScrollProgress";
-import ScrollToTop from "../components/ScrollToTop";
-import StudioWindow from "../components/StudioWindow";
 import SignalConsole from "../components/SignalConsole";
+import StudioWindow from "../components/StudioWindow";
+import WhenNear from "../components/WhenNear";
+import WorkIndex from "../components/WorkIndex";
 import useSignalAudio from "../hooks/useSignalAudio";
+import chordGeometry from "../lib/chordGeometry";
+import homeFont from "../lib/homeFont";
 import signalExperience from "../lib/signalExperience";
 import practiceModel from "../lib/practice";
 import practice from "../data/practice";
 import shelf from "../data/experiments";
 import workbench from "../lib/research/workbench";
 import curatedKnowledge from "../data/research/curatedKnowledge.json";
+import archive from "../styles/Archive.module.css";
 import styles from "../styles/Home.module.css";
 
-const VantaEffectNoSSR = dynamic(() => import("../components/VantaEffect"), {
+const DisplayPedestal = dynamic(() => import("../components/DisplayPedestal"), {
   ssr: false,
+  loading: () => <ArchiveStill />,
 });
 
-const DisplayPedestalNoSSR = dynamic(
-  () => import("../components/DisplayPedestal"),
-  {
-    ssr: false,
-    // Hold the archive's place, so the stage never pops in beside the copy.
-    loading: () => (
-      <div
-        className={`${styles.displayPedestal} ${styles.heroStage}`}
-      >
-        <div className={styles.displayPedestalCanvas} data-webgl="fallback" aria-hidden="true" />
-        <a className={styles.archiveEntry} href="/research">Explore the research atlas <span aria-hidden="true">↗</span></a>
-      </div>
-    ),
-  }
-);
+// Holds the archive's place, and is the whole of it without scripts.
+function ArchiveStill() {
+  return (
+    <div className={archive.displayPedestal}>
+      <div className={archive.displayPedestalCanvas} data-webgl="fallback" aria-hidden="true" />
+      <a className={archive.archiveEntry} href="/research">Cross into the atlas</a>
+    </div>
+  );
+}
 
 // The canonical content model lives in data/practice.js. This page only
 // arranges it; nothing about a channel or a work is restated here.
@@ -51,8 +49,6 @@ const { channels: projectSections, works, threads, epigraph, now, dispatch, pers
 const {
   CODA_ID,
   createCoda,
-  createResonanceDetail,
-  measureHeadlineEm,
   resolvePreviewChannel,
   selectActiveChannel,
   shouldReleaseHeldThread,
@@ -72,7 +68,15 @@ const dispatchLinks = resolveDispatch(dispatch, works);
 const disciplineCount = workbench.DISCIPLINES.length - 1;
 // Five notes, one chord: the footer sounds every channel at once.
 const coda = createCoda(projectSections);
-const AMBER = "#e4b65c";
+// Lengths, widths and figures, all worked out from the same five notes.
+const geometry = chordGeometry.createChordGeometry(projectSections);
+const channelIds = projectSections.map(({ id }) => id);
+const harmonics = geometry.strings.map(({ harmonic }) => harmonic);
+const tuned = (text) => chordGeometry.measureRun(text, geometry.unison);
+const headlineEm =
+  tuned("Five .") +
+  chordGeometry.spellInWidths("notes", geometry)
+    .reduce((sum, { letter, width }) => sum + chordGeometry.measureRun(letter, width), 0);
 
 const collaborationHeadline = "Make something that resonates.";
 
@@ -135,6 +139,7 @@ export default function Home() {
   const [previewChannelId, setPreviewChannelId] = useState(null);
   const [previewThreadId, setPreviewThreadId] = useState(null);
   const [heldThreadId, setHeldThreadId] = useState(null);
+  const [struckId, setStruckId] = useState(null);
   const [recordingPlaying, setRecordingPlaying] = useState(false);
   const effectiveChannelId = resolvePreviewChannel({
     scrollChannel: scrollChannelId,
@@ -156,6 +161,15 @@ export default function Home() {
     return effectiveChannelId === CODA_ID ? coda : null;
   }, [activeThread, effectiveChannelId]);
   const chordIds = chord ? chord.channelIds : [];
+  // What the plate draws: a tuned thread, the channel in view, the chime last
+  // struck, or all five together.
+  const sounding = chord
+    ? chord.channelIds
+    : channelsById.has(effectiveChannelId)
+      ? [effectiveChannelId]
+      : struckId && effectiveChannelId === "hero"
+        ? [struckId]
+        : channelIds;
   const {
     soundEnabled,
     soundAvailable,
@@ -231,16 +245,6 @@ export default function Home() {
     }
 
     if (chord) {
-      window.dispatchEvent(
-        new CustomEvent("vanta:resonance", {
-          detail: {
-            channelId: chord.id,
-            color: AMBER,
-            frequency: chord.frequencies[0],
-            intensity: 1,
-          },
-        })
-      );
       playChord(chord.frequencies);
       return stopFrequency;
     }
@@ -248,11 +252,6 @@ export default function Home() {
     const channel = channelsById.get(effectiveChannelId);
     if (!channel) return undefined;
 
-    window.dispatchEvent(
-      new CustomEvent("vanta:resonance", {
-        detail: createResonanceDetail(channel),
-      })
-    );
     playFrequency(channel.frequency);
     return stopFrequency;
   }, [
@@ -263,6 +262,11 @@ export default function Home() {
     playFrequency,
     stopFrequency,
   ]);
+
+  // A struck chime belongs to the hero; coming back finds the whole chord.
+  useEffect(() => {
+    if (scrollChannelId !== "hero") setStruckId(null);
+  }, [scrollChannelId]);
 
   // Switching sound on where nothing is tuned would answer with silence, so
   // the instrument answers with its whole chord, once. Anywhere else, the note
@@ -291,7 +295,7 @@ export default function Home() {
   const threadsForWorkId = useCallback((id) => threadsForWork(id, threads), []);
 
   return (
-    <div className={styles.container}>
+    <div className={`${homeFont.variable} ${styles.container}`}>
       <Head>
         <title>Christopher Woodyard — Vanta</title>
         <meta name="description" content={siteDescription} />
@@ -318,6 +322,10 @@ export default function Home() {
         <meta name="twitter:description" content={siteDescription} />
         <meta name="twitter:image" content={`${siteUrl}/og-vanta-edition.jpg`} />
 
+        <noscript>
+          {/* No quotes: React would escape them, and a style is not unescaped. */}
+          <style>{":root { --sand: url(/plate/hero.webp); }"}</style>
+        </noscript>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
@@ -327,8 +335,6 @@ export default function Home() {
       <a href="#main-content" className={styles.skipLink}>
         Skip to content
       </a>
-      <CustomCursor />
-      <ScrollProgress />
       <Navbar Finder={PortfolioFinder}>
         <SignalConsole
           channels={projectSections}
@@ -340,39 +346,42 @@ export default function Home() {
           onToggleSound={toggleSound}
         />
       </Navbar>
-      <ErrorBoundary className={styles.background}>
-        <VantaEffectNoSSR className={styles.background} />
-      </ErrorBoundary>
+      <Plate ids={channelIds} harmonics={harmonics} sounding={sounding} />
 
       <main id="main-content" tabIndex={-1} className={styles.main}>
         <section
           id="top"
-          className={styles.signalHero}
+          className={styles.hero}
           aria-labelledby="signal-title"
           data-signal-channel="hero"
         >
-          <div className={styles.heroHead}>
-            <p className={styles.instrumentLabel}>
-              Christopher Woodyard, captain of my soul
-            </p>
-            <h1 id="signal-title" className={styles.signalTitle}>
-              <span>Five notes.</span> <span>One chord.</span>
-            </h1>
-          </div>
+          <div className={styles.heroPlate} data-plate="hero" data-tilt="66" data-spin="1" aria-hidden="true" />
           <div className={styles.heroCopy}>
+            <p className={styles.heroName}>Christopher Woodyard, captain of my soul</p>
+            {/* "notes" is set with each letter at the width of its own string.
+                "chord" has five letters too, and sets them all in unison. */}
+            <h1 id="signal-title" className={styles.headline} style={{ "--headline-em": headlineEm.toFixed(3) }}>
+              <span className={styles.visuallyHidden}>Five notes. One chord.</span>
+              <span aria-hidden="true">
+                Five{" "}
+                {chordGeometry.spellInWidths("notes", geometry).map(({ letter, id, width }) => (
+                  <span key={id} style={{ fontStretch: `${width}%` }}>{letter}</span>
+                ))}.
+              </span>
+              <span aria-hidden="true">
+                One{" "}
+                {chordGeometry.spellInWidths("chord", geometry).map(({ letter, id, width }) => (
+                  <span key={id} className={styles.unison} style={{ "--from": `${width}%` }}>{letter}</span>
+                ))}.
+              </span>
+            </h1>
             <p className={styles.heroLead}>I make strange things and test whether they work.</p>
-            <div className={styles.heroActions}>
-              <a href="/studio" className={styles.signalPrimary}>
-                Visit the 3D studio
-              </a>
-              <a href="#work" className={styles.heroQuiet}>
-                Browse the work
-              </a>
-            </div>
-            <div className={styles.heroListen}>
+            <div className={styles.actions}>
+              <a href="/studio" className={styles.primary}>Visit the 3D studio</a>
+              <a href="#work" className={styles.quiet}>Browse the work</a>
               <button
                 type="button"
-                className={styles.signalTextLink}
+                className={styles.quiet}
                 aria-describedby="sound-entry-hint"
                 onClick={() => {
                   enableSound();
@@ -383,183 +392,90 @@ export default function Home() {
               >
                 Browse with sound
               </button>
-              <span id="sound-entry-hint">Play the chord, then each channel&rsquo;s note.</span>
+              <span id="sound-entry-hint" className={styles.visuallyHidden}>
+                Plays the chord, then each channel&rsquo;s note.
+              </span>
             </div>
           </div>
           <ChimeStage
-            className={styles.heroStage}
             channels={projectSections}
+            geometry={geometry}
             worksById={worksById}
+            struckId={struckId}
             soundEnabled={soundEnabled}
             soundAvailable={soundAvailable}
             onEnable={enableSound}
             coda={coda}
             onChord={strumChord}
+            onRelease={() => setStruckId(null)}
             recordingPlaying={recordingPlaying}
-            onStrike={channel => {
+            onStrike={(channel) => {
               if (!recordingPlaying) strumChord([channel.frequency]);
-              window.dispatchEvent(new CustomEvent("vanta:resonance", {
-                detail: createResonanceDetail(channel),
-              }));
+              setStruckId(channel.id);
             }}
-          >
-            <ErrorBoundary className={styles.heroStage}>
-              <DisplayPedestalNoSSR
-                className={styles.heroStage}
-                workCount={works.length}
-                recordCount={curatedKnowledge.documents.length}
-                onResonance={(detail) =>
-                  window.dispatchEvent(
-                    new CustomEvent("vanta:resonance", { detail })
-                  )
-                }
-              />
-            </ErrorBoundary>
-          </ChimeStage>
-          <a className={styles.editionCue} href="#practice">Scroll to tune</a>
+          />
         </section>
 
         <FrequencyRail
           channels={projectSections}
+          geometry={geometry}
           activeId={effectiveChannelId}
           chordIds={chordIds}
           onPreview={setPreviewChannelId}
           onPreviewEnd={endChannelPreview}
         />
+
         <StudioWindow />
-        <section id="practice" className={styles.editionPractice} aria-label="About Christopher Woodyard">
-          <div className={styles.practiceAsk}>
-            <p>The medium changes. The question usually doesn&rsquo;t:</p>
+
+        <section id="practice" className={styles.practice} aria-label="About Christopher Woodyard">
+          <div>
+            <p className={styles.practiceAsk}>The medium changes. The question usually doesn&rsquo;t:</p>
             <p className={styles.signalQuestion}>What happens if we actually try it?</p>
           </div>
-          <div className={styles.heroAbout}>
-            <div className={styles.signalSummary}>
-              <p>
-                Research systems that keep their evidence. Artificial worlds
-                where humans and AI play by the same rules. Experiments in
-                physics, intelligence, perception, and resonance.
-              </p>
-              <p>
-                And when code isn&rsquo;t the right medium, I write poems,
-                paint, and make music as Indigo People.
-              </p>
-            </div>
-            <p className={styles.nowSignal}>
-              <span className={styles.nowLabel}>Now</span>
+          <div className={styles.practiceAbout}>
+            <p>
+              Research systems that keep their evidence. Artificial worlds
+              where humans and AI play by the same rules. Experiments in
+              physics, intelligence, perception, and resonance.
+            </p>
+            <p>
+              And when code isn&rsquo;t the right medium, I write poems,
+              paint, and make music as Indigo People.
+            </p>
+            <p className={styles.now}>
+              <span>Now</span>
               <a href={`#work-${nowWork.id}`}>{now.text}</a>
               <a href="#lab-dispatch">See what’s new</a>
             </p>
-            <nav
-              className={styles.identityLinks}
-              aria-label="Where the work lives"
-            >
-              <a
-                href={person.lab.url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Vers3Dynamics<span className={styles.identityNote}>, the open lab</span>
+            <nav className={styles.identityLinks} aria-label="Where the work lives">
+              <a href={person.lab.url} target="_blank" rel="noopener noreferrer">
+                Vers3Dynamics, the open lab
               </a>
-              <a
-                href={practice.rainObservatory}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a href={practice.rainObservatory} target="_blank" rel="noopener noreferrer">
                 R.A.I.N. Observatory
               </a>
-              <a
-                href="https://github.com/topherchris420"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a href="https://github.com/topherchris420" target="_blank" rel="noopener noreferrer">
                 Source
               </a>
             </nav>
           </div>
         </section>
-        <section
-          id="work"
-          tabIndex={-1}
-          className={styles.signalChannels}
-          aria-label="Selected work"
-        >
-          <div className={styles.workIndex}>
-            <div className={styles.workIndexLead}>
-            <div className={styles.workIndexIntro}>
-              <h2>Begin anywhere.</h2>
-              <p>
-                Choose a channel to explore it, or go straight to a piece by name.
-              </p>
-              <a className={styles.experimentJump} href="#experiments">
-                Try a live experiment
-              </a>
-            </div>
-            <nav className={styles.workIndexLinks} aria-label="Choose an instrument">
-              {projectSections.map(project => {
-                const { artifact } = project;
-                const image = artifact.kind === "figure" ? artifact : artifact.panels?.[0];
-                return (
-                  <div className={styles.workRow} key={project.id}>
-                    <a className={styles.workIndexName} href={`#signal-${project.id}`}>
-                      <span className={styles.workTile} aria-hidden="true" data-channel={project.id}
-                        style={image ? { backgroundImage: `url("${image.src}")` } : undefined}>
-                        {artifact.kind === "quote" && "“"}
-                      </span>
-                      <span className={styles.workIndexNumber}>{project.number} <span>{project.note}</span></span>
-                      {project.title}
-                      <svg className={styles.workIndexArrow} aria-hidden="true" width="18" height="18"
-                        viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5">
-                        <path d="M3 3 16 16M4 16H16V4" />
-                      </svg>
-                    </a>
-                    <div className={styles.workIndexPreview}>
-                      {project.works.map(id => <a href={`#work-${id}`} key={id}>{worksById.get(id).title}</a>)}
-                    </div>
-                  </div>
-                );
-              })}
-            </nav>
-            </div>
-            <section id="lab-dispatch" aria-labelledby="lab-dispatch-title" className={`${styles.experimentShelf} ${styles.dispatchShelf}`}>
-              <div>
-                <h3 id="lab-dispatch-title">From the lab bench.</h3>
-              </div>
-              <nav aria-label="Recent work and demos">
-                {dispatchLinks.map(({ href, title, note }) => (
-                  <a key={href} href={href}>
-                    <strong>{title}</strong>
-                    <span>{note}</span>
-                  </a>
-                ))}
-              </nav>
-            </section>
-            <div id="experiments" className={`${styles.experimentShelf} ${styles.experimentSeries}`}>
-              <div>
-                <h3>Try it yourself.</h3>
-              </div>
-              <nav aria-label="Interactive experiments">
-                {shelf.experiments.map(({ href, title, action }, index) => (
-                  <a key={href} href={href}>
-                    <i aria-hidden="true" className={styles.editionPlate}>
-                      <ExperimentEtching href={href} />
-                      <span>{String(index + 1).padStart(2, "0")}</span>
-                    </i>
-                    <strong>{title}</strong>
-                    <span>{action}</span>
-                  </a>
-                ))}
-                <p className={styles.seriesLoop}>
-                  Each plate starts silent and ends by handing you the next.
-                  The last one leads back to the first.
-                </p>
-              </nav>
-            </div>
-          </div>
+
+        <section id="work" tabIndex={-1} className={styles.work} aria-label="Selected work">
+          <WorkIndex
+            channels={projectSections}
+            geometry={geometry}
+            worksById={worksById}
+            activeId={chord ? null : effectiveChannelId}
+            onPreview={setPreviewChannelId}
+            onPreviewEnd={endChannelPreview}
+          />
           {projectSections.map((project, index) => (
             <ProjectChannel
               key={project.id}
               project={project}
               index={index}
+              geometry={geometry}
               active={!chord && effectiveChannelId === project.id}
               works={project.works.map((id) => worksById.get(id))}
               channelsById={channelsById}
@@ -575,6 +491,7 @@ export default function Home() {
           threads={threads}
           works={works}
           channels={projectSections}
+          geometry={geometry}
           epigraph={epigraph}
           heldThreadId={heldThreadId}
           threadChannels={(thread) => threadChannels(thread, works, projectSections)}
@@ -583,73 +500,102 @@ export default function Home() {
           onToggleHold={toggleHeldThread}
         />
 
+        <section id="experiments" className={styles.experiments} aria-labelledby="experiments-title">
+          <div className={styles.sectionHead}>
+            <h2 id="experiments-title">Try it yourself.</h2>
+            <p>
+              Eight plates in a loop. Each starts silent and ends by handing
+              you the next. The last one leads back to the first.
+            </p>
+          </div>
+          <nav className={styles.plates} aria-label="Interactive experiments">
+            {shelf.experiments.map(({ href, title, action }, index) => (
+              <a key={href} href={href}>
+                <i aria-hidden="true" className={styles.plateEtching}>
+                  <ExperimentEtching href={href} />
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                </i>
+                <strong>{title}</strong>
+                <span>{action}</span>
+              </a>
+            ))}
+          </nav>
+        </section>
+
+        <section id="lab-dispatch" className={styles.dispatch} aria-labelledby="lab-dispatch-title">
+          <div className={styles.sectionHead}>
+            <h2 id="lab-dispatch-title">From the lab bench.</h2>
+          </div>
+          <nav aria-label="Recent work and demos">
+            {dispatchLinks.map(({ href, title, note }) => (
+              <a key={href} href={href}>
+                <strong>{title}</strong>
+                <span>{note}</span>
+              </a>
+            ))}
+          </nav>
+        </section>
+
         <section
-          className={styles.researchGateway}
+          className={styles.gateway}
           aria-labelledby="research-gateway-title"
           data-signal-channel="rest"
         >
-          <div className={styles.gatewayIntro}>
+          <div className={styles.gatewayCopy}>
             <h2 id="research-gateway-title">What the work stands on.</h2>
-            <p>The papers and sources the work keeps returning to, his own
-              preprints beside other people&rsquo;s. Every stated link says why
-              it is there.</p>
-            <a href="/research" className={styles.signalPrimary}>Enter the research atlas</a>
-          </div>
-          <div className={styles.gatewayIndex}>
-            <div className={styles.gatewayStats}><span><strong>{curatedKnowledge.documents.length}</strong> indexed records</span><span><strong>{disciplineCount}</strong> disciplines</span></div>
+            <p>
+              The papers and sources the work keeps returning to, his own
+              preprints beside other people&rsquo;s. {curatedKnowledge.documents.length} records
+              in {disciplineCount} disciplines, and every stated link says why
+              it is there.
+            </p>
             <nav aria-label="Research starting points">
               <a href="/research?q=Dynamic+Location+Theory"><strong>A theory, and the clocks that bound it</strong><span>Location</span></a>
               <a href="/research?q=DRR-WR-001"><strong>Which sensor moved first?</strong><span>Rhythm and lag</span></a>
               <a href="/research?q=Oversight"><strong>Who checks the record</strong><span>Oversight</span></a>
             </nav>
-            <p>A local catalog for discovery, not verification. Follow the original source before citing.</p>
+            <div className={styles.actions}>
+              <a href="/research" className={styles.primary}>Enter the research atlas</a>
+            </div>
+            <p className={styles.gatewayNote}>A local catalog for discovery, not verification. Follow the original source before citing.</p>
           </div>
+          <WhenNear className={styles.gatewayArchive} fallback={<ArchiveStill />}>
+            <ErrorBoundary className={archive.displayPedestal}>
+              <DisplayPedestal
+                workCount={works.length}
+                recordCount={curatedKnowledge.documents.length}
+              />
+            </ErrorBoundary>
+          </WhenNear>
         </section>
 
-        <footer
-          id="contact"
-          className={styles.signalFooter}
-          aria-label="Contact"
-          data-signal-channel={CODA_ID}
-          style={{ "--title-em": measureHeadlineEm(collaborationHeadline) }}
-        >
-          <h2>{collaborationHeadline}</h2>
-          <a
-            href={`mailto:${person.email}`}
-            className={styles.signalPrimary}
-          >
-            {person.email}
-          </a>
-          <nav className={styles.footerLinks} aria-label="Elsewhere">
-            {elsewhereLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
-          <div className={styles.colophon}>
-            <p>
-              Tuned to one chord:{" "}
-              <span className={styles.colophonNotes}>
-                {coda.notes.join(" · ")}
-              </span>
-              {coda.chordName && `, ${coda.chordName}`}. Set in Syne and Space
-              Grotesk.
-            </p>
-            <p>
-              {"©"} {new Date().getFullYear()} Christopher Woodyard. Built at
-              Vers3Dynamics, the open lab.
-            </p>
+        <footer id="contact" className={styles.coda} aria-label="Contact" data-signal-channel={CODA_ID}>
+          <div className={styles.codaCopy}>
+            <h2>{collaborationHeadline}</h2>
+            <a href={`mailto:${person.email}`} className={styles.primary}>{person.email}</a>
+            <nav className={styles.elsewhere} aria-label="Elsewhere">
+              {elsewhereLinks.map((link) => (
+                <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer">
+                  {link.label}
+                </a>
+              ))}
+            </nav>
+            <div className={styles.colophon}>
+              <p>
+                Tuned to one chord: {coda.notes.join(" · ")}
+                {coda.chordName && `, ${coda.chordName}`}. Its notes stand
+                at {geometry.ratio.replaceAll(" ", "\u00a0")}, and so do the strings, the pictures and the
+                letters on this page. Set in Science Gothic.
+              </p>
+              <p>
+                {"©"} {new Date().getFullYear()} Christopher Woodyard. Built at
+                Vers3Dynamics, the open lab.
+              </p>
+            </div>
           </div>
+          <div className={styles.codaPlate} data-plate="coda" data-ring="1" data-spin="1" aria-hidden="true" />
         </footer>
       </main>
-
-      <ScrollToTop />
     </div>
   );
 }

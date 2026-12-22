@@ -48,7 +48,9 @@ Scroll or use the arrow keys to tune a channel. Its frequency, visual state, and
 
 The page ends on a **coda**. G3, C4, E4, G4 and C5 are one chord, C major, so the headline is arithmetic rather than metaphor: at the footer all five channels light together and, with sound on, sound at once. The chord's name is derived from the channel notes, so the colophon can never name a chord the page does not play.
 
-The hero stage is the Event Horizon Archive, a Three.js black hole holding the practice on one surface. Cross it to reach the research atlas.
+The page is laid out on the chord it plays. The five notes stand at 3 : 4 : 5 : 6 : 8, and those numbers set the length of every string, title and picture, the width of the letters, and the figure each note draws in the sand behind the page. Strike a chime to see one.
+
+At the door to the research atlas stands the Event Horizon Archive, a Three.js black hole holding the practice on one surface. Cross it to go in.
 
 Every visit starts silent. Sound needs an explicit action, and the page is complete without it. Switching it on where nothing is tuned answers with the whole chord, once, so silence is never mistaken for a broken control. Reduced motion, mobile, hidden tabs, and unavailable WebGL each have their own rendering path.
 
@@ -128,7 +130,8 @@ The Node test suite covers the practice model (every claim has a receipt, status
 | --- | --- |
 | Channels, works, threads, now | `data/practice.js` |
 | Practice integrity rules | `lib/practice.js` |
-| Home page | `pages/index.js` |
+| Home page | `pages/index.js`, `lib/chordGeometry.js` |
+| Plate of sand | `components/Plate.js`, `lib/plate/` |
 | Channel, artifact, intervals | `components/ProjectChannel.js`, `components/ChannelArtifact.js`, `components/Intervals.js` |
 | Signal state, rail, console, chord voicing | `lib/signalExperience.js` |
 | Audio lifecycle | `hooks/useSignalAudio.js` |

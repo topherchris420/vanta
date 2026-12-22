@@ -126,49 +126,27 @@ function Figure({ panel, href }) {
   );
 }
 
-export default function ChannelArtifact({
-  channel,
-  statusLabel,
-  frequencyLabel,
-  onPlaybackChange,
-}) {
+export default function ChannelArtifact({ channel, onPlaybackChange }) {
   const { artifact } = channel;
 
   return (
-    <div
-      className={styles.channelArtifact}
-      data-artifact={channel.visual}
-      data-kind={artifact.kind}
-    >
-      <span className={styles.channelScan} aria-hidden="true" />
-      <div className={styles.artifactBody}>
-        {artifact.kind === "quote" && (
-          <blockquote className={styles.artifactQuote}>
-            <p>{artifact.text}</p>
-            <footer>
-              <a href={artifact.href} target="_blank" rel="noopener noreferrer">
-                {artifact.source}
-              </a>
-            </footer>
-          </blockquote>
-        )}
-        {artifact.kind === "figure" && (
-          <Figure panel={artifact} href={artifact.href} />
-        )}
-        {artifact.kind === "gallery" && (
-          <div className={styles.artifactGallery}>
-            {artifact.panels.map((panel) => (
-              <Figure key={panel.src} panel={panel} href={panel.href} />
-            ))}
-          </div>
-        )}
-        {artifact.kind === "recording" && (
-          <Recording artifact={artifact} onPlaybackChange={onPlaybackChange} />
-        )}
-      </div>
-      <span className={styles.channelStatus} aria-hidden="true">
-        {frequencyLabel.toUpperCase()} / {statusLabel}
-      </span>
+    <div className={styles.channelArtifact} data-kind={artifact.kind}>
+      {artifact.kind === "quote" && (
+        <blockquote className={styles.artifactQuote}>
+          <p>{artifact.text}</p>
+          <footer>
+            <a href={artifact.href} target="_blank" rel="noopener noreferrer">
+              {artifact.source}
+            </a>
+          </footer>
+        </blockquote>
+      )}
+      {artifact.kind === "figure" && <Figure panel={artifact} href={artifact.href} />}
+      {artifact.kind === "gallery" &&
+        artifact.panels.map((panel) => <Figure key={panel.src} panel={panel} href={panel.href} />)}
+      {artifact.kind === "recording" && (
+        <Recording artifact={artifact} onPlaybackChange={onPlaybackChange} />
+      )}
     </div>
   );
 }
