@@ -5,96 +5,33 @@
   /* One column the width of the screen, so the sentence wraps instead of
      running under the clipped edge on a phone. */
   grid-template-columns: minmax(0, 1fr);
-  align-content: center;
+  align-content: end;
   justify-items: start;
   gap: 1.5rem;
-  overflow: hidden;
-  padding: clamp(8rem, 14vw, 12rem) clamp(1.25rem, 9vw, 10rem) 5rem;
+  padding: 6rem var(--edge) clamp(2.5rem, 9vh, 6rem);
+  outline: none;
 }
 
-.notFound::before {
-  content: "";
-  position: absolute;
-  inset: 16% 7% 10% 42%;
-  border: 1px solid var(--line);
-  background:
-    linear-gradient(90deg, transparent 49.8%, var(--line) 50%, transparent 50.2%),
-    linear-gradient(transparent 49.8%, var(--line) 50%, transparent 50.2%);
-  background-size: 4rem 4rem;
-  transform: rotate(-5deg);
-  pointer-events: none;
+.span {
+  container-type: inline-size;
+  width: 100%;
 }
 
-.kicker {
-  position: relative;
-  margin: 0;
-  font: 600 0.72rem / 1 var(--font-mono);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--signal);
-}
-
+/* Sized from the font's own ink, so it reaches both ends of the string; and
+   never so tall that a low, wide window loses the way back. */
 .title {
-  position: relative;
-  /* Syne's fours descend about 0.13em below the zero; without this room the
-     glyphs cut through the sentence underneath. */
-  margin: 0 0 0.14em;
-  /* The numerals are about 3em wide; 26vw keeps them inside the page padding
-     at every width down to 320px. */
-  font: 800 clamp(4.5rem, 26vw, 24rem) / 0.72 var(--font-display);
-  letter-spacing: -0.09em;
-  color: var(--paper);
+  margin: 0;
+  font-size: min(calc(100cqw / var(--ink)), 52vh);
+  font-weight: 700;
+  font-kerning: none;
+  line-height: 0.86;
+  text-indent: calc(var(--start) * -1em);
+  white-space: nowrap;
 }
 
 .text {
-  position: relative;
-  max-width: 32rem;
+  max-width: 34ch;
   margin: 0;
-  color: var(--muted);
-  font-size: clamp(1rem, 2vw, 1.25rem);
-  line-height: 1.65;
-}
-
-.recoveryLink {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-height: 3.25rem;
-  margin-top: 0.75rem;
-  padding: 0 1.35rem;
-  border: 1px solid var(--signal);
-  background: var(--signal);
-  color: var(--ink);
-  font: 700 0.76rem / 1 var(--font-mono);
-  letter-spacing: 0.08em;
-  text-decoration: none;
-  text-transform: uppercase;
-  transition: transform 180ms ease, background-color 180ms ease;
-}
-
-.recoveryLink:hover,
-.recoveryLink:focus-visible {
-  background: var(--paper);
-  transform: translateY(-2px);
-}
-
-.recoveryLink:active {
-  transform: translateY(1px);
-}
-
-@media (max-width: 720px) {
-  .notFound {
-    align-content: end;
-    padding-bottom: 6rem;
-  }
-
-  .notFound::before {
-    inset: 18% -20% 38% 26%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .recoveryLink {
-    transition: none;
-  }
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  line-height: 1.4;
 }

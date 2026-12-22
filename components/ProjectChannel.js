@@ -1,5 +1,8 @@
 import signalExperience from "../lib/signalExperience";
+import chordGeometry from "../lib/chordGeometry";
+import enamels from "../lib/enamels";
 import ChannelArtifact from "./ChannelArtifact";
+import SoundString from "./SoundString";
 import styles from "../styles/Home.module.css";
 
 const { createProjectChannelView, didFocusLeaveChannel } = signalExperience;
@@ -25,13 +28,13 @@ function Receipts({ work, links }) {
   );
 }
 
-function Work({ work, channelsById, threads }) {
+function Work({ work, picture, channelsById, threads }) {
   const echoes = (work.alsoIn || []).map((id) => channelsById.get(id)).filter(Boolean);
   // One link behind a fold would cost a press to save nothing.
   const folded = work.evidence.length > OPEN_RECEIPTS + 1;
 
-  return (
-    <li id={`work-${work.id}`} tabIndex={-1} className={styles.work}>
+  const text = (
+    <>
       <div className={styles.workHead}>
         <h3>{work.title}</h3>
         {work.year && <span className={styles.workYear}>{work.year}</span>}
@@ -89,14 +92,28 @@ function Work({ work, channelsById, threads }) {
           )}
         </p>
       )}
+    </>
+  );
+
+  return (
+    <li id={`work-${work.id}`} tabIndex={-1} className={styles.workEntry} data-pictured={picture ? "true" : undefined}>
+      {picture}
+      {picture ? <div>{text}</div> : text}
     </li>
   );
 }
+
+// A single figure shows the channel's first work, so it stands beside that one.
+// Everything else belongs to the whole channel and hangs over all of it.
+const PICTURES_ONE_WORK = new Set(["figure"]);
+// How the plate is seen as each channel opens.
+const TILTS = [38, 56, 48, 24, 62];
 
 export default function ProjectChannel({
   project,
   index,
   active,
+  geometry,
   works,
   channelsById,
   threadsForWork,
@@ -105,13 +122,11 @@ export default function ProjectChannel({
   onPlaybackChange,
 }) {
   const view = createProjectChannelView(project, index, active);
-  const className = [
-    styles.projectChannel,
-    view.direction === "reverse" ? styles.projectChannelReverse : "",
-    view.active ? styles.projectChannelActive : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const string = geometry.byId[project.id];
+  const color = enamels[project.id].ink;
+  const artifact = <ChannelArtifact channel={project} onPlaybackChange={onPlaybackChange} />;
+  const beside = PICTURES_ONE_WORK.has(project.artifact.kind);
+  const title = chordGeometry.measureInk(project.title, string.width);
 
   const preview = () => onPreview(project.id);
   const endPreviewAfterFocusExit = (event) => {
@@ -123,36 +138,41 @@ export default function ProjectChannel({
   return (
     <section
       id={view.sectionId}
-      className={className}
+      className={styles.channel}
       aria-labelledby={view.headingId}
       data-signal-channel={project.id}
       data-active={view.active ? "true" : "false"}
-      style={{ "--title-em": view.titleEm }}
+      style={{
+        "--enamel": color,
+        "--length": string.length,
+        "--title-em": title.ink.toFixed(3),
+        "--title-start": title.start.toFixed(4),
+      }}
       onMouseEnter={preview}
       onMouseLeave={onPreviewEnd}
       onFocusCapture={preview}
       onBlurCapture={endPreviewAfterFocusExit}
     >
-      <div className={styles.channelCopy}>
-        <h2 id={view.headingId}>{project.title}</h2>
+      <div className={styles.channelOpening}>
+        <div className={styles.channelPlate} data-plate={project.id} data-tilt={TILTS[index]} aria-hidden="true" />
+        <h2 id={view.headingId} style={{ fontStretch: `${string.width}%` }}>{project.title}</h2>
+        <SoundString length={string.length} frequency={project.frequency} color={color} ringing={active} />
         <p className={styles.channelLede}>{project.lede}</p>
-        <ol className={styles.workList}>
-          {works.map((work) => (
+      </div>
+      <div className={styles.channelBody}>
+        {!beside && artifact}
+        <ol className={styles.workList} style={{ "--columns": beside ? works.length - 1 : works.length }}>
+          {works.map((work, order) => (
             <Work
               key={work.id}
               work={work}
+              picture={beside && order === 0 ? artifact : null}
               channelsById={channelsById}
               threads={threadsForWork(work.id)}
             />
           ))}
         </ol>
       </div>
-      <ChannelArtifact
-        channel={project}
-        statusLabel={view.statusLabel}
-        frequencyLabel={view.frequencyLabel}
-        onPlaybackChange={onPlaybackChange}
-      />
     </section>
   );
 }

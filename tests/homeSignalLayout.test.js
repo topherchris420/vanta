@@ -147,8 +147,18 @@ test(
     // A stranger learns what Christopher makes before any metaphor.
     const hero = html.match(/<section[^>]*id="top"[\s\S]*?<\/section>/)?.[0] ?? "";
     assert.match(hero, /I make strange things/);
-    assert.match(hero, /event-horizon|displayPedestalCanvas/);
-    assert.match(hero, /href="\/research"/);
+    assert.match(hero, /<p[^>]*>captain of my soul<\/p>/, "the line stands alone; the header has the name");
+    // The archive stands at the door to the atlas it draws. Without scripts it
+    // is a still and a link.
+    const gateway = html.match(/<section[^>]*aria-labelledby="research-gateway-title"[\s\S]*?<\/section>/)?.[0] ?? "";
+    assert.match(gateway, /displayPedestalCanvas/);
+    assert.match(gateway, /<a[^>]*href="\/research"[^>]*>Cross into the atlas<\/a>/);
+    // The plate is one canvas behind the page; the layout only leaves it slots.
+    assert.match(html, /<canvas[^>]*aria-hidden="true"/);
+    assert.deepEqual(
+      [...html.matchAll(/data-plate="([a-z]+)"/g)].map(([, slot]) => slot),
+      ["hero", "index", ...channelIds, "intervals", "coda"]
+    );
     // Before hydration each chime is an ordinary link, independent of WebGL or audio.
     assert.ok(hero.includes('aria-label="Portfolio instruments"'));
     for (const { id, note, title } of practice.channels) {
@@ -263,7 +273,7 @@ test(
     assert.ok(html.includes('data-tuned="false"'));
     assert.ok(!html.includes('data-tuned="true"'));
     assert.ok(html.includes("Standby"));
-    assert.equal((html.match(/STANDBY/g) ?? []).length, 5);
+    assert.doesNotMatch(html, /data-active="true"/, "no channel claims the signal yet");
     assert.ok(!html.includes("SIGNAL ACTIVE"));
     assert.ok(!html.includes('data-chord="true"'));
     assert.ok(html.includes("Scroll to tune"));
@@ -272,10 +282,17 @@ test(
     assert.ok(html.includes('aria-describedby="frequency-rail-hint"'));
     assert.ok(html.includes("Use the arrow keys to tune between channels."));
 
-    // Every unbreakable headline publishes the width budget its column must
-    // respect, so no display type is ever clipped.
-    assert.ok(html.includes("--title-em:12.76"), "Instruments publishes its width");
-    assert.ok(html.includes("--title-em:11.6"), "the footer publishes its width");
+    // Every title is as wide as its string, and every unbreakable one publishes
+    // the width it needs, so no display type is ever clipped.
+    const { createChordGeometry, measureInk } = require("../lib/chordGeometry");
+    const geometry = createChordGeometry(practice.channels);
+    for (const { id, title } of practice.channels) {
+      const { length, width } = geometry.byId[id];
+      const opening = html.match(new RegExp(`<section id="signal-${id}"[^>]*>`))?.[0] ?? "";
+      assert.ok(opening.includes(`--length:${length}`), `${title} takes its string's length`);
+      assert.ok(opening.includes(`--title-em:${measureInk(title, width).ink.toFixed(3)}`), `${title} publishes its width`);
+    }
+    assert.match(html, /--headline-em:\d+\.\d+/, "the headline publishes its width");
 
     const notFoundResponse = await fetch(
       `http://${HOST}:${port}/missing-signal-test-route`

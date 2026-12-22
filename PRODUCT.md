@@ -42,23 +42,23 @@ Rules:
 
 The page runs in this order:
 
-1. Hero: the name and "captain of my soul", "Five notes. One chord.", a plain line saying what he makes, two explicit paths (Visit the 3D studio, Browse the work), plus Browse with sound, the Now line, and where the work lives (Vers3Dynamics, R.A.I.N. Lab, source). The five playable chimes open the second column. Archive switches the same space to the Event Horizon Archive.
+1. Hero: "captain of my soul" (the name stands in the header), "Five notes. One chord.", a plain line saying what he makes, two explicit paths (Visit the 3D studio, Browse the work), plus Browse with sound. The five playable chimes hang over the whole width, above the plate of sand they draw in. Striking one shows its figure and offers its works.
 2. A six-stop rail: the hero plus five channels.
-   Below it the studio stands across the full width of the page: two stills of the hall, by day and after dark, and one slider that draws the evening across them. Both stills come from the studio's High graphics tier, taken from the same place. The homepage never loads the 3D scene.
+   Below it the studio stands across the full width of the page: two stills of the hall, by day and after dark, and one slider that draws the evening across them. Both stills come from the studio's High graphics tier, taken from the same place. Scrolling past brings the evening on; taking hold of the slider stops that and hands the hour to the visitor. The homepage never loads the 3D scene. After it comes the question the practice keeps asking, the Now line, and where the work lives (Vers3Dynamics, R.A.I.N. Observatory, source).
 3. The work index links each channel and each piece separately. Explore (Ctrl or Command + K) searches the portfolio, the experiment shelf and public companion pieces in the browser. Work and Experiments narrow the list without losing the query. Companions appear with experiments. Arrow keys move through results, Enter follows the selected link or first result and Escape closes the dialog. The index and shelf work without scripts.
-4. Five channel sections: the artifact on the wider side, works on the other. A work with more than five receipts shows four and folds the rest under "more".
+4. Five channel sections. Each opens on its title, set as wide as its string is long, with its figure in the sand. A figure that shows one work stands beside that work; a quote, a gallery or a recording hangs over all of them, with the works in columns below. A work with more than five receipts shows four and folds the rest under "more".
 5. Intervals.
-6. The research atlas gateway.
-7. The coda: the collaboration footer (email first, then elsewhere links), where all five notes sound as one chord, closed by a colophon that names it.
+6. The research atlas gateway, with the Event Horizon Archive at its door. The archive loads as it comes near.
+7. The coda: the collaboration footer (email first, then elsewhere links), where all five notes sound as one chord and the sand opens into the eye, with a line that says what the eye is, closed by a colophon that names the chord.
 
 State:
 
 - One active-channel id drives rail location, channel emphasis, visual resonance, and optional sound. The channel covering most of the reading band wins; the hero, Intervals, and the gateway are rest zones that return the instrument to Standby.
-- The footer is the coda. G3, C4, E4, G4 and C5 are one chord, C major, so the headline is kept rather than stated: arriving lights all five channels on the rail with `data-chord`, the console reads `∿ / One chord / 5 notes`, and with sound on the five notes sound together. The chord's name is derived from the channel notes (`nameChord`), so retuning a channel can never leave the page naming a chord it no longer plays. Arriving at the coda releases a held thread.
+- The footer is the coda. G3, C4, E4, G4 and C5 are one chord, C major, so the headline is kept rather than stated: arriving lights all five channels on the rail with `data-chord`, the console reads `One chord / 5 notes`, and with sound on the five notes sound together. The chord's name is derived from the channel notes (`nameChord`), so retuning a channel can never leave the page naming a chord it no longer plays. Arriving at the coda releases a held thread.
 - Pointer and keyboard previews override the scroll channel and restore it on exit.
 - Tuning a thread (hover or focus previews, click holds) marks its channels on the rail with `data-chord`, takes over the console readout (thread name and note count), and, with sound on, plays their notes as one chord. A held chord is released by clicking again, by Escape, or when the scroll channel changes.
-- The console reads `00 / Signal / Standby` until something is tuned. On narrow screens the rail carries the location and the header keeps the sound toggle within reach.
-- Each channel artifact reports `SIGNAL ACTIVE` or `STANDBY`; only the conducting artifact runs the scan line. Artifacts are never dimmed.
+- The console shows what is sounding (channel and frequency, or thread and note count) only while something is. On narrow screens the rail carries the location and the header keeps the sound toggle within reach.
+- The plate draws whatever is sounding: the struck chime, the channel in view, a tuned thread, or all five. Artifacts are never dimmed.
 
 ## Sound Contract
 
@@ -72,31 +72,37 @@ State:
 
 ## Runtime Contract
 
-- Desktop with WebGL, a visible document, and normal motion uses continuous rendering.
-- Mobile and reduced-motion modes render static WebGL frames on demand.
-- A static frame shows the composed picture the drift settles into, not its first frame.
+- The home page draws its sand on one fixed WebGL2 canvas (`components/Plate.js`, `lib/plate/`). The layout leaves empty slots for it (`data-plate`), CSS sizes and places them, and the canvas draws into the slot being looked at. It uses no library.
+- The plate wakes for an event (a strike, a scroll, a finger, a change of tuning) and sleeps when the sand settles. Only the hero and the coda turn slowly while in view, and not on phones.
+- When frames run late the plate gives up resolution and grains, and never asks for them back.
+- Reduced motion gets the settled figure in a single frame. Without WebGL2 or scripts the hero shows a still of the sand (`public/plate/hero.webp`).
+- The archive renders continuously on desktop with WebGL and normal motion, and in static frames on phones and for reduced motion. A static frame shows the composed picture the drift settles into, not its first frame.
 - The archive builds one of two detail tiers; single-frame visitors get the same composition from less geometry.
-- Hidden documents pause the background, archive, and cursor work.
+- Hidden documents pause the plate and the archive.
 - The archive pauses outside its viewport.
 - Device pixel ratio is capped at 2 on desktop and 1.5 on mobile.
 - WebGL construction or render failure switches the affected surface to a composed CSS fallback.
-- The custom cursor runs only for visible fine-pointer documents without reduced motion.
 - Artifact images are local, lazy, and declare their dimensions; each stays under 400 KB.
 
 ## Visual System
 
-The interface is a dark, sharp-edged signal instrument, not a card-grid portfolio.
+The home page is laid out on the chord it plays. `lib/chordGeometry.js` works everything out from the five frequencies in `data/practice.js`, so retuning a channel lays the page out again.
 
-- Ink `#050806`, surface `#0a110e`, paper `#f2fbf7`, muted `#9dafaa`, signal mint `#89f2c2`, calibration amber `#e7b85e` (tokens in `styles/globals.css`).
-- Display: Syne. Body, labels, links and buttons: Space Grotesk, in sentence case. The system monospace stack is kept for readings: notes, frequencies, traces.
-- Works are ruled lists, not cards. Statuses are amber text, not pills. Headings stand alone, without a label above them.
-- Amber marks the practice's connective tissue: statuses, the Now line, threads, and the chord on the rail.
-- The open experiments are etched plates on a graticule, numbered in series order, with a final line that says how the series loops. Choosing a plate passes the artifacts' scan line over it once.
-- The hero has the page's one arrival: the notes set, then "One chord." comes into tune (its letters drawing together out of a soft spread) while the chimes surface from the dark. It is CSS only and absent for reduced motion.
+- **Length.** The notes stand at 3 : 4 : 5 : 6 : 8, so their strings are 1, 3/4, 3/5, 1/2 and 3/8 as long. Titles, pictures and rules take those lengths. A string is the only rule the page draws, and it moves when it is crossed or sounded.
+- **Width.** Science Gothic has a width axis, and the same lengths fall on 200, 150, 120, 100 and 75. Each title is set at its string's width and sized from the font's own ink (`lib/typeMetrics.json`), so it begins and ends with the string. In the headline, "notes" sets each letter at the width of one string, and "chord" sets all five at their mean.
+- **Figure.** Each note is drawn with as many lobes as its place in the chord, as sand on a ringing plate. It is a drawing made from the physics, not a recording of a plate.
+- **The eye.** All five notes together open an eye in the sand: the third eye, open to God. The pineal gland is named for the pine cone, whose scales each sit a golden angle on from the last, so the iris is built the same way (`lib/plate/iris.js`): 610 places, the first 89 left open for the pupil, which makes the iris the pupil times the golden ratio squared. Light comes down into the pupil. It is the hero's figure and the coda's, and nothing else uses it.
+- **Proportion.** Uneven columns divide by the golden ratio (1.618 to 1) and space goes up by it (`--space-1` to `--space-5`). Strings, titles and pictures keep the chord's lengths.
+- **Colour.** Black ground, white type. Any other colour means a note is sounding: each channel has the enamel of its chime (`lib/enamels.js`), and brass means several notes at once.
+- **Voice.** Questions lean ten degrees; statements stand upright. Sentence case throughout, no labels above headings, no cards, no boxes.
+- The open experiments are etched plates on a graticule, numbered in series order, with a final line that says how the series loops.
+- The hero has the page's one arrival: "One chord." comes into tune, its five letters settling from their own widths to one, while the lamps come up and the sand is poured. It is absent for reduced motion.
 
-The five chimes share one transparent render. The brass and opaline shapes take their proportions from the Higgsfield atelier lamp study. Each chime reveals its channel’s works and a trace of ten milliseconds at its pitch. Arrow keys move focus. Enter or Space strikes the focused note. Sound is optional. With sound enabled, Play chord rolls all five notes from low to high. With scripts off, the same five shapes link to their channels.
+The studio, the atlas and the experiments keep the site tokens in `styles/globals.css`: ink `#050806`, surface `#0a110e`, paper `#f2fbf7`, muted `#9dafaa`, signal mint `#89f2c2`, calibration amber `#e7b85e`, with Syne for display and Space Grotesk for text.
 
-Select Archive to load the Event Horizon Archive in the same space. Its caption counts what it holds (works on the page and sources in the atlas). Layers:
+The brass and opaline chimes take their proportions from the Higgsfield atelier lamp study, and hang on threads as long as their strings. Arrow keys move focus. Enter or Space strikes the focused note. Sound is optional. With sound enabled, Play the chord rolls all five notes from low to high. With scripts off, the same five shapes link to their channels.
+
+The Event Horizon Archive stands beside the gateway to the atlas. Its caption counts what it holds (works on the page and sources in the atlas). Layers:
 
 - A spacetime lattice funnels into the throat.
 - An accretion platter of tracks cut into sectors, one bit per sector, spun at Keplerian rates and Doppler-beamed.
@@ -107,7 +113,7 @@ Select Archive to load the Event Horizon Archive in the same space. Its caption 
 
 The stage is a pointer shortcut into the research atlas. The keyboard and assistive-technology path is the explicit "Cross into the atlas" link. Model buttons are real, exposed buttons; no control is nested in another.
 
-Display headlines are single unbreakable words and publish their width budget as `--title-em`; no headline is clipped at any viewport. The hero headline is the one exception: two lines, call and answer, sized to the text column. On phones it stacks into four lines sized to its widest word.
+Channel titles are single unbreakable words and publish the width of their ink as `--title-em`; the hero headline, two lines, call and answer, publishes `--headline-em`. No headline is clipped at any viewport.
 
 The site mark (`public/icon.svg`) is the archive's horizon in the site tokens; `favicon.ico` and `apple-touch-icon.png` are rasterised from it. It leads the name in the nav and in the atlas header (`components/HorizonMark.js` draws the same geometry inline). Never use another organisation's mark.
 
@@ -122,12 +128,11 @@ No testimonials, press quotes, endorsements, or performance claims are evidenced
 - Keep the skip link, visible focus, semantic headings, labelled sections, and `lang="en"`.
 - Mouse previews also work with keyboard focus; thread tuning is a native `aria-pressed` button.
 - Arrow, Home, and End keys tune between rail stops; every other key stays with the browser.
-- The focus ring stays visible on the mint footer.
 - Section and work anchors clear the fixed nav and rail through `scroll-margin-top`.
 - Reduced motion stops continuous animation.
 - `prefers-contrast: more` drops decorative dims, outline-only headings, and muted metadata.
 - No horizontal document overflow at 320 px; no clipped headline or control.
-- Decorative overlays (the scan line) never intercept pointer events.
+- Decorative layers (the plate, the glow around a chime) never intercept pointer events.
 - On phones the header holds Explore and sound. The name links back to the top.
 - The 404 page offers one recovery destination, `/`.
 

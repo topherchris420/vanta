@@ -1,13 +1,17 @@
+import chordGeometry from "../lib/chordGeometry";
 import styles from "../styles/Home.module.css";
 
-// The chord, stated once. Each thread is a question that recurs across
-// channels; tuning it lights those channels together on the rail and, with
-// sound on, plays their notes as one chord. Hover and focus preview; a click
-// holds the chord until it is released.
+const { figurePath } = chordGeometry;
+
+// The chord, a few notes at a time. Each thread is a question that recurs
+// across channels; tuning it lights those channels together, gives the plate
+// their shared figure and, with sound on, plays their notes as one chord.
+// Hover and focus preview; a click holds the chord until it is released.
 export default function Intervals({
   threads,
   works,
   channels,
+  geometry,
   epigraph,
   heldThreadId,
   threadChannels,
@@ -28,26 +32,16 @@ export default function Intervals({
     >
       <div className={styles.intervalsIntro}>
         <h2 id="intervals-title">Same question, another instrument.</h2>
-        <blockquote className={styles.epigraph}>
-          <p>{epigraph.text}</p>
-          <footer>
-            <a href={epigraph.href} target="_blank" rel="noopener noreferrer">
-              {epigraph.source}
-            </a>
-          </footer>
-        </blockquote>
-      </div>
-      <div className={styles.intervalScore}>
-        {/* Nothing else says the questions can be played, so one line does. */}
         <p className={styles.intervalsHint}>
-          Select a question to hold it. Its instruments light together on the
-          rail and, with sound on, ring as one chord. Esc lets go.
+          Each question belongs to more than one channel. Select it to hold its
+          notes together and see the figure they share. Esc lets go.
         </p>
+        <div className={styles.intervalsPlate} data-plate="intervals" data-ring="1" aria-hidden="true" />
+      </div>
+      <div>
         <ol className={styles.intervalList}>
           {threads.map((thread) => {
-            const notes = channels.filter((channel) =>
-              threadChannels(thread).includes(channel.id)
-            );
+            const notes = channels.filter((channel) => threadChannels(thread).includes(channel.id));
             const held = heldThreadId === thread.id;
             return (
               <li
@@ -67,32 +61,32 @@ export default function Intervals({
                   onBlur={onPreviewEnd}
                   onClick={() => onToggleHold(thread.id)}
                 >
-                  <span className={styles.intervalName}>{thread.name}</span>
+                  <svg className={styles.intervalFigure} viewBox="0 0 100 100" aria-hidden="true">
+                    <path d={figurePath(notes.map(({ id }) => geometry.byId[id].harmonic))} />
+                  </svg>
                   <span className={styles.intervalQuestion}>{thread.question}</span>
-                  <span
-                    id={`interval-notes-${thread.id}`}
-                    className={styles.intervalNotes}
-                  >
+                  <span className={styles.intervalName}>{thread.name}</span>
+                  <span id={`interval-notes-${thread.id}`} className={styles.intervalNotes}>
                     <span className={styles.visuallyHidden}>Spans </span>
-                    {notes.map((channel) => `${channel.note} ${channel.title}`).join(" · ")}
+                    {notes.map((channel) => `${channel.note} ${channel.title}`).join(", ")}
                   </span>
                 </button>
                 <p className={styles.intervalWorks}>
-                  {thread.works.map((id, index) => {
-                    const work = worksById.get(id);
-                    return (
-                      <span key={id}>
-                        {index > 0 && <span aria-hidden="true"> · </span>}
-                        <a href={`#work-${id}`}>{work.title}</a>
-                      </span>
-                    );
-                  })}
+                  {thread.works.map((id) => <a key={id} href={`#work-${id}`}>{worksById.get(id).title}</a>)}
                 </p>
                 {thread.coda && <p className={styles.intervalCoda}>{thread.coda}</p>}
               </li>
             );
           })}
         </ol>
+        <blockquote className={styles.epigraph}>
+          <p>{epigraph.text}</p>
+          <footer>
+            <a href={epigraph.href} target="_blank" rel="noopener noreferrer">
+              {epigraph.source}
+            </a>
+          </footer>
+        </blockquote>
       </div>
     </section>
   );

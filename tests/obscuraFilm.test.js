@@ -95,7 +95,7 @@ test("grain is shot noise that grows as the camera adds gain", () => {
 });
 
 test("without a camera the uniform is the identity with every effect off", () => {
-  assert.deepEqual([...film.cameraUniform(null, 0)], [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0]);
+  assert.deepEqual([...film.cameraUniform(null, 0)], [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0]);
 });
 
 test("a camera's uniform carries its white balance in columns and its switches", () => {
@@ -104,7 +104,7 @@ test("a camera's uniform carries its white balance in columns and its switches",
   const m = film.whiteBalance(camera);
   // mat3x3f: three vec4 columns.
   [0, 1, 2].forEach((column) => [0, 1, 2].forEach((row) => near(values[column * 4 + row], m[row * 3 + column], 1e-6)));
-  assert.deepEqual([...values.slice(12)], [1, Math.fround(film.AGX_GAIN), Math.fround(film.grainWell(-1)), 1]);
+  assert.deepEqual([...values.slice(12, 16)], [1, Math.fround(film.AGX_GAIN), Math.fround(film.grainWell(-1)), 1]);
   assert.equal(film.cameraUniform({ ...camera, mesopic: 0.6 }, -1)[15], Math.fround(0.6));
 });
 

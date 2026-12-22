@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import { SRGBColorSpace, WebGLRenderer } from "three";
-import styles from "../styles/Home.module.css";
+import styles from "../styles/Archive.module.css";
 import displayPedestalModels from "../lib/displayPedestalModels.json";
 import signalExperience from "../lib/signalExperience";
 import { createEventHorizonArchive } from "../lib/eventHorizonArchive";

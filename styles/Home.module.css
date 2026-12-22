@@ -1,87 +1,52 @@
+/* The home page, laid out on the chord it plays.
+
+   Black is the ground. White is the type. Any other colour means a note is
+   sounding: --enamel is one channel's, --brass is several at once.
+   Lengths come from --length, the string of the channel in hand, which
+   lib/chordGeometry.js works out from the notes. Questions lean; statements
+   stand upright. */
+
 .container {
+  --ground: #000;
+  --paper: #f3efe8;
+  --muted: #a39e96;
+  --muted-bright: #cbc5bc;
+  --brass: #d6ab68;
+  --surface: #0c0b0a;
+  --surface-raised: #1a1816;
+  --ink: #000;
+  --signal: var(--paper);
+  --line: rgba(243, 239, 232, 0.2);
+  --line-strong: rgba(243, 239, 232, 0.42);
+  --font-display: var(--font-science), "Arial", sans-serif;
+  --font-body: var(--font-science), "Arial", sans-serif;
+  --font-mono: var(--font-science), "Arial", sans-serif;
+  /* One edge for everything, wide enough at the sides for the rail to stand in. */
+  --edge: clamp(1.25rem, 5.6vw, 6rem);
+  /* Space goes up by the golden ratio, as the columns divide by it: each step
+     is the sum of the two before. */
+  --space-1: 1rem;
+  --space-2: 1.618rem;
+  --space-3: 2.618rem;
+  --space-4: 4.236rem;
+  --space-5: 6.854rem;
+  --between: clamp(var(--space-4), 13vh, var(--space-5));
   position: relative;
   min-height: 100vh;
-  overflow: clip;
-  isolation: isolate;
+  background: var(--ground);
   color: var(--paper);
-  background:
-    linear-gradient(rgba(140, 240, 198, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(140, 240, 198, 0.025) 1px, transparent 1px),
-    var(--ink);
-  background-size: 44px 44px;
+  font-family: var(--font-body);
+  font-stretch: 88%;
+  font-weight: 400;
+  line-height: 1.55;
 }
+.container :is(h1, h2, h3) { font-family: var(--font-display); }
+.container :is(a, button, input) { font-family: inherit; font-stretch: inherit; }
+.container ::selection { background: var(--paper); color: #000; }
+.container :focus-visible { outline: 2px solid var(--paper); outline-offset: 4px; }
 
-.container::before {
-  content: "";
-  position: fixed;
-  z-index: 1;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 8% 15%, rgba(140, 240, 198, 0.1), transparent 28rem),
-    radial-gradient(circle at 92% 82%, rgba(228, 182, 92, 0.075), transparent 32rem),
-    linear-gradient(115deg, transparent 0 49.8%, rgba(140, 240, 198, 0.035) 50%, transparent 50.2%);
-  mix-blend-mode: screen;
-}
-
-.container::after {
-  content: "";
-  position: fixed;
-  z-index: 4;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.18;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.25'/%3E%3C/svg%3E");
-  mix-blend-mode: soft-light;
-}
-
-.background {
-  position: fixed;
-  z-index: 0;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.16;
-  pointer-events: none;
-}
-
-.background[data-webgl="fallback"] {
-  background:
-    radial-gradient(circle at 70% 24%, rgba(140, 240, 198, 0.12), transparent 24rem),
-    var(--ink);
-}
-
-.background[data-webgl="active"] canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-@media (max-width: 720px) {
-  .background[data-webgl="active"] {
-    opacity: 0.23;
-  }
-}
-
-.main {
-  position: relative;
-  z-index: 2;
-}
-
-/* Scroll depth, drawn above the fixed nav so the page always reports how much
-   of the instrument is left. */
-.scrollProgress {
-  position: fixed;
-  z-index: 30;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--signal), var(--amber));
-  pointer-events: none;
-  transform: scaleX(0);
-  transform-origin: left center;
-}
+.main { position: relative; z-index: 1; outline: none; }
+.main > * { padding-inline: var(--edge); }
 
 .visuallyHidden {
   position: absolute;
@@ -94,2814 +59,784 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-
 .skipLink {
   position: fixed;
   z-index: 100;
   top: 0.75rem;
   left: 0.75rem;
   padding: 0.8rem 1rem;
-  border: 1px solid var(--signal);
-  background: var(--signal);
-  color: var(--ink);
-  font: 700 0.9rem / 1 var(--font-body);
+  background: var(--paper);
+  color: #000;
+  font-weight: 600;
   text-decoration: none;
   transform: translateY(-160%);
-  transition: transform 160ms ease;
 }
+.skipLink:focus-visible { transform: none; }
 
-.skipLink:focus-visible {
-  transform: translateY(0);
+/* The plate ------------------------------------------------------------- */
+
+.plate {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
 }
+.plate[data-live="true"] { opacity: 1; }
+
+/* Actions --------------------------------------------------------------- */
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; }
+.primary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0.4rem 1.5rem;
+  background: var(--paper);
+  color: #000;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+.primary:hover { background: #fff; }
+.primary:active { background: var(--brass); }
+.quiet {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 0.35em;
+  cursor: pointer;
+}
+.quiet:hover { text-decoration-color: currentColor; }
+
+/* Header ---------------------------------------------------------------- */
 
 .nav {
   position: fixed;
   z-index: 20;
-  top: 0;
-  left: 0;
-  right: 0;
-  min-height: 4.5rem;
+  inset: 0 0 auto;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 2rem;
-  padding: 0 2rem;
-  border-bottom: 1px solid transparent;
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease;
+  gap: clamp(0.75rem, 2vw, 2rem);
+  height: 4.25rem;
+  padding-inline: var(--edge);
 }
-
-.navScrolled {
-  border-color: var(--line);
-  /* Opaque enough that page content never reads through the nav links. */
-  background: color-mix(in srgb, var(--ink) 95%, transparent);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+.nav::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -1.75rem;
+  background: linear-gradient(#000 30%, rgba(0, 0, 0, 0.78) 62%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease;
 }
-
+.navScrolled::before { opacity: 1; }
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.65em;
-  color: var(--paper);
-  font: 700 0.9rem / 1 var(--font-display);
-  letter-spacing: 0.045em;
-  text-decoration: none;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-/* The mark leads the name, sized in ems so it scales with the brand line. */
-.brandLogo {
-  flex: none;
-  width: 2.3em;
-  height: 1.45em;
-}
-
-.brandMark {
-  color: var(--signal);
-}
-
-.navLinks {
-  display: flex;
-  align-items: center;
-  gap: clamp(1rem, 3vw, 2.5rem);
-}
-
-.navLink {
-  position: relative;
-  padding: 1.7rem 0;
-  color: var(--muted);
-  font: 600 0.82rem / 1 var(--font-body);
-  text-decoration: none;
-  transition: color 160ms ease;
-}
-
-.navLink::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: 1.2rem;
-  left: 0;
-  height: 1px;
-  background: var(--signal);
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 180ms ease;
-}
-
-.navLink:hover,
-.navLink:focus-visible,
-.navLinkActive {
-  color: var(--paper);
-}
-
-.navLink:hover::after,
-.navLink:focus-visible::after,
-.navLinkActive::after {
-  transform: scaleX(1);
-  transform-origin: left;
-}
-
-/* Set the two opening lines to the text column. The live Archive and a
-   still from the room share the other column without importing the studio. */
-.signalHero {
-  --hero-pad-x: clamp(1.25rem, 5vw, 6rem);
-  --hero-pad-top: clamp(6.75rem, 15svh, 10rem);
-  --hero-type: min(4.5rem, 4.16vw);
-  --hero-pad-bottom: 6.5rem;
-  position: relative;
-  min-height: 100svh;
-  display: grid;
-  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
-  grid-template-areas: "head stage" "copy stage" "about still";
-  grid-template-rows: auto auto 1fr;
-  align-items: start;
-  gap: clamp(1.3rem, 3.4svh, 2.3rem) clamp(2rem, 4vw, 5.5rem);
-  max-width: 112rem;
-  margin: 0 auto;
-  padding: var(--hero-pad-top) var(--hero-pad-x) var(--hero-pad-bottom);
-}
-
-.heroAbout {
-  display: grid;
-  gap: 1.25rem;
-  min-width: 0;
-}
-
-.heroHead {
-  grid-area: head;
-  position: relative;
-  z-index: 3;
-  min-width: 0;
-  display: grid;
-  gap: 1.1rem;
-}
-
-.heroCopy {
-  grid-area: copy;
-  position: relative;
-  z-index: 3;
-  min-width: 0;
-  width: 100%;
-  display: grid;
-  /* An implicit auto track sizes to the widest unwrapped child, which pushes
-     the kicker and summary past the viewport at the 320px minimum width. */
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: start;
-  gap: 1.25rem;
-}
-
-.instrumentLabel {
-  margin: 0;
-  color: var(--signal);
-  font: 600 0.84rem / 1.4 var(--font-body);
-}
-
-/* Two lines, call and answer: the notes set solid, the chord drawn in outline. */
-.signalTitle {
-  margin: 0;
-  color: var(--paper);
-  font: 800 var(--hero-type) / 1.01 var(--font-display);
-  letter-spacing: -0.053em;
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-
-.signalTitle span {
-  display: block;
-}
-
-.signalTitle span + span {
-  /* A faint fill keeps the outlined line readable without losing the stroke,
-     and the stroke scales with the type so it never thins to a hairline. */
-  color: color-mix(in srgb, var(--signal) 16%, transparent);
-  -webkit-text-stroke: max(1px, 0.011em) var(--signal);
-}
-
-.signalSummary {
-  width: 100%;
-  max-width: 54ch;
-  margin: 0;
-  color: var(--muted);
-  font-size: clamp(1rem, 0.35rem + 0.9vw, 1.14rem);
-  line-height: 1.6;
-}
-
-.signalSummary p {
-  margin: 0;
-  text-wrap: pretty;
-}
-
-.heroLead {
-  max-width: 32ch;
-  margin: 0;
-  color: var(--paper);
-  font: 600 clamp(1.12rem, 1.75vw, 1.5rem) / 1.35 var(--font-display);
-  letter-spacing: -0.025em;
-  text-wrap: pretty;
-}
-
-.signalSummary p + p {
-  margin-top: 0.7em;
-}
-
-/* The intro lands on its question, set in the display face the intervals
-   ask theirs in. */
-.signalSummary .signalQuestion {
-  color: var(--paper);
-  font: 600 clamp(1.2rem, 1.9vw, 1.5rem) / 1.3 var(--font-display);
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-
-.heroActions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem 1.4rem;
-}
-
-.signalPrimary {
-  display: inline-flex;
-  min-height: 3.25rem;
-  max-width: 100%;
-  align-items: center;
-  justify-content: center;
-  /* A flex container trims the space before the arrow; the gap restores it. */
-  gap: 0.6em;
-  padding: 0 1.35rem;
-  border: 1px solid var(--signal);
-  background: var(--signal);
-  color: var(--ink);
-  font: 700 0.88rem / 1 var(--font-body);
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    transform 180ms ease,
-    background-color 180ms ease;
-}
-
-.signalPrimary:hover,
-.signalPrimary:focus-visible {
-  background: var(--paper);
-  transform: translateY(-2px);
-}
-
-.signalPrimary:active {
-  transform: translateY(1px);
-}
-
-.signalTextLink {
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  font-family: inherit;
-  position: relative;
-  padding: 0.85rem 0;
-  color: var(--paper);
-  font-size: 0.9rem;
+  gap: 0.7rem;
+  min-height: 2.75rem;
+  margin-right: auto;
   font-weight: 600;
   text-decoration: none;
-}
-
-.signalTextLink::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: 0.55rem;
-  left: 0;
-  height: 1px;
-  background: var(--signal);
-  transform: scaleX(0.3);
-  transform-origin: left;
-  transition: transform 180ms ease;
-}
-
-.signalTextLink:hover::after,
-.signalTextLink:focus-visible::after {
-  transform: scaleX(1);
-}
-
-.identityLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.7rem 1.4rem;
-  padding-top: 0.5rem;
-}
-
-.identityLinks a {
-  color: var(--muted);
-  font: 500 0.82rem / 1 var(--font-body);
-  text-decoration-color: color-mix(in srgb, var(--signal) 50%, transparent);
-  text-underline-offset: 0.35rem;
-  transition: color 160ms ease;
-}
-
-.identityLinks a:hover,
-.identityLinks a:focus-visible {
-  color: var(--signal);
-}
-
-.heroStage {
-  grid-area: stage;
-  width: 100%;
-  height: 100%;
-  min-height: 21rem;
-  max-height: 42rem;
-}
-
-.scrollCue {
-  position: absolute;
-  bottom: 2.1rem;
-  left: var(--hero-pad-x);
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 0;
-  color: var(--muted);
-  font: 600 0.82rem / 1 var(--font-body);
-  pointer-events: none;
-}
-
-.scrollCue::after {
-  content: "";
-  width: 3.5rem;
-  height: 1px;
-  background: linear-gradient(90deg, var(--signal), transparent);
-  transform-origin: left center;
-  animation: cueSweep 2.8s ease-in-out infinite;
-}
-
-@keyframes cueSweep {
-  0%,
-  100% {
-    opacity: 0.45;
-    transform: scaleX(0.3);
-  }
-
-  50% {
-    opacity: 1;
-    transform: scaleX(1);
-  }
-}
-
-/* The archive is a well in the page, not a card sitting on it. The fill is
-   absolute black where the shadow has to read as absence, then dissolves into
-   the page so the stage has no edge of its own — only the instrument frame. */
-.displayPedestal {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: radial-gradient(
-    ellipse 72% 68% at 50% 46%,
-    #010302 0%,
-    rgba(2, 5, 4, 0.95) 38%,
-    rgba(4, 8, 6, 0.58) 68%,
-    rgba(6, 11, 9, 0) 100%
-  );
-  color: var(--paper);
-  cursor: pointer;
-  transition:
-    border-color 180ms ease,
-    transform 240ms ease;
-}
-
-.displayPedestal::before {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  inset: 1.1rem;
-  border: 1px solid color-mix(in srgb, var(--signal) 25%, transparent);
-  pointer-events: none;
-}
-
-.displayPedestal:hover,
-.displayPedestal:focus-visible {
-  border-color: color-mix(in srgb, var(--signal) 70%, transparent);
-  transform: translateY(-0.3rem);
-}
-
-/* The scene has to dissolve at the same rate its backdrop does, or the canvas
-   reveals the rectangle the backdrop just gave up. */
-.displayPedestalCanvas,
-.displayPedestalCanvas canvas {
-  position: absolute;
-  inset: 0;
-  width: 100% !important;
-  height: 100% !important;
-}
-
-.displayPedestalCanvas {
-  --archive-falloff: radial-gradient(
-    ellipse 76% 74% at 50% 46%,
-    #000 0%,
-    #000 44%,
-    rgba(0, 0, 0, 0.72) 72%,
-    transparent 100%
-  );
-  -webkit-mask-image: var(--archive-falloff);
-  mask-image: var(--archive-falloff);
-}
-
-/* A frame from the same archive renderer for touch, reduced motion and
-   displays without WebGL. Keep the full disk visible on narrow screens. */
-.displayPedestalCanvas[data-webgl="fallback"] {
-  background: #030605 url("/event-horizon.webp") center / contain no-repeat;
-}
-
-.displayPedestalCanvas[data-webgl="fallback"] canvas {
-  display: none;
-}
-
-.displayPedestalHud {
-  position: absolute;
-  z-index: 3;
-  right: 1.5rem;
-  bottom: 1.4rem;
-  left: 1.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  color: var(--paper);
-  pointer-events: none;
-}
-
-.displayPedestalModel,
-.displayPedestalModelBtn {
   white-space: nowrap;
-  font: 600 0.65rem / 1 var(--font-mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
-
-.displayPedestalModelBtn {
-  background: transparent;
-  border: 0;
-  padding: 0;
-  color: inherit;
-  cursor: pointer;
-  pointer-events: auto;
-  transition: color 160ms ease;
-}
-
-.displayPedestalModelBtn:hover,
-.displayPedestalModelBtn:focus-visible {
-  color: var(--signal);
-}
-
-.displayPedestalSwatches {
-  display: flex;
-  gap: 0.4rem;
-}
-
-.displayPedestalSwatch {
-  width: 1.1rem;
-  height: 0.22rem;
-  padding: 0;
-  border: 0;
-  background: color-mix(in srgb, var(--swatch) 36%, var(--surface));
-  cursor: pointer;
-  pointer-events: auto;
-  transition: transform 160ms ease;
-}
-
-.displayPedestalSwatchActive {
-  background: var(--swatch);
-  transform: scaleX(1.45);
-}
-
-/* One tuner module rather than six floating chips, so the rail keeps its own
-   dark surface even where it crosses the mint footer. */
-.frequencyRail {
-  position: sticky;
-  z-index: 15;
-  top: 4.5rem;
-  padding: 0.5rem clamp(1.25rem, 6vw, 7rem);
-  border-block: 1px solid var(--line);
-  background: color-mix(in srgb, var(--ink) 96%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-
-/* Rail trace: an unfilled track plus a mint fill driven by --scroll-progress,
-   so the rail doubles as a position readout instead of only a link list. */
-.frequencyRail::before,
-.frequencyRail::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 1px;
-  pointer-events: none;
-}
-
-.frequencyRail::before {
-  background: color-mix(in srgb, var(--paper) 20%, transparent);
-}
-
-.frequencyRail::after {
-  background: var(--signal);
-  transform: scaleX(var(--scroll-progress, 0));
-  transform-origin: left center;
-}
-
-.frequencyRailList {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.25rem;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.frequencyRailItem {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.frequencyRailLink {
-  display: flex;
-  min-width: 2.25rem;
-  min-height: 2.75rem;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.65rem;
-  padding: 0.55rem 0.65rem;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--muted);
-  font: 600 0.62rem / 1 var(--font-mono);
-  letter-spacing: 0.08em;
-  text-decoration: none;
-  transition:
-    color 160ms ease,
-    border-color 160ms ease,
-    transform 160ms ease;
-}
-
-.frequencyRailLabel {
-  max-width: none;
-  opacity: 1;
-  text-align: right;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transition:
-    max-width 200ms ease,
-    opacity 160ms ease;
-}
-
-.frequencyRailLink:hover,
-.frequencyRailLink:focus-visible,
-.frequencyRailLink[aria-current="location"] {
-  border-color: var(--line);
-  color: var(--signal);
-  transform: translateX(-0.2rem);
-}
-
-/* The tuned stop keeps its name visible so the rail is legible without hover. */
-.frequencyRailLink[aria-current="location"] {
-  border-color: color-mix(in srgb, var(--signal) 52%, transparent);
-  background: color-mix(in srgb, var(--signal) 9%, var(--ink));
-}
-
-.frequencyRailLink:hover .frequencyRailLabel,
-.frequencyRailLink:focus-visible .frequencyRailLabel,
-.frequencyRailLink[aria-current="location"] .frequencyRailLabel {
-  max-width: 6.5rem;
-  opacity: 1;
-}
-
-/* Keep the sound switch in the header, clear of every reading column. */
-.signalConsole {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  min-width: 0;
-}
-
-.consoleReadout {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  max-width: 100%;
-  padding: 0.45rem 0.7rem;
-  margin: 0;
-  border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--ink) 88%, transparent);
-  color: var(--muted);
-  font: 600 0.6rem / 1 var(--font-mono);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition:
-    border-color 220ms ease,
-    color 220ms ease;
-}
-
-.signalConsole[data-tuned="true"] .consoleReadout {
-  border-color: color-mix(in srgb, var(--signal) 44%, transparent);
-  color: var(--paper);
-}
-
-.consoleChannel {
+.brandLogo { width: 2rem; height: auto; }
+.brandShort { display: none; }
+.brandMark { color: inherit; }
+.navLinks { display: flex; gap: clamp(1rem, 2vw, 2rem); }
+.navLink {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  min-height: 2.75rem;
+  color: var(--muted-bright);
+  text-decoration: none;
 }
+.navLink:hover { color: #fff; }
+.navLinkActive { color: #fff; text-decoration: underline; text-underline-offset: 0.45em; text-decoration-thickness: 1px; }
 
-.consoleNumber {
-  color: var(--signal);
-}
-
-.consoleFrequency {
-  margin-left: auto;
-  color: var(--amber);
-}
-
+.findButton,
 .soundControl {
   display: inline-flex;
-  min-height: 2.75rem;
   align-items: center;
   gap: 0.55rem;
-  padding: 0 0.85rem;
-  border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--ink) 88%, transparent);
-  color: var(--signal);
-  font: 600 0.82rem / 1 var(--font-body);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition:
-    border-color 160ms ease,
-    transform 160ms ease;
-}
-
-.soundControl:hover:not(:disabled),
-.soundControl:focus-visible:not(:disabled) {
-  border-color: var(--signal);
-  transform: translateY(-2px);
-}
-
-.soundControl:disabled {
-  color: var(--muted);
-  cursor: not-allowed;
-}
-
-/* Three bars that idle flat and move only while sound is actually playing. */
-.soundGlyph {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 0.7rem;
-}
-
-.soundGlyph span {
-  width: 2px;
-  height: 26%;
-  background: currentColor;
-  transition: height 200ms ease;
-}
-
-.soundControl[data-sound="on"] .soundGlyph span {
-  animation: soundBars 940ms ease-in-out infinite;
-}
-
-.soundControl[data-sound="on"] .soundGlyph span:nth-child(2) {
-  animation-delay: 160ms;
-}
-
-.soundControl[data-sound="on"] .soundGlyph span:nth-child(3) {
-  animation-delay: 320ms;
-}
-
-@keyframes soundBars {
-  0%,
-  100% {
-    height: 26%;
-  }
-
-  50% {
-    height: 100%;
-  }
-}
-
-@media (max-width: 1240px) {
-  .signalConsole .consoleReadout { display: none; }
-}
-
-@media (max-width: 720px) {
-  .soundControl {
-    min-height: 2.75rem;
-    width: 2.75rem;
-    justify-content: center;
-    padding: 0;
-  }
-
-  .soundGlyph { height: 1.05rem; gap: 3px; }
-  .soundGlyph span { width: 3px; height: 38%; }
-  .soundGlyph span:nth-child(2) { height: 76%; }
-  .soundControl[data-sound="off"] { color: var(--muted-bright); }
-  .soundControl[data-sound="off"]::after {
-    position: absolute;
-    content: "";
-    width: 1.35rem;
-    height: 2px;
-    background: currentColor;
-    box-shadow: 0 2px var(--ink);
-    transform: rotate(-45deg);
-  }
-  .soundControl[data-sound="on"] { background: var(--signal); color: var(--ink); }
-}
-
-.signalChannels {
-  border-top: 1px solid var(--line);
-  scroll-margin-top: 9rem;
-}
-
-.heroQuiet {
-  display: inline-flex;
-  min-height: 3.25rem;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6em;
-  padding: 0 1.1rem;
-  border: 1px solid var(--line);
-  color: var(--paper);
-  font: 600 0.88rem / 1.35 var(--font-body);
-  text-decoration: none;
-}
-
-.heroQuiet:hover,
-.heroQuiet:focus-visible {
-  border-color: var(--signal);
-  color: var(--signal);
-}
-
-.heroListen {
-  display: flex;
   min-height: 2.75rem;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0 0.9rem;
-  margin-top: -0.55rem;
-  color: var(--muted);
-  font-size: 0.78rem;
-}
-
-.heroListen button {
-  min-height: 2.75rem;
-}
-
-.workIndex {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(2rem, 7vw, 8rem);
-  max-width: 112rem;
-  margin-inline: auto;
-  padding: clamp(4rem, 8vw, 8rem) clamp(1.25rem, 6vw, 7rem);
-  background: var(--ink);
-}
-
-.workIndexLead {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: clamp(2rem, 7vw, 8rem);
-}
-
-/* The intro holds its place while the five channels pass beside it. */
-@media (min-width: 721px) {
-  .workIndexIntro {
-    position: sticky;
-    top: 10rem;
-    align-self: start;
-  }
-}
-
-.workIndexIntro h2 {
-  max-width: 11ch;
-  margin: 0 0 1.25rem;
-  font: 700 clamp(2.5rem, 4vw, 4.5rem) / 1.05 var(--font-display);
-  letter-spacing: -0.055em;
-  text-wrap: balance;
-}
-
-.workIndexIntro > p:not(:first-child) {
-  max-width: 34ch;
-  color: var(--muted);
-  line-height: 1.7;
-}
-
-.workIndexLinks {
-  align-self: center;
-  border-top: 1px solid var(--line);
-}
-
-.workRow {
-  --tile-size: clamp(4rem, 5.8vw, 5.4rem);
-  --indent: calc(var(--tile-size) + 1.15rem);
-  position: relative;
-  padding: 1rem .5rem 1rem var(--indent);
-  min-height: calc(var(--tile-size) + 2rem);
-  border-bottom: 1px solid var(--line);
-  transition: background 180ms ease;
-}
-
-.workRow:focus-within, .workRow:hover { background: var(--surface); }
-.workTile {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: var(--tile-size);
-  height: var(--tile-size);
-  transform: translateY(-50%);
-  background: var(--surface-raised) center / cover;
-  overflow: hidden;
-  text-align: center;
-}
-.workTile[data-channel="writing"] {
-  background: #efdcbe;
-  color: #1d392e;
-  font: italic calc(1.7 * var(--tile-size))/1 Georgia, serif;
-}
-.workTile[data-channel="music"] { background-image: url("/work/green-machine-cover.webp"); }
-.workIndexNumber {
-  display: inline-flex;
-  gap: .6rem;
-  color: var(--signal);
-  font: 500 .72rem / 1.4 var(--font-mono);
-}
-.workIndexNumber span { color: var(--amber); }
-.workIndexName {
-  min-height: 2.65rem;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: .2rem 1rem;
-  color: var(--paper);
-  text-decoration: none;
-  font: 600 clamp(1.3rem, 2vw, 2rem)/1.2 var(--font-display);
-  letter-spacing: -.03em;
-}
-.workIndexName:is(:hover,:focus-visible) { color: var(--signal); }
-.workIndexArrow { margin-left: auto; }
-.workIndexPreview { display: flex; flex-wrap: wrap; gap: 0 .95rem; }
-.workIndexPreview a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2rem;
-  color: var(--muted-bright);
-  font-size: .86rem;
-  text-decoration: underline;
-  text-decoration-color: var(--line);
-  text-underline-offset: .25rem;
-}
-.workIndexPreview a:is(:hover,:focus-visible) { color: var(--signal); text-decoration-color: currentColor; }
-
-.experimentJump {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  gap: 0.5em;
-  color: var(--signal);
-  font-size: 0.84rem;
-  text-underline-offset: 0.22em;
-}
-
-.experimentShelf {
-  scroll-margin-top: 9rem;
-  grid-column: 1 / -1;
-  display: grid;
-  gap: 1.65rem;
-  align-items: start;
-  border-top: 1px solid var(--line);
-  padding-top: clamp(1.75rem, 4vw, 3rem);
-}
-
-.experimentShelf h3 {
-  margin: 0;
-  color: var(--paper);
-  font: 700 clamp(1.5rem, 3.5vw, 2.75rem) / 1.1 var(--font-display);
-  letter-spacing: -0.05em;
-}
-
-/* Recent work: a two-column ruled list. */
-.dispatchShelf nav {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 clamp(1.25rem, 5vw, 4rem);
-}
-
-.dispatchShelf a {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.25rem 1rem;
-  min-height: 4.25rem;
-  align-content: start;
-  padding: 0.85rem 0.15rem;
-  border-bottom: 1px solid var(--line);
-  color: var(--paper);
-  text-decoration: none;
-}
-
-.dispatchShelf a:hover,
-.dispatchShelf a:focus-visible {
-  color: var(--signal);
-}
-
-.dispatchShelf a:focus-visible {
-  outline: 2px solid var(--signal);
-  outline-offset: 3px;
-}
-
-.dispatchShelf a > strong {
-  font: 600 clamp(1rem, 1.6vw, 1.25rem) / 1.3 var(--font-display);
-}
-
-.dispatchShelf a > span {
-  grid-column: 1;
-  color: var(--muted);
-  font-size: 0.85rem;
-  line-height: 1.5;
-}
-
-/* The open experiments are a numbered series of plates. Each plate
-   carries its etching on a graticule, the same number it shows in its own
-   bar (ExperimentNav), and the line that says what to do there. */
-.experimentSeries nav {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1px;
-  border: 1px solid var(--line);
-  background: var(--line);
-}
-
-.experimentSeries a,
-.seriesLoop {
-  position: relative;
-  display: grid;
-  grid-template-rows: auto auto 1fr;
-  align-content: start;
-  gap: 0.45rem;
-  min-width: 0;
-  padding: 1rem 1rem 1.35rem;
-  background: var(--ink);
-  color: var(--paper);
-  text-decoration: none;
-  transition: background 200ms ease;
-}
-
-.experimentSeries a:hover,
-.experimentSeries a:focus-visible {
-  background: var(--surface);
-}
-
-.experimentSeries a:focus-visible {
-  z-index: 1;
-  outline: 2px solid var(--signal);
-  outline-offset: -2px;
-}
-
-.experimentSeries .editionPlate {
-  position: relative;
-  display: block;
-  margin-bottom: 0.65rem;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--signal) 14%, transparent);
-  background:
-    linear-gradient(color-mix(in srgb, var(--signal) 7%, transparent) 1px, transparent 1px) 0 0 / 100% 20%,
-    linear-gradient(90deg, color-mix(in srgb, var(--signal) 7%, transparent) 1px, transparent 1px) 0 0 / 12.5% 100%,
-    radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--signal) 8%, transparent), transparent 70%),
-    var(--surface);
-  color: color-mix(in srgb, var(--signal) 78%, var(--paper));
-  font-style: normal;
-}
-
-.experimentSeries .editionPlate svg {
-  position: absolute;
-  inset: 14% 9% 10%;
-  width: 82%;
-  height: 76%;
-  overflow: visible;
-}
-
-.experimentSeries .editionPlate svg path {
-  vector-effect: non-scaling-stroke;
-  stroke-width: 1.5px;
-  transition: filter 240ms ease;
-}
-
-/* The corner brackets of the small etching would double the plate's frame. */
-.experimentSeries .editionPlate svg path:first-child {
-  display: none;
-}
-
-.experimentSeries .editionPlate > span {
-  position: absolute;
-  top: 0.55rem;
-  left: 0.65rem;
-  color: var(--amber);
-  font: 600 0.7rem / 1 var(--font-mono);
-  letter-spacing: 0.08em;
-}
-
-/* The scan line the conducting artifacts use, passed once over a plate when
-   it is chosen. */
-.experimentSeries .editionPlate::after {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 28%;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--signal) 22%, transparent) 85%, var(--signal) 85% calc(85% + 1px), transparent calc(85% + 1px));
-  transform: translateX(-110%);
-  pointer-events: none;
-}
-
-.experimentSeries a:is(:hover, :focus-visible) .editionPlate {
-  color: var(--signal);
-}
-
-.experimentSeries a:is(:hover, :focus-visible) .editionPlate svg path {
-  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--signal) 65%, transparent));
-}
-
-.experimentSeries a:is(:hover, :focus-visible) .editionPlate::after {
-  animation: plateScan 900ms cubic-bezier(.45, 0, .2, 1) both;
-}
-
-@keyframes plateScan {
-  to { transform: translateX(380%); }
-}
-
-.experimentSeries a > strong {
-  padding-right: 1.5rem;
-  font: 600 clamp(1.05rem, 1.35vw, 1.3rem) / 1.2 var(--font-display);
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-
-.experimentSeries a:is(:hover, :focus-visible) > strong {
-  color: var(--signal);
-}
-
-.experimentSeries a > span {
-  color: var(--muted);
-  font-size: 0.85rem;
-  line-height: 1.5;
-}
-
-.seriesLoop {
-  grid-column: 1 / -1;
-  grid-template-columns: auto 1fr;
-  grid-template-rows: none;
-  align-items: baseline;
-  column-gap: 1rem;
-  padding-block: 1rem;
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.85rem;
-  line-height: 1.55;
-}
-
-@media (max-width: 1100px) {
-  .experimentSeries nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .experimentSeries .editionPlate { aspect-ratio: 16 / 7; }
-  .experimentSeries .editionPlate svg { inset: 12% 18% 8%; width: 64%; height: 80%; }
-}
-
-@media (max-width: 560px) {
-  .dispatchShelf nav { grid-template-columns: minmax(0, 1fr); }
-  .experimentSeries nav { grid-template-columns: minmax(0, 1fr); }
-  .experimentSeries a {
-    grid-template-columns: 6.5rem minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    column-gap: 1rem;
-    row-gap: 0.3rem;
-    padding: 0.9rem 0.9rem 0.9rem;
-  }
-  .experimentSeries .editionPlate { grid-row: 1 / 3; margin: 0; align-self: start; aspect-ratio: 16 / 10; }
-  .experimentSeries .editionPlate svg { inset: 14% 9% 10%; width: 82%; height: 76%; }
-  .experimentSeries a > strong { padding-right: 1.25rem; font-size: 1.05rem; }
-  .seriesLoop { padding: 1rem 0.9rem; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .experimentSeries a:is(:hover, :focus-visible) .editionPlate::after { animation: none; }
-}
-
-.projectChannel {
-  min-height: 72vh;
-  display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-  align-items: start;
-  gap: clamp(1.5rem, 5vw, 6rem);
-  max-width: 112rem;
-  margin-inline: auto;
-  padding: clamp(4rem, 7vw, 7rem) clamp(1.25rem, 6vw, 7rem);
-  border-bottom: 1px solid var(--line);
-  background-color: color-mix(in srgb, var(--surface) 30%, transparent);
-  background-image: none;
-  /* Clears the fixed nav. */
-  scroll-margin-top: 7rem;
-  transition:
-    opacity 240ms ease,
-    background-color 320ms ease;
-}
-
-.projectChannel[data-active="true"],
-.projectChannelActive {
-  background-color: color-mix(in srgb, var(--surface) 52%, transparent);
-  background-image: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--signal) 6%, transparent),
-    transparent 46%
-  );
-}
-
-/* Mirrored channels swap the track sizes and place each child explicitly.
-   Reordering alone would drop the artifact into the narrow metadata track. */
-.projectChannelReverse {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
-}
-
-.projectChannel .channelArtifact {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-.projectChannel .channelCopy {
-  grid-column: 2;
-  grid-row: 1;
-}
-
-.projectChannelReverse .channelArtifact {
-  grid-column: 2;
-  grid-row: 1;
-}
-
-.projectChannelReverse .channelCopy {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-.channelCopy {
-  min-width: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: center;
-  justify-items: start;
-  gap: 1.5rem;
-}
-
-.channelCopy h2 {
-  --title-preferred: clamp(3.3rem, 6.5vw, 6.75rem);
-
-  max-width: 100%;
-  margin: 0;
-  color: color-mix(in srgb, var(--paper) 68%, transparent);
-  font: 800 var(--title-preferred) / 1 var(--font-display);
-  letter-spacing: -0.06em;
-  transition: color 280ms ease;
-}
-
-/* Titles are single words, so they cannot wrap out of an overflow. Cap the size
-   at the width the column can actually hold; --title-em is the title's measured
-   width in ems, published per channel from the content model. */
-@supports (container-type: inline-size) {
-  .channelCopy {
-    container-type: inline-size;
-  }
-
-  .channelCopy h2 {
-    font-size: min(
-      var(--title-preferred),
-      calc(100cqi / var(--title-em, 6))
-    );
-  }
-}
-
-.projectChannel[data-active="true"] .channelCopy h2,
-.projectChannelActive .channelCopy h2 {
-  color: var(--paper);
-}
-
-.channelCopy p {
-  width: 100%;
-  max-width: 38rem;
-  margin: 0;
-  color: var(--muted);
-  font-size: clamp(1rem, 1.5vw, 1.17rem);
-  line-height: 1.65;
-}
-
-.channelLinks {
-  display: grid;
-  gap: 0.8rem;
-  padding-top: 0.5rem;
-}
-
-.channelLinks a {
-  padding: 0.3rem 0;
-  color: var(--paper);
-  font: 500 0.92rem / 1.4 var(--font-body);
-  text-decoration-color: color-mix(in srgb, var(--signal) 55%, transparent);
-  text-underline-offset: 0.3rem;
-  transition: color 160ms ease;
-}
-
-.channelLinks a:hover,
-.channelLinks a:focus-visible {
-  color: var(--signal);
-  text-decoration-color: currentColor;
-}
-
-.channelArtifact {
-  position: relative;
-  min-height: min(50vw, 34rem);
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background-color: color-mix(in srgb, var(--surface) 88%, var(--signal));
-  opacity: 0.62;
-  transition:
-    opacity 300ms ease,
-    border-color 220ms ease,
-    transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.channelArtifact::before,
-.channelArtifact::after {
-  content: "";
-  position: absolute;
-  inset: 12%;
-  border: 1px solid color-mix(in srgb, var(--signal) 55%, transparent);
-  transform: rotate(9deg);
-  transition:
-    opacity 260ms ease,
-    transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.channelArtifact::after {
-  inset: 24%;
-  border-color: color-mix(in srgb, var(--amber) 62%, transparent);
-  transform: rotate(-12deg);
-}
-
-.channelStatus {
-  position: absolute;
-  z-index: 2;
-  right: 1rem;
-  bottom: 1rem;
-  left: 1rem;
-  color: var(--muted);
-  font: 600 0.6rem / 1.4 var(--font-mono);
-  letter-spacing: 0.08em;
-  transition: color 240ms ease;
-}
-
-/* A scan line sweeps only the channel that currently conducts the page. The
-   element spans the artifact and carries the line as a 2px background band, so
-   the sweep is a compositor-friendly transform rather than an animated offset. */
-.channelScan {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  /* The sweep is light, not a surface: the evidence under it stays clickable. */
-  pointer-events: none;
-  background-image: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--signal) 78%, transparent),
-    transparent
-  );
-  background-repeat: no-repeat;
-  background-size: 100% 2px;
-  background-position: 0 0;
-  opacity: 0;
-  transition: opacity 260ms ease;
-}
-
-.projectChannel[data-active="true"] .channelArtifact,
-.projectChannelActive .channelArtifact {
-  border-color: color-mix(in srgb, var(--signal) 54%, transparent);
-  opacity: 1;
-  transform: translateY(-0.45rem);
-}
-
-.projectChannel[data-active="true"] .channelStatus,
-.projectChannelActive .channelStatus {
-  color: var(--signal);
-}
-
-.projectChannel[data-active="true"] .channelScan,
-.projectChannelActive .channelScan {
-  opacity: 1;
-  animation: channelScan 3.6s linear infinite;
-  will-change: transform;
-}
-
-@keyframes channelScan {
-  from {
-    transform: translateY(0);
-  }
-
-  to {
-    transform: translateY(100%);
-  }
-}
-
-.projectChannel[data-active="true"] .channelArtifact::before {
-  transform: rotate(-5deg) scale(0.78);
-}
-
-.projectChannel[data-active="true"] .channelArtifact::after {
-  transform: rotate(7deg) scale(1.15);
-}
-
-.channelArtifact[data-artifact="waveform"] {
-  background:
-    repeating-linear-gradient(0deg, transparent 0 1.8rem, rgba(140, 240, 198, 0.08) 1.85rem 1.9rem),
-    linear-gradient(115deg, rgba(140, 240, 198, 0.13), transparent 54%),
-    var(--surface);
-}
-
-.channelArtifact[data-artifact="nodes"] {
-  background:
-    radial-gradient(circle at 24% 26%, var(--signal) 0 0.25rem, transparent 0.3rem),
-    radial-gradient(circle at 72% 35%, var(--amber) 0 0.2rem, transparent 0.25rem),
-    radial-gradient(circle at 44% 76%, var(--signal) 0 0.32rem, transparent 0.37rem),
-    linear-gradient(32deg, transparent 48%, rgba(140, 240, 198, 0.1) 49%, rgba(140, 240, 198, 0.1) 50%, transparent 51%),
-    var(--surface);
-}
-
-.channelArtifact[data-artifact="artwork"] {
-  background:
-    conic-gradient(from 18deg at 62% 42%, transparent, rgba(228, 182, 92, 0.16), transparent 36%, rgba(140, 240, 198, 0.13), transparent 72%),
-    var(--surface);
-}
-
-.channelArtifact[data-artifact="orbit"] {
-  background:
-    repeating-radial-gradient(circle at 50% 50%, transparent 0 2.2rem, rgba(140, 240, 198, 0.09) 2.25rem 2.3rem),
-    radial-gradient(circle at 50% 50%, rgba(228, 182, 92, 0.18), transparent 25%),
-    var(--surface);
-}
-
-.channelArtifact[data-artifact="spectrum"] {
-  background:
-    repeating-linear-gradient(90deg, transparent 0 0.8rem, rgba(140, 240, 198, 0.1) 0.85rem 1rem),
-    linear-gradient(0deg, rgba(140, 240, 198, 0.16), transparent 60%),
-    var(--surface);
-}
-
-.signalFooter {
-  min-height: 72vh;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: center;
-  justify-items: start;
-  gap: 2rem;
-  padding: clamp(5rem, 10vw, 10rem) clamp(1.25rem, 8vw, 9rem);
-  background: var(--signal);
-  color: var(--ink);
-  scroll-margin-top: 7rem;
-}
-
-.signalFooter .instrumentLabel {
-  color: var(--ink);
-}
-
-.signalFooter h2 {
-  --title-preferred: clamp(3.5rem, 9vw, 9rem);
-
-  max-width: min(11ch, 100%);
-  margin: 0;
-  font: 800 var(--title-preferred) / 0.92 var(--font-display);
-  letter-spacing: -0.065em;
-}
-
-/* "Resonates." cannot break, so cap the headline at the width the footer holds;
-   otherwise it and the email button below it are clipped on narrow screens. */
-@supports (container-type: inline-size) {
-  .signalFooter {
-    container-type: inline-size;
-  }
-
-  .signalFooter h2 {
-    font-size: min(
-      var(--title-preferred),
-      calc(100cqi / var(--title-em, 6))
-    );
-  }
-}
-
-.signalFooter .signalPrimary {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--signal);
-}
-
-.signalFooter .signalPrimary:hover,
-.signalFooter .signalPrimary:focus-visible {
-  background: var(--paper);
-  color: var(--ink);
-}
-
-.footerLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.5rem;
-}
-
-.footerLinks a {
-  color: var(--ink);
-  font: 600 0.84rem / 1.4 var(--font-body);
-  text-decoration-color: color-mix(in srgb, var(--ink) 40%, transparent);
-  text-underline-offset: 0.35rem;
-}
-
-/* The global mint focus ring disappears against the mint footer. */
-.signalFooter a:focus-visible {
-  outline-color: var(--ink);
-}
-
-/* The colophon names the chord the page has been playing all along, then signs
-   off. One quiet block under one hairline, set like the back of a book. */
-.colophon {
-  display: grid;
-  gap: 0.35rem;
-  width: 100%;
-  max-width: 64rem;
-  margin-top: 1rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
-  font: 500 0.82rem / 1.6 var(--font-body);
-}
-
-.colophon p {
-  margin: 0;
-}
-
-.colophonNotes {
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-}
-
-.scrollToTop {
-  position: fixed;
-  z-index: 14;
-  bottom: 1rem;
-  left: clamp(0.75rem, 2vw, 2rem);
-  width: 2.6rem;
-  height: 2.6rem;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--ink) 88%, transparent);
-  color: var(--signal);
-  cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(0.75rem);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition:
-    opacity 160ms ease,
-    transform 160ms ease,
-    border-color 160ms ease,
-    background-color 160ms ease;
-}
-
-.scrollToTop:hover,
-.scrollToTop:focus-visible {
-  border-color: var(--signal);
-  background: color-mix(in srgb, var(--ink) 78%, transparent);
-}
-
-.scrollToTop:focus-visible {
-  outline: 2px solid var(--signal);
-  outline-offset: 4px;
-}
-
-.scrollToTop svg {
-  width: 1rem;
-  height: 1rem;
-}
-
-.scrollToTop.visible {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateY(0);
-}
-
-.scrollToTop.visible:hover,
-.scrollToTop.visible:focus-visible {
-  transform: translateY(-2px);
-}
-
-/* Mirrors the phone console: same inset, same thumb-sized target. */
-@media (max-width: 720px) {
-  .scrollToTop {
-    display: none;
-    left: 0.75rem;
-    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
-    width: 2.75rem;
-    height: 2.75rem;
-  }
-}
-
-.cursorDot,
-.cursorRing {
-  position: fixed;
-  z-index: 60;
-  top: 0;
-  left: 0;
-  border-radius: 50%;
-  opacity: 0;
-  pointer-events: none;
-  will-change: transform;
-}
-
-.cursorDot {
-  width: 0.42rem;
-  height: 0.42rem;
-  background: var(--signal);
-}
-
-.cursorRing {
-  width: 2rem;
-  height: 2rem;
-  border: 1px solid color-mix(in srgb, var(--signal) 74%, transparent);
-  transition:
-    width 160ms ease,
-    height 160ms ease,
-    background-color 160ms ease;
-}
-
-.cursorDotActive {
-  background: var(--amber);
-}
-
-.cursorRingActive {
-  width: 2.8rem;
-  height: 2.8rem;
-  background: rgba(140, 240, 198, 0.08);
-}
-
-.cursorRingPressed {
-  width: 1.55rem;
-  height: 1.55rem;
-}
-
-/* Final calibration: crisp instrument surfaces with restrained depth. */
-.navScrolled {
-  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.18);
-}
-
-.heroStage,
-.projectChannelVisual,
-.displayPedestal {
-  filter: drop-shadow(0 1.5rem 2.75rem rgba(0, 0, 0, 0.18));
-}
-
-.displayPedestal {
-  box-shadow: inset 0 0 0 1px rgba(242, 251, 247, 0.035), var(--shadow-deep);
-}
-
-.signalTitle,
-.signalFooter h2 {
-  text-shadow: 0 0 2.5rem rgba(137, 242, 194, 0.08);
-}
-
-.signalPrimary,
-.signalTextLink,
-.navLink,
-.frequencyRailLink,
-.soundControl {
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@media (max-width: 720px) {
-  .container::after {
-    opacity: 0.12;
-  }
-
-  .displayPedestal {
-    box-shadow: inset 0 0 0 1px rgba(242, 251, 247, 0.035), 0 1rem 2rem rgba(0, 0, 0, 0.28);
-  }
-}
-
-/* Below a laptop width the archive drops under the practice: the statement and
-   both entry paths keep the first screen, and the archive gets the full width. */
-@media (max-width: 959px) {
-  .signalHero {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "head" "copy" "still" "about" "stage";
-    grid-template-rows: auto;
-    --hero-type: 8.2vw;
-    min-height: auto;
-  }
-
-  .heroStage {
-    height: clamp(22rem, 58vw, 34rem);
-  }
-}
-
-@media (max-width: 1000px) {
-  .projectChannel {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 2rem;
-    padding-inline: 2.5rem;
-  }
-
-  .projectChannelReverse {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 720px) {
-  .workIndex,
-  .workIndexLead {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
-  }
-
-  .workIndexIntro h2 {
-    max-width: none;
-  }
-  .container {
-    background-size: 32px 32px;
-  }
-
-  .nav {
-    min-height: 4.25rem;
-    gap: 1rem;
-    padding: 0 1rem;
-  }
-
-  .brand {
-    font-size: 0.72rem;
-  }
-
-  .navLinks {
-    gap: 0.9rem;
-  }
-
-  .navLink {
-    padding-block: 1.6rem;
-    font-size: 0.57rem;
-  }
-
-  .signalHero {
-    --hero-pad-top: 5.75rem;
-    --hero-pad-bottom: 4rem;
-    /* On a phone each word takes a line of its own, so the type is sized to
-       the widest word ("CHORD.", about 6.2em) and stands far taller than two
-       lines would allow. */
-    --hero-type: min(4.5rem, calc((100vw - 2 * var(--hero-pad-x)) / 6.6));
-    min-height: auto;
-    row-gap: 1.5rem;
-  }
-
-  .signalTitle { line-height: .91; }
-  .heroHead { gap: .85rem; }
-  .heroCopy { gap: 1rem; }
-  .heroListen { margin-top: -.35rem; }
-  .heroListen > span { display: none; }
-  .heroListen button { display: inline-flex; align-items: center; gap: .7rem; }
-  .workRow { --tile-size: 3.5rem; --indent: 4.35rem; padding-right: 0; }
-  .workTile { top: 1.25rem; transform: none; }
-  .workIndexNumber { font-size: .65rem; gap: .4rem; }
-  .workIndexName { gap: .3rem .6rem; font-size: clamp(1.12rem, 5vw, 1.35rem); }
-  .workIndexPreview { gap: 0 .8rem; }
-  .workIndexPreview a { min-height: 2.35rem; }
-  .workIndex { padding-block: 2.5rem; }
-  .workIndexIntro h2 { font-size: clamp(2rem, 8vw, 3rem); margin: 0 0 .8rem; }
-
-  /* The hero is no longer viewport-tall, so the cue has nothing to point at. */
-  .scrollCue {
-    display: none;
-  }
-
-  .heroStage {
-    height: clamp(20rem, 104vw, 28rem);
-  }
-
-  .frequencyRail {
-    position: sticky;
-    z-index: 15;
-    top: 4.25rem;
-    right: auto;
-    padding: 0;
-    overflow-x: auto;
-    border: 0;
-    border-block: 1px solid var(--line);
-    background: color-mix(in srgb, var(--ink) 93%, transparent);
-    transform: none;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-  }
-
-  /* The trace turns horizontal with the rail. */
-  .frequencyRail::before,
-  .frequencyRail::after {
-    top: auto;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    width: auto;
-    height: 1px;
-  }
-
-  .frequencyRail::before {
-    background: transparent;
-  }
-
-  .frequencyRail::after {
-    transform: scaleX(var(--scroll-progress, 0));
-    transform-origin: left center;
-  }
-
-  .frequencyRailList {
-    width: max-content;
-    min-width: 100%;
-    display: flex;
-    justify-content: space-between;
-    gap: 0;
-  }
-
-  .frequencyRailItem {
-    flex: 1 0 auto;
-  }
-
-  .frequencyRailLink {
-    min-width: 3rem;
-    justify-content: center;
-    border: 0;
-  }
-
-  .frequencyRailLink:hover,
-  .frequencyRailLink:focus-visible,
-  .frequencyRailLink[aria-current="location"] {
-    transform: none;
-  }
-
-  /* The compact rail uses names in place of numbers. */
-  .frequencyRailLabel {
-    display: block;
-    font-size: clamp(0.52rem, 1.8vw, 0.65rem);
-    letter-spacing: 0;
-  }
-
-  .frequencyRailLink > span:first-child {
-    display: none;
-  }
-
-  .frequencyRailLink {
-    padding-inline: 0.35rem;
-  }
-
-  .frequencyRailLink[aria-current="location"] {
-    border-bottom: 2px solid var(--signal);
-    background: transparent;
-  }
-
-  .signalChannels { scroll-margin-top: calc(4.25rem + 2.75rem + 2px); }
-
-  .projectChannel,
-  .signalFooter {
-    scroll-margin-top: 9.5rem;
-  }
-
-  .projectChannel {
-    min-height: auto;
-    grid-template-columns: 1fr;
-    gap: 2rem;
-    padding: 5rem 1.25rem;
-  }
-
-  /* One stacked column: the mirrored placement has nothing left to mirror. */
-  .projectChannelReverse {
-    grid-template-columns: 1fr;
-  }
-
-  .projectChannel .channelCopy,
-  .projectChannel .channelArtifact {
-    grid-column: 1;
-    grid-row: auto;
-  }
-
-  .channelCopy h2 {
-    --title-preferred: clamp(3.25rem, 18vw, 5.8rem);
-  }
-
-  .channelArtifact {
-    min-height: 22rem;
-  }
-
-  .signalFooter {
-    min-height: 78vh;
-    padding: 6rem 1.25rem;
-  }
-
-  .signalFooter h2 {
-    --title-preferred: clamp(3.3rem, 17vw, 6rem);
-  }
-}
-
-@media (max-width: 514px) {
-  .heroActions {
-    display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    gap: 0.5rem;
-    width: 100%;
-  }
-
-  .heroActions :is(.signalPrimary, .heroQuiet) {
-    min-height: 3.25rem;
-    gap: .35em;
-    padding-inline: .35rem;
-    font-size: min(.73rem, 3vw);
-    letter-spacing: .035em;
-    white-space: normal;
-    text-align: center;
-  }
-}
-
-@media (max-width: 420px) {
-  .navLinks { gap: 0.65rem; }
-  .brand { font-size: 0.65rem; }
-
-  .signalPrimary {
-    width: 100%;
-  }
-
-  .identityLinks {
-    display: grid;
-  }
-
-  .displayPedestalHud {
-    right: 1rem;
-    left: 1rem;
-  }
-
-}
-
-@media (max-width: 350px) {
-  .nav { padding-inline: 0.65rem; gap: 0.65rem; }
-  .navLinks { gap: 0.45rem; }
-  .navLink { font-size: 0.55rem; letter-spacing: 0.055em; }
-  .brand { font-size: 0.61rem; }
-  .heroListen > span { max-width: 24ch; }
-  .workIndexArrow { display: none; }
-}
-
-/* Honour a stated preference for more contrast by dropping every decorative
-   dim and the outline-only heading treatment. */
-@media (prefers-contrast: more) {
-  .signalTitle span + span {
-    color: var(--signal);
-    -webkit-text-stroke: 0;
-  }
-
-  .channelCopy h2 {
-    color: var(--paper);
-  }
-
-  .channelArtifact {
-    opacity: 1;
-  }
-
-  .channelStatus,
-  .consoleReadout {
-    color: var(--paper);
-  }
-
-  .projectChannel {
-    border-bottom-color: color-mix(in srgb, var(--paper) 45%, transparent);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .displayPedestal,
-  .displayPedestalSwatch,
-  .nav,
-  .navLink,
-  .navLink::after,
-  .signalPrimary,
-  .signalTextLink::after,
-  .frequencyRailLink,
-  .frequencyRailLabel,
-  .soundControl,
-  .soundGlyph span,
-  .consoleReadout,
-  .projectChannel,
-  .channelCopy h2,
-  .channelArtifact,
-  .channelArtifact::before,
-  .channelArtifact::after,
-  .channelStatus,
-  .channelScan,
-  .channelLinks a,
-  .scrollToTop,
-  .cursorRing {
-    transition: none;
-  }
-
-  /* Stop the sweeping affordances outright rather than freezing them mid-run. */
-  .channelScan {
-    display: none;
-  }
-
-  .scrollCue::after {
-    animation: none;
-    opacity: 1;
-    transform: scaleX(1);
-  }
-}
-
-/* Black Hole Event Horizon Gateway HUD & Portal */
-.accessiblePortalTrigger {
-  position: fixed;
-  top: 1rem;
-  right: 1rem;
-  z-index: 90;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-8px);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.65rem 1.2rem;
-  border: 1px solid var(--signal);
-  background: var(--ink);
-  color: var(--signal);
-  font: 700 0.72rem / 1 var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
-  box-shadow: 0 0 24px rgba(140, 240, 198, 0.35);
-  transition: opacity 180ms ease, transform 180ms ease;
-}
-
-.accessiblePortalTrigger:focus,
-.accessiblePortalTrigger:focus-visible {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateY(0);
-  outline: 2px solid var(--signal);
-  outline-offset: 4px;
-}
-
-.accessiblePortalIcon {
-  color: var(--amber);
-}
-
-.eventHorizonTooltip {
-  position: fixed;
-  z-index: 55;
-  pointer-events: none;
-  transform: translate(-50%, -100%);
-  padding: 0.6rem 0.95rem;
-  border: 1px solid var(--signal);
-  border-radius: 2px;
-  background: rgba(6, 11, 9, 0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow:
-    0 0 28px rgba(140, 240, 198, 0.28),
-    inset 0 0 16px rgba(140, 240, 198, 0.08);
-  text-align: center;
-  white-space: nowrap;
-  animation: hudPulse 2s ease-in-out infinite alternate;
-}
-
-.eventHorizonBadge {
-  margin-bottom: 0.25rem;
-  font: 700 0.55rem / 1 var(--font-mono);
-  color: var(--amber);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.eventHorizonLabel {
-  font: 800 0.76rem / 1.2 var(--font-display);
-  color: var(--signal);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.eventHorizonSub {
-  margin-top: 0.2rem;
-  font: 500 0.58rem / 1.2 var(--font-mono);
-  color: var(--muted);
-  letter-spacing: 0.04em;
-}
-
-.eventHorizonTransitionOverlay {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  background: var(--ink);
-  opacity: 0;
-  pointer-events: auto;
-  animation: eventHorizonFade 0.9s cubic-bezier(0.7, 0, 0.84, 0) forwards;
-}
-
-@keyframes eventHorizonFade {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-@keyframes hudPulse {
-  0% {
-    border-color: rgba(140, 240, 198, 0.55);
-    box-shadow: 0 0 16px rgba(140, 240, 198, 0.2);
-  }
-  100% {
-    border-color: rgba(140, 240, 198, 1);
-    box-shadow: 0 0 32px rgba(140, 240, 198, 0.45);
-  }
-}
-
-
-.researchGateway { position: relative; display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 6vw, 7rem); max-width: 112rem; padding: clamp(3rem, 6vw, 6rem) clamp(1.25rem, 6vw, 7rem); margin: 0 auto 5rem; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); }
-.gatewayIntro h2 { font: 600 clamp(2.4rem, 4.8vw, 5rem)/1.02 var(--font-display); letter-spacing: -0.055em; margin: 0 0 1.5rem; }
-.gatewayIntro > p:not(:first-child) { max-width: 38ch; color: var(--muted-bright); font-size: 0.95rem; line-height: 1.85; margin-bottom: 1.8rem; }
-.gatewayStats { display: flex; gap: 2.5rem; margin-bottom: 1.5rem; font: 0.82rem/1.6 var(--font-body); color: var(--muted); }
-.gatewayStats strong { font: 500 2.5rem/1.4 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -0.06em; display: block; color: var(--paper); }
-.gatewayIndex nav { border-top: 1px solid var(--line); }
-.gatewayIndex nav a { display: grid; gap: 0.2rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); text-decoration: none; }
-.gatewayIndex nav a > span { color: var(--signal); font: 0.82rem/1.5 var(--font-body); grid-column: 1; }
-.gatewayIndex nav strong { color: var(--paper); font: 500 1.1rem/1.5 var(--font-body); grid-column: 1; }
-.gatewayIndex > p { color: var(--muted); font: 0.82rem/1.8 var(--font-body); margin-top: 1rem; }
-@media (max-width: 760px) { .researchGateway { grid-template-columns: 1fr; gap: 2rem; margin-bottom: 2rem; } .gatewayIntro h2 { font-size: clamp(2.2rem, 9vw, 3.7rem); } }
-
-/* ------------------------------------------------------------------
-   The practice: works, artifacts, intervals. Ruled lists, mono metadata,
-   no cards. Each medium keeps its own grammar inside the artifact frame.
-   ------------------------------------------------------------------ */
-
-.brandShort { display: none; }
-
-.nowSignal {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.35rem 0.8rem;
-  max-width: 52ch;
-  margin: 0.25rem 0 0;
-  padding-top: 1rem;
-  border-top: 1px solid var(--line);
-  font: 500 0.86rem / 1.6 var(--font-body);
-}
-
-.nowLabel { color: var(--amber); }
-
-.nowSignal a {
-  color: var(--muted-bright);
-  text-decoration-color: color-mix(in srgb, var(--amber) 55%, transparent);
-  text-underline-offset: 0.3rem;
-}
-
-.nowSignal a:hover,
-.nowSignal a:focus-visible { color: var(--paper); }
-
-.identityNote { color: var(--muted); }
-
-.channelLede {
-  font-size: clamp(1.05rem, 1.6vw, 1.25rem) !important;
-  color: var(--muted-bright) !important;
-}
-
-.workList {
-  width: 100%;
-  margin: 0.5rem 0 0;
   padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--line);
-}
-
-.work {
-  display: grid;
-  gap: 0.7rem;
-  padding: 1.6rem 0 1.8rem;
-  border-bottom: 1px solid var(--line);
-  scroll-margin-top: 9rem;
-}
-
-.work:target { box-shadow: -1.25rem 0 0 -1.1rem var(--amber); }
-
-.workHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.3rem 0.9rem;
-}
-
-.workHead h3 {
-  margin: 0;
-  color: var(--paper);
-  font: 700 clamp(1.25rem, 1.9vw, 1.6rem) / 1.15 var(--font-display);
-  letter-spacing: -0.035em;
-}
-
-.workYear {
-  color: var(--muted);
-  font: 500 0.82rem / 1 var(--font-body);
-}
-
-.workStatus {
-  margin-left: auto;
-  color: var(--amber);
-  font: 600 0.82rem / 1.4 var(--font-body);
-}
-
-.channelCopy .workQuestion {
-  max-width: 34rem;
-  color: var(--paper);
-  font: 500 clamp(1.05rem, 1.5vw, 1.2rem) / 1.45 var(--font-body);
-}
-
-.channelCopy .workBody {
-  max-width: 38rem;
-  font-size: 0.95rem;
-  line-height: 1.7;
-}
-
-.channelCopy .workDetail {
-  max-width: 36rem;
-  padding-left: 0.9rem;
-  border-left: 1px solid var(--amber);
-  color: var(--muted-bright);
-  font-size: 0.88rem;
-  line-height: 1.6;
-}
-
-.channelCopy .workTrace {
-  width: fit-content;
-  max-width: 100%;
-  padding: 0.45rem 0.7rem;
-  border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent);
-  background: color-mix(in srgb, var(--amber) 7%, transparent);
-  color: var(--amber);
-  font: 500 0.7rem / 1.5 var(--font-mono);
-  overflow-wrap: anywhere;
-}
-
-.work .channelLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1.4rem;
-  padding-top: 0.1rem;
-}
-
-.moreReceipts summary {
-  width: fit-content;
-  min-height: 2.75rem;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  color: var(--muted-bright);
-  font-size: 0.92rem;
-  cursor: pointer;
-}
-.moreReceipts summary::before {
-  content: "";
-  width: 0.45rem;
-  height: 0.45rem;
-  border: solid var(--signal);
-  border-width: 0 1.5px 1.5px 0;
-  transform: rotate(-45deg);
-  transition: transform 160ms ease;
-}
-.moreReceipts[open] summary::before { transform: rotate(45deg); }
-.moreReceipts summary:is(:hover, :focus-visible) { color: var(--signal); }
-
-.channelCopy .workEchoes {
-  color: var(--muted);
-  font: 500 0.82rem / 1.7 var(--font-body);
-}
-
-.workEchoes a {
-  color: var(--signal);
-  text-decoration-color: color-mix(in srgb, var(--signal) 40%, transparent);
-  text-underline-offset: 0.25rem;
-}
-
-/* Real artifacts are never dimmed: the active channel is marked by the frame,
-   the scan line and the status, not by fading the evidence. */
-.channelArtifact[data-kind] {
-  min-height: 0;
-  opacity: 1;
-  background: var(--ink);
-  align-self: start;
-  position: sticky;
-  top: 9.5rem;
-}
-
-.channelArtifact[data-kind]::before,
-.channelArtifact[data-kind]::after { display: none; }
-
-.projectChannel[data-active="true"] .channelArtifact[data-kind] { transform: none; }
-
-.artifactBody {
-  position: relative;
-  padding: 1rem 1rem 3rem;
-}
-
-.artifactFigure { margin: 0; }
-
-.artifactFigure a,
-.artifactFigure img { display: block; }
-
-.artifactFigure img {
-  width: 100%;
-  height: auto;
-  background: var(--surface);
-}
-
-.artifactFigure figcaption {
-  margin-top: 0.85rem;
-  color: var(--muted-bright);
-  font: 400 0.8rem / 1.6 var(--font-body);
-}
-
-/* The painting leads; the album cover and the cymatics still sit beneath it
-   as smaller evidence of the same eye. */
-.artifactGallery {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem 0.75rem;
-}
-
-.artifactGallery .artifactFigure:first-child { grid-column: 1 / -1; }
-.artifactGallery .artifactFigure:not(:first-child) figcaption { font-size: 0.72rem; }
-
-.artifactQuote {
-  min-height: min(30rem, 60vh);
-  display: grid;
-  align-content: center;
-  gap: 1.5rem;
-  margin: 0;
-  padding: clamp(1rem, 3vw, 2.5rem);
-}
-
-.artifactQuote p {
-  margin: 0;
-  color: var(--paper);
-  font: 600 clamp(2rem, 3.6vw, 3.4rem) / 1.02 var(--font-display);
-  letter-spacing: -0.05em;
-  text-wrap: balance;
-  /* Hang the opening mark in the margin so the words, not the punctuation,
-     hold the left edge. */
-  text-indent: -0.42em;
-}
-
-.artifactQuote p::before { content: "\201C"; color: var(--signal); }
-.artifactQuote p::after { content: "\201D"; color: var(--signal); }
-
-.artifactQuote footer a,
-.epigraph footer a {
-  color: var(--muted-bright);
-  font: 500 0.84rem / 1.6 var(--font-body);
-  text-decoration-color: color-mix(in srgb, var(--signal) 45%, transparent);
-  text-underline-offset: 0.3rem;
-}
-
-.artifactRecording {
-  display: grid;
-  gap: 1.1rem;
-  padding: clamp(0.5rem, 2vw, 1.5rem) 0.25rem 0;
-}
-
-.recordingWave {
-  width: 100%;
-  height: clamp(7rem, 16vw, 12rem);
-}
-
-.recordingWave rect { fill: color-mix(in srgb, var(--signal) 32%, var(--surface)); }
-.recordingWave rect[data-played="true"] { fill: var(--signal); }
-
-.recordingControls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1rem;
-}
-
-.recordingButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.7rem;
-  min-height: 2.75rem;
-  padding: 0 1.1rem;
-  border: 1px solid var(--signal);
-  background: transparent;
-  color: var(--signal);
-  font: 700 0.82rem / 1 var(--font-body);
-  cursor: pointer;
-}
-
-.recordingButton[aria-pressed="true"],
-.recordingButton:hover,
-.recordingButton:focus-visible {
-  background: var(--signal);
-  color: var(--ink);
-}
-
-.recordingButton:disabled { border-color: var(--line); color: var(--muted); cursor: not-allowed; background: transparent; }
-
-.recordingCredit {
-  color: var(--muted);
-  font: 500 0.82rem / 1.5 var(--font-body);
-}
-
-/* Intervals: the thread is tuned like a channel, and the rail shows its chord. */
-.intervals {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: clamp(2rem, 6vw, 7rem);
-  max-width: 112rem;
-  margin: 0 auto;
-  padding: clamp(5rem, 10vw, 9rem) clamp(1.25rem, 6vw, 7rem);
-  scroll-margin-top: 8rem;
-}
-
-.intervalsIntro h2 {
-  max-width: 12ch;
-  margin: 0 0 2.5rem;
-  font: 700 clamp(2.4rem, 4.4vw, 4.6rem) / 1.02 var(--font-display);
-  letter-spacing: -0.055em;
-}
-
-.epigraph {
-  max-width: 30rem;
-  margin: 0;
-  padding-left: 1.2rem;
-  border-left: 2px solid var(--amber);
-}
-
-.epigraph p {
-  margin: 0 0 1rem;
-  color: var(--paper);
-  font: 400 clamp(1.1rem, 1.6vw, 1.35rem) / 1.5 var(--font-body);
-}
-
-.intervalScore {
-  min-width: 0;
-}
-
-/* Instructions in the instrument's own register: mono, quiet, exact. */
-.intervalsHint {
-  max-width: 68ch;
-  margin: 0 0 1.25rem;
-  color: var(--muted);
-  font: 500 0.82rem / 1.75 var(--font-body);
-}
-
-.intervalList {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--line);
-}
-
-.interval {
-  padding: 0.4rem 0 1.4rem;
-  border-bottom: 1px solid var(--line);
-  scroll-margin-top: 9rem;
-}
-
-.intervalTune {
-  width: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
-  gap: 0.35rem 1.5rem;
-  padding: 1rem 0.75rem 0.6rem;
   border: 0;
-  background: transparent;
+  background: none;
   color: var(--paper);
-  text-align: left;
-  font: inherit;
+  font-size: 1rem;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background-color 180ms ease;
 }
-
-.intervalTune:hover,
-.intervalTune:focus-visible,
-.intervalTune[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--amber) 8%, var(--surface));
+.findButton:hover,
+.soundControl:hover:not(:disabled) { color: #fff; text-decoration: underline; text-underline-offset: 0.45em; text-decoration-thickness: 1px; }
+.soundControl:disabled { color: var(--muted); cursor: default; }
+.signalConsole { display: flex; align-items: center; gap: 1.25rem; }
+/* What is sounding, for as long as something is. */
+.consoleReadout { display: none; gap: 0.6rem; margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.consoleNumber { display: none; }
+.consoleChannel { color: var(--paper); }
+.consoleFrequency { color: var(--muted-bright); }
+@media (min-width: 1240px) {
+  .signalConsole[data-tuned="true"] .consoleReadout { display: flex; }
 }
+.soundGlyph { display: inline-flex; align-items: center; gap: 2px; height: 1rem; }
+.soundGlyph span { width: 2px; height: 3px; background: currentColor; transition: height 200ms ease; }
+.soundControl[data-sound="on"] .soundGlyph span:nth-child(1) { height: 8px; }
+.soundControl[data-sound="on"] .soundGlyph span:nth-child(2) { height: 15px; }
+.soundControl[data-sound="on"] .soundGlyph span:nth-child(3) { height: 6px; }
 
-.intervalName {
-  grid-row: span 2;
-  color: var(--amber);
-  font: 700 0.86rem / 1.6 var(--font-body);
+/* Rail ------------------------------------------------------------------ */
+
+.rail { position: fixed; z-index: 15; top: 50%; right: 0; padding: 0; transform: translateY(-50%); }
+.rail ol { margin: 0; padding: 0; list-style: none; }
+.railLink {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.7rem;
+  height: 2.5rem;
+  padding-left: 1rem;
+  color: var(--paper);
+  font-size: 0.875rem;
+  text-decoration: none;
 }
-
-.intervalTune[aria-pressed="true"] .intervalName::after { content: " · held"; color: var(--muted); }
-
-.intervalQuestion {
-  font: 600 clamp(1.1rem, 1.6vw, 1.35rem) / 1.35 var(--font-display);
-  letter-spacing: -0.02em;
+.railLink:focus-visible { outline-offset: -2px; }
+.railLabel {
+  text-shadow: 0 0 4px #000, 0 0 8px #000, 0 0 14px #000;
+  opacity: 0;
+  transition: opacity 160ms ease;
 }
+.railLink:hover .railLabel,
+.railLink:focus-visible .railLabel,
+.railLink[data-chord="true"] .railLabel { opacity: 1; }
+.railString,
+.railTop { display: block; width: calc(var(--length, 0.18) * min(3.4rem, var(--edge) * 0.62)); height: 2px; background: var(--muted); opacity: 0.6; }
+.railLink:hover .railString,
+.railLink[aria-current] .railString,
+.railLink[data-chord="true"] .railString { height: 3px; background: var(--enamel); opacity: 1; box-shadow: 0 0 14px var(--enamel); }
+.railLink:hover .railTop,
+.railLink[aria-current] .railTop { background: var(--paper); opacity: 1; }
 
-.intervalNotes {
-  color: var(--muted);
-  font: 500 0.82rem / 1.6 var(--font-body);
+/* Strings --------------------------------------------------------------- */
+
+.string {
+  --ring: 0;
+  display: block;
+  width: calc(var(--length) * 100%);
+  height: 2.5rem;
+  color: color-mix(in srgb, var(--enamel) calc(28% + var(--ring) * 72%), #6d675e);
 }
+.string[data-ringing="true"] { color: var(--enamel); filter: drop-shadow(0 0 5px color-mix(in srgb, var(--enamel) 70%, transparent)); }
+.string svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.string path { fill: none; stroke: currentColor; stroke-width: 1.5px; }
 
-.intervalWorks,
-.intervalCoda {
-  margin: 0.4rem 0 0;
-  padding-left: calc(min(9rem, 30%) + 2.25rem);
-  font: 500 0.86rem / 1.8 var(--font-body);
+/* Hero ------------------------------------------------------------------ */
+
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
+  align-items: end;
+  column-gap: var(--space-3);
+  min-height: max(100svh, 44rem);
+  padding-bottom: clamp(var(--space-2), 5vh, var(--space-3));
+  overflow: clip;
 }
-
-.intervalWorks { color: var(--muted); }
-
-.intervalWorks a {
-  color: var(--muted-bright);
-  text-decoration-color: color-mix(in srgb, var(--signal) 40%, transparent);
-  text-underline-offset: 0.25rem;
-}
-
-.intervalCoda { color: var(--amber); font-style: italic; }
-
-/* A thread's channels light together on the rail: the chord, made visible. */
-.frequencyRailLink[data-chord="true"] {
-  border-color: color-mix(in srgb, var(--amber) 70%, transparent);
-  color: var(--amber);
-  background: color-mix(in srgb, var(--amber) 10%, transparent);
-}
-
-.frequencyRailLink[data-chord="true"] .frequencyRailLabel {
-  max-width: 10rem;
-  opacity: 1;
-}
-
-.displayPedestalCaption {
+/* The front of the stage falls into the dark where the words stand. */
+.hero::before {
+  content: "";
   position: absolute;
-  z-index: 3;
-  top: 1.9rem;
-  left: 2rem;
-  margin: 0;
-  color: var(--muted);
-  font: 500 0.6rem / 1.6 var(--font-mono);
-  letter-spacing: 0.08em;
+  z-index: 0;
+  inset: 46% 0 0;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.55) 40%, #000 88%);
   pointer-events: none;
 }
-
-.displayPedestalCaption span {
-  display: block;
-  color: var(--paper);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+.heroPlate {
+  position: absolute;
+  top: calc(56svh - min(50vw, 50svh));
+  left: 50%;
+  width: min(92vw, 142svh);
+  height: min(100vw, 100svh);
+  transform: translateX(-50%);
+  pointer-events: none;
 }
-
-.displayPedestalCross {
-  margin-left: auto;
-  white-space: nowrap;
-  color: var(--signal);
-  font: 600 0.62rem / 1 var(--font-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  text-decoration: none;
-  pointer-events: auto;
+/* A still of the sand, cut to the slot, for browsers that cannot pour it. */
+.heroPlate { z-index: -1; }
+.heroPlate::before { content: ""; position: absolute; inset: -20% -4.35%; background: var(--sand, none) center / 100% auto no-repeat; }
+:global(html[data-sand="still"]) .heroPlate { --sand: url("/plate/hero.webp"); }
+.heroCopy { position: relative; z-index: 2; pointer-events: none; }
+.heroCopy > * { pointer-events: auto; }
+.heroName { margin: 0 0 0.6rem; font-size: clamp(1rem, 1.25vw, 1.2rem); font-weight: 500; }
+.headline {
+  margin: 0 0 0 -0.05em;
+  font-size: min(calc((100vw - 2 * var(--edge)) * 0.6 / var(--headline-em)), 15svh);
+  font-stretch: 129%;
+  font-weight: 700;
+  font-kerning: none;
+  letter-spacing: -0.012em;
+  line-height: 0.94;
+  text-shadow: 0 0 0.5em rgba(0, 0, 0, 0.5);
 }
+.headline > span { display: block; white-space: nowrap; }
+.unison { animation: unison 2.4s cubic-bezier(0.2, 0.7, 0.15, 1) 0.15s both; }
+@keyframes unison { from { font-stretch: var(--from); } to { font-stretch: 129%; } }
+.heroLead { margin: 1.3rem 0 1.4rem; font-size: clamp(1.15rem, 1.65vw, 1.5rem); line-height: 1.35; }
 
-.displayPedestalCross:hover,
-.displayPedestalCross:focus-visible { text-decoration: underline; text-underline-offset: 0.3rem; }
-
-/* Swatches keep their thin bar but get a touch-sized hit area. */
-.displayPedestalSwatch {
-  height: 1.5rem;
-  background: linear-gradient(
-    transparent calc(50% - 0.11rem),
-    color-mix(in srgb, var(--swatch) 36%, var(--surface)) calc(50% - 0.11rem) calc(50% + 0.11rem),
-    transparent calc(50% + 0.11rem)
-  );
+/* The chimes hang from the top of the page over the whole width of it. */
+.instrument { display: contents; }
+.chimes {
+  --drop: min(23svh, 13.5rem);
+  --lantern: min(8.4vw, 15.5svh, 8.75rem);
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: var(--edge);
+  left: var(--edge);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: start;
 }
-
-.displayPedestalSwatchActive {
-  background: linear-gradient(
-    transparent calc(50% - 0.11rem),
-    var(--swatch) calc(50% - 0.11rem) calc(50% + 0.11rem),
-    transparent calc(50% + 0.11rem)
-  );
-}
-
-@media (max-width: 1000px) {
-  .intervals { grid-template-columns: minmax(0, 1fr); }
-}
-
-@media (max-width: 720px) {
-  .channelArtifact[data-kind] { position: relative; top: auto; }
-  .workStatus { margin-left: 0; width: 100%; }
-  .intervalTune { grid-template-columns: minmax(0, 1fr); padding-inline: 0.25rem; }
-  .intervalName { grid-row: auto; }
-  .intervalWorks, .intervalCoda { padding-left: 0.25rem; }
-  .artifactQuote { min-height: 16rem; }
-  .displayPedestalCaption { top: 1.6rem; left: 1.6rem; }
-}
-
-@media (max-width: 420px) {
-  .brandFull { display: none; }
-  .brandShort { display: inline; }
-  .artifactGallery { grid-template-columns: minmax(0, 1fr); }
-}
-
-@media (prefers-contrast: more) {
-  .workStatus,
-  .nowLabel,
-  .workIndexNumber span,
-  .intervalName { color: var(--paper); }
-
-  .channelCopy .workEchoes,
-  .intervalsHint,
-  .intervalNotes,
-  .intervalWorks,
-  .recordingCredit,
-  .displayPedestalCaption { color: var(--paper); }
-
-  .recordingWave rect { fill: var(--muted-bright); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .intervalTune { transition: none; }
-}
-
-/* The gallery is taller than a viewport; pinning it would hide its lower
-   panels until the section ends, so it scrolls with the works instead. */
-.channelArtifact[data-kind="gallery"] { position: relative; top: auto; }
-
-.nav:has(.findButton) { gap: 1rem; }
-.nav:has(.findButton) .navLinks { margin-left: auto; gap: clamp(1rem, 2.25vw, 2.5rem); margin-right: .7rem; }
-.findButton {
-  display: inline-flex;
-  align-items: center;
-  gap: .55rem;
-  padding: 0 .9rem;
-  height: 2.75rem;
-  color: var(--signal);
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
-  font: 600 0.9rem / 1 var(--font-body);
-  cursor: pointer;
-}
-.findButton:hover, .findButton:focus-visible { color: var(--ink); background: var(--signal); }
-
-.finder {
-  position: fixed;
-  inset: 0;
-  margin: min(12vh, 7rem) auto auto;
-  width: min(38rem, calc(100vw - 2rem));
-  max-width: none;
-  padding: 0;
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-  color: var(--paper);
-  box-shadow: var(--shadow-deep);
-}
-.finder::backdrop { background: #020806cf; backdrop-filter: blur(12px); }
-:global(html):has(.finder[open]) { overflow: hidden; }
-.finderBody {
+.chime {
+  position: relative;
   display: flex;
   flex-direction: column;
-  padding: 0 clamp(1rem, 3vw, 1.75rem) 1rem;
-  max-height: 78dvh;
-}
-.finderBody nav { display: flex; gap: clamp(.65rem, 2vw, 1.5rem); align-items: center; }
-.finderBody nav a { display: flex; align-items: center; min-height: 3.5rem; font-size: .91rem; text-decoration: none; }
-.finderBody nav button { margin-left: auto; border: none; background: transparent; font-size: 1.6rem; padding: .5rem; cursor: pointer; }
-.finderBody input {
-  width: 100%;
-  min-height: 3.75rem;
-  background: var(--ink);
-  border: 1px solid var(--line-strong);
-  padding: .65rem 1rem;
-  color: var(--paper);
-  font: 500 clamp(1rem, 3vw, 1.3rem)/1.35 var(--font-body);
-}
-.finderBody input::placeholder { color: var(--muted); }
-.finderCount, .finderResults span {
-  font: 500 .68rem/1.5 var(--font-mono);
-  color: var(--signal);
-  text-transform: uppercase;
-  letter-spacing: .08em;
-}
-.finderCount { padding: 1rem 0; color: var(--muted); }
-.finderResults { overflow: auto; overscroll-behavior: contain; }
-.finderResults a {
-  display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 3.4rem;
-  padding: .7rem .4rem;
-  border-top: 1px solid var(--line);
+  justify-self: center;
+  min-width: 3.5rem;
+  padding: 0 0.5rem 0.6rem;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  text-align: center;
   text-decoration: none;
+  cursor: pointer;
 }
-.finderResults strong { font-weight: 500; }
-.finderBody :is(button, a):is(:hover,:focus-visible) { color: var(--signal); background: var(--surface-raised); }
-.finderResults a:focus-visible { outline-offset: -2px; }
-:global(html.has-custom-cursor) .finder :is(a, button) { cursor: pointer; }
+.chime:focus-visible { outline-offset: -4px; }
+.pendant { position: relative; z-index: 0; display: block; transform-origin: 50% 0; }
+/* A longer pendulum swings slower, by the square root of its length. */
+.pendant[data-struck] { animation: swing calc(2.9s * (0.55 + 0.45 * var(--length))) cubic-bezier(0.36, 0, 0.64, 1); }
+@keyframes swing {
+  0%, 100% { transform: none; }
+  9% { transform: rotate(3.4deg); }
+  26% { transform: rotate(-2.6deg); }
+  43% { transform: rotate(1.8deg); }
+  60% { transform: rotate(-1.1deg); }
+  77% { transform: rotate(0.6deg); }
+  90% { transform: rotate(-0.2deg); }
+}
+.thread {
+  display: block;
+  width: 1px;
+  height: calc(1.5rem + var(--length) * var(--drop));
+  margin-inline: auto;
+  background: linear-gradient(transparent 3.4rem, #8a6a38 6rem, #d9b373);
+}
+.lantern {
+  position: relative;
+  display: block;
+  width: calc(var(--span) * var(--lantern));
+  margin-inline: auto;
+  background: center / 100% 100% no-repeat;
+  transition: filter 420ms ease, opacity 420ms ease;
+}
+/* Its light on the air. A gradient, because a blur this wide is slow to paint. */
+.pendant::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 50%;
+  bottom: calc(var(--lantern) * -0.45);
+  width: calc(var(--lantern) * 2.7);
+  height: calc(var(--lantern) * 2.7);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--enamel) 34%, transparent), color-mix(in srgb, var(--enamel) 10%, transparent) 55%, transparent);
+  opacity: 0.6;
+  transform: translateX(50%);
+  /* It reaches over the chimes either side. */
+  pointer-events: none;
+  transition: opacity 420ms ease;
+}
+.chime:hover .pendant::before,
+.chime[aria-pressed="true"] .pendant::before { opacity: 1; }
+.chime[data-hushed="true"] .pendant::before { opacity: 0; }
+.chime:hover .lantern { filter: brightness(1.14); }
+.chime[aria-pressed="true"] .lantern { filter: brightness(1.22); }
+.chime[data-hushed="true"] .lantern { filter: brightness(0.42) saturate(0.75); }
+.chime[data-hushed="true"]:hover .lantern { filter: brightness(0.9); }
+.chimeName { display: flex; gap: 0.45rem; margin-top: 0.7rem; font-size: 0.9375rem; line-height: 1.2; text-shadow: 0 0 6px #000, 0 0 12px #000; }
+.chimeNote { color: var(--enamel); font-variant-numeric: tabular-nums; }
+.chimeTitle { font-weight: 500; }
 
-@media (max-width: 990px) {
-  .nav:has(.findButton) .brandFull { display: none; }
-  .nav:has(.findButton) .brandShort { display: inline; }
+.readout { position: relative; z-index: 2; grid-column: 2; grid-row: 1; align-self: end; padding-bottom: 4.1rem; min-height: 9.5rem; display: flex; flex-direction: column; justify-content: flex-end; }
+.readout p { margin: 0; }
+.readoutInvite { text-wrap: balance; font-size: clamp(1.15rem, 1.65vw, 1.5rem); line-height: 1.35; }
+.readoutNote a { display: block; color: var(--enamel); font-size: 2.1rem; font-weight: 700; line-height: 1.1; text-decoration: none; }
+.readoutNote a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.16em; }
+.readoutNote span { display: block; margin-top: 0.35rem; color: var(--muted-bright); }
+.readoutWorks { display: flex; flex-wrap: wrap; gap: 0 1.25rem; padding-top: 0.6rem; }
+.readoutWorks a { display: inline-flex; align-items: center; min-height: 2.5rem; font-weight: 500; text-decoration-color: var(--line-strong); text-underline-offset: 0.35em; }
+.readoutWorks a:hover { text-decoration-color: currentColor; }
+.chimeActions { position: relative; z-index: 2; grid-column: 2; grid-row: 1; align-self: end; display: flex; gap: 1.75rem; min-height: 3.25rem; align-items: center; }
+.chimeActions :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 0.35em;
+  cursor: pointer;
 }
-@media (max-width: 720px) {
-  .nav:has(.findButton) { gap: .5rem; }
-  .nav:not(:has(.findButton)) .signalConsole { display: none; }
-  .nav:has(.signalConsole) .brand { margin-right: auto; }
-  .nav:has(.findButton) .navLinks, .scrollToTop { display: none; }
-  .findButton { font-size: .68rem; gap: .32rem; padding: 0 .65rem; }
-  .soundLabel { position: absolute; clip-path: inset(50%); white-space: nowrap; }
-  .finder { margin-top: max(1rem, env(safe-area-inset-top)); width: calc(100vw - 1rem); }
-  .finderBody { max-height: calc(100dvh - 2.5rem); padding-inline: .8rem; }
-  .finderBody nav a { font-size: .8rem; }
-  .finderResults span { font-size: .58rem; }
-  .finderResults strong { font-size: .95rem; }
-}
+.chimeActions :is(a, button):hover { text-decoration-color: currentColor; }
 
-/* Visual edition: the instrument opens the page; the studio photo is a second act. */
-.signalHero {
-  --hero-pad-top: clamp(6.5rem, 14svh, 9.4rem);
-  --hero-pad-bottom: clamp(3rem, 7svh, 5.5rem);
-  --hero-type: clamp(3.5rem, 6.5vw, 7rem);
-  grid-template-columns: minmax(0, .89fr) minmax(0, 1.11fr);
-  grid-template-areas: "head stage" "copy stage" "cue stage";
-  grid-template-rows: auto auto 1fr;
-  min-height: min(47rem, 100svh);
-  background: radial-gradient(ellipse at 68% 50%, #111a19, transparent 51%);
-}
-.signalTitle { text-transform: none; line-height: .88; letter-spacing: -.065em; }
-.signalTitle span + span {
-  color: #f4d3a2; -webkit-text-stroke: 0;
-  font-family: Georgia, serif; font-weight: 400; font-style: italic;
-  letter-spacing: -.055em;
-}
-.heroHead { align-self: end; }
-.heroStage { min-height: min(34rem, 65svh); max-height: none; }
-.displayPedestal { border-color: transparent; background: #080e0e; }
-.displayPedestal:is(:hover,:focus-within) { transform: none; border-color: #374741; }
-.displayPedestal::before { display: none; }
-.archiveReticle { position: absolute; inset: 5% 5%; width: 90%; height: 90%; fill: none; stroke: #d3eed76b; pointer-events: none; }
-.displayPedestalCaption { top: 1rem; left: 1.15rem; }
-.displayPedestalHud { left: .85rem; right: .85rem; bottom: .62rem; }
-.displayPedestalSwatch { min-width: 2.75rem; min-height: 2.75rem; }
-.displayPedestalSwatchActive { transform: none; }
-.displayPedestalCanvas[data-webgl="fallback"][data-model="1"] { background-image: url("/event-horizon-1.webp"); }
-.displayPedestalCanvas[data-webgl="fallback"][data-model="2"] { background-image: url("/event-horizon-2.webp"); }
-.displayPedestalCanvas[data-webgl="fallback"][data-model="3"] { background-image: url("/event-horizon-3.webp"); }
-.archiveEntry { position: absolute; z-index: 4; bottom: 1.1rem; right: 1.2rem; color: var(--signal); }
-.editionCue { grid-area: cue; align-self: end; justify-self: start; font: 600 0.88rem/1.2 var(--font-body); text-decoration: none; color: var(--muted); padding-block: .6rem; }
-.editionPractice {
-  display: grid; grid-template-columns: minmax(0,1.12fr) minmax(0,1fr);
-  align-items: start;
-  gap: clamp(1.6rem,5vw,6rem); max-width: 112rem; margin: auto;
-  padding: clamp(3.5rem,8vw,8rem) clamp(1.25rem,6vw,7rem);
-  scroll-margin-top: 8rem;
-}
-.practiceAsk p { margin: 0; color: var(--muted-bright); font-size: clamp(1rem, 1.5vw, 1.17rem); }
-.practiceAsk .signalQuestion { max-width: 11ch; margin-top: 1rem; color: var(--paper); font-size: clamp(2.7rem, 6vw, 6.25rem); line-height: .98; letter-spacing: -.045em; text-wrap: balance; }
+/* Studio ---------------------------------------------------------------- */
 
-/* The studio, edge to edge, by day and after dark. */
-.studioWindow { position: relative; background: var(--ink); }
-.studioRoom { position: relative; height: min(56.25vw, 88svh); min-height: 24rem; overflow: hidden; }
+@property --dusk { syntax: "<percentage>"; inherits: true; initial-value: 56%; }
+.studioWindow { position: relative; padding: 0 !important; background: #000; }
+.studioRoom { position: relative; height: max(100svh, 40rem); overflow: hidden; }
 .studioRoom img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.studioRoom .studioNight { clip-path: inset(0 0 0 var(--dusk)); }
-.studioDusk {
-  position: absolute; inset-block: 0; left: var(--dusk); width: 1px; background: #fff4e1b0; pointer-events: none;
+.studioNight { clip-path: inset(0 0 0 var(--dusk)); }
+.studioRoom::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#000, transparent 16%, transparent 46%, rgba(0, 0, 0, 0.72) 78%, #000);
+  pointer-events: none;
 }
-.studioDusk::after {
-  content: ""; position: absolute; top: 50%; left: 50%; width: 3.25rem; height: 3.25rem; translate: -50% -50%;
-  border: 1px solid #fff4e1; border-radius: 50%;
-  /* Day on its left, evening on its right. */
-  background: linear-gradient(90deg, #f4d3a2 50%, #14202c 50%);
-}
-.studioRoom input {
-  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
-  appearance: none; background: none; cursor: ew-resize; touch-action: pan-y;
-}
-.studioRoom input::-webkit-slider-thumb { appearance: none; width: 1px; height: 100%; }
-.studioRoom input::-webkit-slider-runnable-track { height: 100%; }
-.studioRoom input::-moz-range-thumb { width: 1px; height: 100%; border: 0; background: none; }
-.studioRoom input:focus-visible { outline: none; }
-.studioRoom:has(input:focus-visible) .studioDusk::after { outline: 3px solid var(--signal); outline-offset: 4px; }
+.studioDusk { position: absolute; z-index: 1; inset: 0 auto 0 var(--dusk); width: 1px; background: linear-gradient(transparent 8%, #f6d7a4 40%, transparent 78%); }
+.studioRoom input { position: absolute; z-index: 2; inset: 0 0 38%; width: 100%; height: 62%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.studioRoom:has(input:focus-visible) { outline: 2px solid var(--paper); outline-offset: -6px; }
 .studioWindowCopy {
-  display: grid; grid-template-columns: minmax(0,1.12fr) minmax(0,1fr); gap: 1.2rem clamp(1.6rem,5vw,6rem);
-  max-width: 112rem; margin: auto; padding: clamp(1.6rem,3vw,3rem) clamp(1.25rem,6vw,7rem) 0;
+  position: absolute;
+  z-index: 3;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 1.5rem 3rem;
+  padding: 0 var(--edge) clamp(2rem, 6vh, 4rem);
+  pointer-events: none;
 }
-.studioWindowCopy > * { grid-column: 2; margin: 0; }
-.studioWindowCopy h2 { grid-column: 1; grid-row: 1 / span 3; font: italic 400 clamp(2.7rem,6vw,6.25rem)/.95 Georgia, serif; letter-spacing: -.05em; }
-.studioWindowCopy > p { max-width: 54ch; color: var(--muted-bright); font-size: clamp(1rem, 1.5vw, 1.17rem); line-height: 1.6; }
-.studioWindowCopy .studioWindowNote { color: var(--muted); font-size: .88rem; }
-.editionPractice .signalQuestion { font-family: Georgia, serif; font-weight: 400; font-style: italic; }
-.frequencyRailList { max-width: 98rem; margin-inline: auto; }
-.frequencyRailLink { gap: .52rem; }
-.editionTrace { width: clamp(1.4rem, 3.05vw, 3.5rem); stroke: currentColor; stroke-width: 1.25; fill: none; color: var(--signal); }
-.frequencyRailLink[data-chord] .editionTrace { color: var(--amber); }
-.editionNote { white-space: nowrap; }
-@media (max-width: 760px) {
-  .signalHero { --hero-pad-top: 5.25rem; --hero-pad-bottom: 1.1rem; --hero-type: clamp(2.85rem, 11vw, 5.3rem);
-    grid-template-columns: minmax(0,1fr); grid-template-rows: auto; grid-template-areas: "head" "stage" "copy" "cue";
-    gap: .85rem; min-height: 0; }
-  .heroStage { min-height: 0; height: auto; aspect-ratio: 1.33; }
-  .heroHead, .heroCopy { gap: .7rem; }
-  .heroCopy .heroLead { margin: 0; }
-  .heroActions { gap: .55rem; }
-  .heroActions a { min-height: 2.75rem; padding-inline: .65rem; font-size: .67rem; }
-  .heroListen > span { display: none; }
-  .displayPedestalCaption { top: .72rem; left: .75rem; }
-  .displayPedestalHud { left: .45rem; right: .45rem; bottom: .28rem; }
-  .displayPedestalCross { font-size: .57rem; }
-  .displayPedestalSwatches { gap: 0; }
-  .displayPedestalSwatch { min-width: 1.9rem; }
-  .displayPedestalHud { gap: .6rem; }
-  .editionCue { display: none; }
-  .editionPractice, .studioWindowCopy { grid-template-columns: minmax(0,1fr); }
-  .studioWindowCopy > *, .studioWindowCopy h2 { grid-column: 1; grid-row: auto; }
-  .studioRoom { height: 118vw; max-height: 74svh; }
-  .editionTrace { display: none; }
+.studioWindowCopy > * { pointer-events: auto; }
+.studioWindowCopy h2 { margin: 0 0 0 -0.04em; font-size: clamp(2.75rem, 7vw, 7rem); font-stretch: 100%; font-weight: 700; letter-spacing: -0.015em; line-height: 0.92; }
+.studioWindowCopy p { margin: 0 0 1.1rem; }
+.studioWindowNote { margin: 0.9rem 0 0 !important; color: var(--muted-bright); font-size: 0.875rem; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .studioRoom:not([data-held]) { animation: evening linear both; animation-timeline: view(); animation-range: entry 55% exit 35%; }
+    @keyframes evening { from { --dusk: 100%; } to { --dusk: 0%; } }
+  }
+}
+
+/* Practice -------------------------------------------------------------- */
+
+.practice {
+  display: grid;
+  grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
+  gap: 3rem;
+  align-items: end;
+  padding-block: var(--between);
+}
+.practice p { margin: 0; }
+.practiceAsk { font-size: clamp(1.1rem, 1.65vw, 1.5rem); }
+.signalQuestion {
+  max-width: 11ch;
+  margin-top: 0.8rem !important;
+  font-size: clamp(2.75rem, 6.6vw, 6.75rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+}
+.signalQuestion,
+.workQuestion,
+.intervalQuestion { font-variation-settings: "slnt" -10; }
+.practiceAbout { display: grid; gap: 1.1rem; font-size: 1.0625rem; color: var(--muted-bright); }
+.now { display: grid; justify-items: start; gap: 0.15rem; color: var(--paper); }
+.now span { color: var(--brass); }
+.now a,
+.identityLinks a { text-decoration-color: var(--line-strong); text-underline-offset: 0.35em; }
+.now a:hover,
+.identityLinks a:hover { text-decoration-color: currentColor; }
+.identityLinks { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--paper); }
+
+/* The index: five strings hung from the right ---------------------------- */
+
+.work { outline: none; scroll-margin-top: 1rem; }
+.workIndex { position: relative; padding-block: 2rem var(--between); }
+/* The three short strings leave a corner. The heading stands in it, over a
+   plate that takes the figure of whichever string is under the pointer. */
+.workIndexIntro { position: absolute; z-index: 2; top: 11.5rem; left: 0; width: 35%; }
+.workIndexIntro h2,
+.sectionHead h2,
+.gatewayCopy h2,
+.intervalsIntro h2 {
+  margin: 0 0 1rem -0.04em;
+  font-size: clamp(2.25rem, 4vw, 4rem);
+  font-stretch: 100%;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+.workIndexIntro p { max-width: 38ch; margin: 0; color: var(--muted-bright); }
+.workIndexPlate { position: absolute; top: 20.5rem; left: 0; width: 46%; height: 17.5rem; }
+.workStrings { display: grid; justify-items: end; }
+.workString { width: calc(var(--length) * 100%); padding-block: 0.4rem 1.1rem; }
+.workStringName {
+  display: block;
+  font-size: clamp(2.5rem, 4.4vw, 4.25rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1;
+  text-decoration: none;
+  transition: color 200ms ease;
+}
+.workString[data-active="true"] .workStringName,
+.workStringName:hover { color: var(--enamel); }
+.workString .string { height: 2rem; }
+.workStringWorks { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0; }
+.workStringWorks a { display: inline-flex; align-items: center; min-height: 2.25rem; color: var(--muted-bright); text-decoration: none; }
+.workStringWorks a:hover { color: #fff; text-decoration: underline; text-underline-offset: 0.35em; }
+
+/* Channels --------------------------------------------------------------- */
+
+.channel { padding-bottom: var(--between); scroll-margin-top: 0; }
+.channelOpening {
+  position: relative;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: clamp(27rem, 64svh, 40rem);
+  padding-top: 5rem;
+}
+.channelPlate {
+  position: absolute;
+  top: 2rem;
+  right: 0;
+  width: min(66svh, 56%);
+  height: calc(100% - 7.5rem);
+  pointer-events: none;
+}
+.channel h2 {
+  position: relative;
+  margin: 0;
+  font-size: calc(100cqw * var(--length) / var(--title-em));
+  font-weight: 700;
+  font-kerning: none;
+  line-height: 0.86;
+  /* The first stem stands on the end of the string. */
+  text-indent: calc(var(--title-start) * -1em);
+  white-space: nowrap;
+  text-shadow: 0 0 0.35em rgba(0, 0, 0, 0.45);
+}
+.channelLede { max-width: 34ch; margin: 0.4rem 0 0; font-size: clamp(1.25rem, 2vw, 1.75rem); line-height: 1.3; text-wrap: balance; }
+.channelBody { padding-top: clamp(2.5rem, 7vh, 4.5rem); }
+
+/* The works stand in columns. One with a picture takes the whole row, the
+   picture as wide as the string its channel is played on. */
+.workList { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: clamp(var(--space-3), 7vh, var(--space-4)) clamp(var(--space-2), 4vw, var(--space-4)); margin: 0; padding: 0; list-style: none; }
+.channelArtifact + .workList { margin-top: clamp(2.5rem, 6vh, 4rem); }
+.workEntry[data-pictured] { display: grid; grid-column: 1 / -1; grid-template-columns: calc(var(--length) * 100%) minmax(0, 1fr); align-items: start; column-gap: clamp(var(--space-2), 4vw, var(--space-4)); }
+
+.channelArtifact figure { margin: 0; }
+.artifactFigure a { display: block; }
+.artifactFigure img { display: block; width: 100%; height: auto; }
+.artifactFigure figcaption { max-width: 62ch; margin-top: 0.75rem; color: var(--muted); font-size: 0.875rem; line-height: 1.5; }
+.artifactQuote { margin: 0; }
+.artifactQuote p { margin: 0; font-size: clamp(2.1rem, 5.2vw, 5.5rem); font-weight: 300; font-stretch: 100%; letter-spacing: -0.02em; line-height: 1.02; text-wrap: balance; }
+.artifactQuote footer { margin-top: 1.25rem; color: var(--muted); }
+.artifactQuote a { text-decoration-color: var(--line-strong); text-underline-offset: 0.35em; }
+.channelArtifact[data-kind="gallery"] { display: grid; grid-template-columns: calc(var(--length) * 100%) minmax(0, 1fr) minmax(0, 1fr); align-items: end; column-gap: clamp(1rem, 2vw, 2rem); }
+
+.artifactRecording { --progress: 0; }
+.recordingWave { display: block; width: 100%; height: clamp(9rem, 34vh, 20rem); }
+.recordingWave rect { fill: #4b453c; transition: fill 200ms linear; }
+.recordingWave rect[data-played="true"] { fill: var(--enamel); }
+.recordingControls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; margin-top: 1.25rem; }
+.recordingButton { display: inline-flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; padding: 0 1.5rem; border: 0; background: var(--enamel); color: #000; font-size: 1rem; font-weight: 600; cursor: pointer; }
+.recordingButton:hover { background: #fff; }
+.recordingButton:disabled { background: #3a352d; color: var(--muted-bright); cursor: default; }
+.recordingCredit { color: var(--muted-bright); }
+
+/* Works ------------------------------------------------------------------ */
+
+.workEntry { scroll-margin-top: 6rem; outline: none; }
+.workEntry:target h3 { color: var(--enamel); }
+.workHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.9rem; }
+.workHead h3 { flex-basis: 100%; margin: 0; font-size: clamp(1.6rem, 2.3vw, 2.15rem); font-weight: 700; letter-spacing: -0.01em; line-height: 1.08; }
+.workYear { color: var(--muted-bright); }
+.workStatus { color: var(--enamel); }
+.workQuestion { margin: 1rem 0 0; font-size: clamp(1.2rem, 1.6vw, 1.4rem); font-weight: 500; line-height: 1.3; text-wrap: pretty; }
+.workBody { max-width: 62ch; margin: 0.9rem 0 0; color: var(--muted-bright); text-wrap: pretty; }
+.workDetail,
+.workTrace { max-width: 62ch; margin: 0.9rem 0 0; }
+.workTrace { font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.channelLinks { display: flex; flex-wrap: wrap; gap: 0 1.4rem; margin-top: 0.8rem; }
+.channelLinks a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 500; text-decoration-color: var(--line-strong); text-underline-offset: 0.35em; }
+.channelLinks a:hover { text-decoration-color: var(--enamel); }
+.moreReceipts summary { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--muted-bright); cursor: pointer; }
+.moreReceipts summary:hover { color: #fff; }
+.moreReceipts summary::before { content: "+"; display: inline-block; width: 1.1rem; }
+.moreReceipts[open] summary::before { content: "−"; }
+.workEchoes { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9375rem; }
+.workEchoes a { color: var(--muted-bright); text-decoration-color: var(--line); text-underline-offset: 0.3em; }
+.workEchoes a:hover { color: #fff; text-decoration-color: currentColor; }
+
+/* Intervals --------------------------------------------------------------- */
+
+.intervals { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0 clamp(var(--space-2), 6vw, var(--space-5)); padding-block: var(--between); }
+.intervalsIntro { position: sticky; top: 5.5rem; align-self: start; }
+.intervalsIntro h2 { max-width: 12ch; }
+.intervalsHint { max-width: 44ch; margin: 0; color: var(--muted-bright); }
+.intervalsPlate { width: min(100%, 100svh - 24rem); min-width: 16rem; aspect-ratio: 1; margin-top: 1.5rem; }
+.intervalList { margin: 0; padding: 0; list-style: none; }
+.interval { position: relative; padding-bottom: 2.75rem; scroll-margin-top: 6rem; }
+.intervalTune {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 0 1.5rem;
+  width: 100%;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.intervalFigure { grid-row: 1 / span 3; width: 4.5rem; height: 4.5rem; margin-top: 0.2rem; }
+.intervalFigure path { fill: none; stroke: var(--muted); stroke-width: 1.4; vector-effect: non-scaling-stroke; transition: stroke 200ms ease; }
+.intervalTune:hover .intervalFigure path,
+.intervalTune:focus-visible .intervalFigure path,
+.interval[data-held="true"] .intervalFigure path { stroke: var(--brass); }
+.interval[data-held="true"] .intervalFigure path { stroke-width: 2.4; }
+.intervalQuestion { font-size: clamp(1.5rem, 2.7vw, 2.5rem); font-weight: 600; letter-spacing: -0.01em; line-height: 1.08; text-wrap: balance; }
+.intervalTune:hover .intervalQuestion,
+.interval[data-held="true"] .intervalQuestion { color: #fff; }
+.intervalName { margin-top: 0.6rem; color: var(--brass); font-size: 1rem; }
+.intervalNotes { color: var(--muted-bright); font-size: 0.9375rem; }
+.intervalWorks { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: 0 0 0 6rem; }
+.intervalWorks a { display: inline-flex; align-items: center; min-height: 2.5rem; text-decoration-color: var(--line-strong); text-underline-offset: 0.35em; }
+.intervalWorks a:hover { text-decoration-color: currentColor; }
+.intervalCoda { margin: 0.3rem 0 0 6rem; color: var(--brass); }
+.epigraph { margin: 1.5rem 0 0 6rem; }
+.epigraph p { margin: 0; font-size: clamp(1.2rem, 1.7vw, 1.5rem); line-height: 1.35; text-wrap: pretty; }
+.epigraph footer { margin-top: 0.6rem; color: var(--muted-bright); }
+.epigraph a { text-decoration-color: var(--line-strong); text-underline-offset: 0.35em; }
+
+/* Experiments and the bench ------------------------------------------------ */
+
+.sectionHead { display: grid; grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); align-items: end; gap: var(--space-1) var(--space-3); margin-bottom: clamp(var(--space-2), 5vh, var(--space-4)); }
+.sectionHead h2 { margin-bottom: 0; }
+.sectionHead p { margin: 0; color: var(--muted-bright); }
+.experiments { padding-top: var(--between); scroll-margin-top: 0; }
+.plates { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(var(--space-2), 6vh, var(--space-4)) clamp(var(--space-1), 2.6vw, var(--space-3)); }
+.plates a { display: flex; flex-direction: column; text-decoration: none; }
+.plateEtching { position: relative; display: block; margin-bottom: 0.9rem; color: var(--muted-bright); font-style: normal; transition: color 200ms ease; }
+.plateEtching svg { display: block; width: 100%; height: auto; }
+.plateEtching svg path { vector-effect: non-scaling-stroke; stroke-width: 1.5px; }
+.plateEtching span { position: absolute; top: 0.7rem; left: 0.85rem; color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.plates a:hover .plateEtching { color: var(--brass); }
+.plates strong,
+.dispatch strong { font-size: 1.2rem; font-weight: 600; line-height: 1.2; }
+.plates a:hover strong,
+.dispatch a:hover strong,
+.gatewayCopy nav a:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+.plates a > span,
+.dispatch a > span { margin-top: 0.4rem; color: var(--muted-bright); font-size: 0.9375rem; line-height: 1.5; }
+
+.dispatch { padding-top: var(--between); scroll-margin-top: 0; }
+.dispatch nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3) clamp(var(--space-2), 4vw, var(--space-4)); }
+.dispatch a { display: flex; flex-direction: column; text-decoration: none; }
+
+/* The atlas ---------------------------------------------------------------- */
+
+.gateway { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--space-3) clamp(var(--space-2), 6vw, var(--space-5)); align-items: center; padding-block: var(--between); }
+.gatewayCopy > p { max-width: 52ch; margin: 0; color: var(--muted-bright); }
+.gatewayCopy nav { display: grid; margin-block: 1.5rem 1.75rem; }
+.gatewayCopy nav a { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; padding-block: 0.65rem; text-decoration: none; }
+.gatewayCopy nav strong { font-weight: 600; }
+.gatewayCopy nav span { color: var(--muted); }
+.gatewayCopy .gatewayNote { margin-top: 1.25rem; color: var(--muted); font-size: 0.875rem; }
+
+/* Coda: the hero's plate from above, whole for the first time. -------------- */
+
+.coda {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: var(--space-2) clamp(var(--space-2), 4vw, var(--space-4));
+  min-height: 100svh;
+  padding-block: 5.5rem 2.5rem;
+}
+.codaCopy h2 { margin: 0 0 var(--space-2) -0.04em; font-size: clamp(2.5rem, 5.1vw, 5.25rem); font-stretch: 129%; font-weight: 700; letter-spacing: -0.012em; line-height: 0.98; }
+.codaPlate { justify-self: center; width: min(100%, 100svh - 9rem); aspect-ratio: 1; }
+.elsewhere { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin-top: 1.5rem; }
+.elsewhere a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 500; text-decoration-color: var(--line-strong); text-underline-offset: 0.35em; }
+.elsewhere a:hover { text-decoration-color: currentColor; }
+.eyeNote { max-width: 52ch; margin: var(--space-2) 0 0; line-height: 1.618; }
+.colophon { max-width: 56ch; margin-top: var(--space-2); color: var(--muted); font-size: 0.9375rem; }
+.colophon p { margin: 0.6rem 0 0; }
+
+/* Search -------------------------------------------------------------------- */
+
+.finder { position: fixed; inset: 0; width: min(44rem, calc(100vw - 2rem)); max-width: none; margin: min(11vh, 6.5rem) auto auto; padding: 0; border: 0; background: var(--surface); color: var(--paper); }
+.finder::backdrop { background: rgba(0, 0, 0, 0.82); }
+:global(html):has(.finder[open]) { overflow: hidden; }
+.finderBody { display: flex; flex-direction: column; max-height: 78dvh; padding: 0 clamp(1rem, 3vw, 1.75rem) 1rem; }
+.finderBody nav { display: flex; align-items: center; gap: clamp(0.8rem, 2vw, 1.6rem); }
+.finderBody nav a { display: flex; align-items: center; min-height: 3.5rem; text-decoration: none; }
+.finderBody nav button { min-width: 2.75rem; min-height: 2.75rem; margin-left: auto; padding: 0; border: 0; background: none; font-size: 1.6rem; cursor: pointer; }
+.finderBody input { width: 100%; min-height: 3.75rem; padding: 0.65rem 1rem; border: 0; background: var(--surface-raised); color: var(--paper); font: 500 clamp(1rem, 3vw, 1.35rem) / 1.35 var(--font-body); }
+.finderBody input::placeholder { color: var(--muted); }
+.finderCount { padding: 1rem 0; color: var(--muted); font-size: 0.875rem; }
+.finderResults { overflow: auto; overscroll-behavior: contain; }
+.finderResults a { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; min-height: 3.4rem; padding: 0.8rem 0.6rem; text-decoration: none; }
+.finderResults span { color: var(--muted); font-size: 0.875rem; }
+.finderResults strong { font-weight: 600; }
+.finderBody nav :is(a, button):hover { color: #fff; }
+.finderResults a:is(:hover, :focus-visible) { background: var(--surface-raised); }
+.finderResults a:focus-visible { outline-offset: -2px; }
+
+/* Smaller screens ------------------------------------------------------------ */
+
+@media (max-width: 1100px) {
+  .container { padding-bottom: calc(3.6rem + env(safe-area-inset-bottom)); }
+  .rail { top: auto; bottom: 0; left: 0; padding: 0 0 env(safe-area-inset-bottom); background: rgba(0, 0, 0, 0.995); transform: none; }
+  .hero { min-height: max(100svh - 3.6rem, 44rem); }
+  .rail ol { display: grid; grid-template-columns: 0.72fr repeat(5, 1fr); padding-inline: 0.5rem; }
+  .railLink { flex-direction: column-reverse; align-items: center; justify-content: flex-end; gap: 0.35rem; height: 3.6rem; padding: 0.7rem 0 0; font-size: clamp(0.6875rem, 2.9vw, 0.875rem); }
+  .railLabel { color: var(--muted-bright); opacity: 1; }
+  .railLink[aria-current] .railLabel,
+  .railLink[data-chord="true"] .railLabel { color: #fff; }
+  .railString,
+  .railTop { width: calc(var(--length, 0.18) * 82%); }
+  .railTop { height: 2px; }
+}
+
+@media (max-width: 1000px) {
+  .navLinks { display: none; }
+  .hero,
+  .studioWindowCopy,
+  .practice,
+  .sectionHead,
+  .gateway { grid-template-columns: minmax(0, 1fr); }
+  /* Tall enough that a struck note's name clears the chimes above it. */
+  .hero { align-content: end; min-height: max(100svh - 3.6rem, 52rem); padding-bottom: 1.5rem; }
+  .heroPlate { top: calc(46svh - min(50vw, 50svh)); }
+  .headline { font-size: min(calc((100vw - 2 * var(--edge)) * 0.985 / var(--headline-em)), 9.5svh); }
+  .readout { grid-column: 1; grid-row: 1; min-height: 8.75rem; padding: 0 0 0.75rem; }
+  .chimeActions { grid-column: 1; grid-row: 3; min-height: 2.75rem; }
+  .heroCopy { grid-row: 2; }
+  .gatewayArchive { max-width: 34rem; }
+  .plates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dispatch nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .workIndexIntro { position: static; width: auto; max-width: 30rem; }
+  .workIndexPlate { display: none; }
+  .workStrings { margin-top: 1.75rem; }
+  .workStrings { justify-items: stretch; }
+  .workString { width: 100%; }
+  .workString .string { width: calc(var(--length) * 100%); }
+  .channelPlate { width: min(56svh, 88%); }
+  .workEntry[data-pictured] { grid-template-columns: minmax(0, 1fr); row-gap: 2rem; }
+  .workList { grid-template-columns: repeat(min(var(--columns), 2), minmax(0, 1fr)); }
+  .intervals,
+  .coda { grid-template-columns: minmax(0, 1fr); }
+  .intervalsIntro { position: static; }
+  /* The figure follows the thumb down the questions it belongs to. */
+  .intervalsPlate { width: min(70vw, 38svh); min-width: 0; margin: 1.5rem auto; }
+  .codaPlate { grid-row: 1; width: min(100%, 52svh); }
+}
+
+@media (max-width: 720px) {
+  .container { --between: 4.25rem; }
+  .nav { height: 3.75rem; }
+  .brandFull { display: none; }
+  .brandShort { display: inline; }
+  .nav:not(:has(.findButton)) .signalConsole { display: none; }
+  .soundLabel { font-size: 0.9375rem; }
+  .hero { min-height: max(100svh - 3.6rem, 43.5rem); padding-bottom: 1rem; }
+  .heroPlate { top: 10.25rem; width: 124vw; height: 13.5rem; }
+  .hero::before { inset: 17rem 0 0; background: linear-gradient(transparent, rgba(0, 0, 0, 0.72) 22%, #000 62%); }
+  .chimes { --drop: 5.5rem; --lantern: min(16vw, 4.4rem); right: 0.4rem; left: 0.4rem; }
+  .chime { padding-inline: 0; }
+  .chimeName { flex-direction: column; gap: 0.1rem; align-items: center; margin-top: 0.4rem; font-size: 0.75rem; }
+  .heroName { margin-bottom: 0.4rem; font-size: 0.9375rem; }
+  .heroLead { margin: 0.7rem 0 0.9rem; font-size: 1.0625rem; }
+  .actions { gap: 0.25rem 1.3rem; }
+  .primary { padding-inline: 1.15rem; }
+  .readout { min-height: 7rem; }
+  /* The label on the chime already names the note. */
+  .readoutNote span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .readoutWorks { padding-top: 0.2rem; gap: 0 1rem; }
+  .readoutInvite { font-size: 1.0625rem; }
+  .readoutNote a { font-size: 1.6rem; }
+  .studioRoom { height: min(62svh, 30rem); }
+  .studioRoom::after { background: linear-gradient(#000, transparent 16%, transparent 62%, #000); }
+  .studioRoom input { inset: 0; height: 100%; }
+  .studioWindowCopy { position: relative; gap: 1.1rem; margin-top: -4.5rem; padding-bottom: 0; }
+  .workList { grid-template-columns: minmax(0, 1fr); }
+  .channelOpening { min-height: 25rem; padding-top: 3rem; }
+  .channelPlate { top: 1rem; right: auto; left: 50%; width: min(88%, 19rem); height: 16rem; transform: translateX(-50%); }
+  .channelArtifact[data-kind="gallery"] { grid-template-columns: 1fr 1fr; align-items: start; row-gap: 1.75rem; }
+  .channelArtifact[data-kind="gallery"] figure:first-child { grid-column: 1 / -1; }
+  .intervalTune { grid-template-columns: 3rem minmax(0, 1fr); gap: 0 1rem; }
+  .intervalFigure { width: 3rem; height: 3rem; }
+  .intervalWorks,
+  .intervalCoda,
+  .epigraph { margin-left: 4rem; }
+  .dispatch nav { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+  .finder { width: calc(100vw - 1rem); margin-top: max(0.5rem, env(safe-area-inset-top)); }
+  .finderBody { max-height: calc(100dvh - 1.5rem); }
+}
+
+@media (max-width: 360px) {
+  .hero { min-height: 48.5rem; }
+  .nav { gap: 0.4rem; }
+  .brand { gap: 0.45rem; font-size: 0.9375rem; }
+  .signalConsole { margin-right: -0.9rem; }
+  .workStringName { font-size: 2.15rem; }
+  .codaCopy .primary { padding-inline: 0.75rem; font-size: 0.875rem; }
+}
+
+@media (max-width: 440px) {
+  .plates { gap: 2rem 1.1rem; }
+  .plates strong { font-size: 1.05rem; }
+  .nav .soundLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .soundControl { min-width: 2.75rem; justify-content: center; }
+}
+
+@media (max-height: 520px) and (min-width: 721px) {
+  .hero { min-height: 36rem; }
+}
+
+@media (max-height: 520px) and (min-width: 721px) and (max-width: 1000px) {
+  .hero { min-height: 43.5rem; }
+}
+
+@media (prefers-contrast: more) {
+  .container { --muted: #d5cfc6; --muted-bright: #f3efe8; --line: rgba(243, 239, 232, 0.6); --line-strong: #f3efe8; }
+  .chime[data-hushed="true"] .lantern { filter: none; opacity: 0.6; }
+}
+@media (forced-colors: active) {
+  .railString, .railTop { forced-color-adjust: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .displayPedestal { transition: none; }
-}
-
-/* Arrival: the one orchestrated moment on the page. The notes set first; then
-   the chord comes into tune, its letters drawing together out of a soft,
-   wide spread, while the archive surfaces from the dark and the paths in
-   follow. Pure CSS, so the hero is complete without scripts, and absent
-   entirely for reduced motion. */
-@media (prefers-reduced-motion: no-preference) {
-  .signalTitle span:first-child {
-    animation: notesSet 700ms cubic-bezier(.16, 1, .3, 1) both;
-  }
-  .signalTitle span + span {
-    animation: chordTune 1250ms cubic-bezier(.16, 1, .3, 1) 260ms both;
-  }
-  .heroHead > .instrumentLabel {
-    animation: arriveFade 700ms ease-out 120ms both;
-  }
-  .heroCopy,
-  .editionCue {
-    animation: arriveRise 800ms cubic-bezier(.16, 1, .3, 1) 720ms both;
-  }
-  .heroStage {
-    animation: archiveSurface 1400ms cubic-bezier(.33, 0, .2, 1) 150ms both;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) and (min-width: 761px) {
-  .signalTitle span + span {
-    white-space: nowrap;
-    animation-name: chordTune, chordGather;
-  }
-}
-
-@keyframes notesSet {
-  from { opacity: 0; transform: translateY(.14em); }
-}
-
-@keyframes chordTune {
-  from { opacity: 0; filter: blur(.14em); }
-  45% { opacity: 1; }
-}
-
-@keyframes chordGather {
-  from { letter-spacing: .2em; }
-}
-
-@keyframes arriveFade {
-  from { opacity: 0; }
-}
-
-@keyframes arriveRise {
-  from { opacity: 0; transform: translateY(.9rem); }
-}
-
-@keyframes archiveSurface {
-  from { opacity: 0; filter: drop-shadow(0 1.5rem 2.75rem rgba(0, 0, 0, 0.18)) brightness(.25); }
-}
-
-/* At the narrowest phones the swatches choose the model on their own; the
-   name button would push them out of the frame. */
-@media (max-width: 360px) {
-  .displayPedestalModelBtn { display: none; }
-  .displayPedestalSwatch { min-width: 1.5rem; }
+  .unison { animation: none; }
 }
