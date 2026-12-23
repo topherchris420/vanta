@@ -5,7 +5,7 @@ import { ExternalLink } from "./Prose";
 // The studio as text. It is rendered on the server, it is what screen readers
 // and keyboard users move through, and it is the whole studio when WebGL is
 // unavailable: every room, every object, every work and every receipt.
-export default function StudioIndex({ content, practice, onOpen, open, fallback, onActivate, onClose }) {
+export default function StudioIndex({ content, practice, onOpen, open, fallback, onActivate, onClose, roomStatus }) {
   const { layout, worksById } = content;
   const indexRef = useRef(null);
   useEffect(() => {
@@ -28,6 +28,7 @@ export default function StudioIndex({ content, practice, onOpen, open, fallback,
     >
       <div className={styles.indexHead}>
         <h2 id="studio-index-title">Studio index</h2>
+        {roomStatus}
         <p>
           Explore the studio room by room. {fallback ? "" : "Choosing an object walks you to it in the studio."}
         </p>

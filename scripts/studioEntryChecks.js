@@ -32,11 +32,13 @@ const base = (process.argv[2] || "http://localhost:3000").replace(/\/$/, "");
     const entryScripts = new Set([...html.matchAll(/<script[^>]*src="([^"]+\.js)"/g)].map((match) => match[1]));
     let release;
     const hold = new Promise((resolve) => { release = resolve; });
-    const queued = [];
+    const lazyRequest = page.waitForRequest(request => {
+      const path = new URL(request.url()).pathname;
+      return path.startsWith("/_next/static/chunks/") && path.endsWith(".js") && !entryScripts.has(path);
+    });
     await page.route("**/_next/static/chunks/**.js", async (route) => {
       const path = new URL(route.request().url()).pathname;
       if (!entryScripts.has(path)) {
-        queued.push(path);
         await hold;
       }
       await route.continue().catch(() => {});
@@ -46,19 +48,14 @@ const base = (process.argv[2] || "http://localhost:3000").replace(/\/$/, "");
     const entry = page.getByRole("button", { name: "Enter the Studio" });
     const opening = page.getByText("Opening the studio…", { exact: true });
     await entry.waitFor();
-    // React hydration and the 3D chunk are separate: retry the same choice
-    // until the hydrated button receives it, without releasing WebGL.
-    const clickBy = Date.now() + 9000;
-    while (!(await opening.isVisible()) && Date.now() < clickBy) {
-      await entry.click();
-      await page.waitForTimeout(150);
-    }
+    // A single activation must suffice once the control is enabled.
+    await entry.click();
     await opening.waitFor({ timeout: 1500 });
     const root = page.locator("[data-studio-root]");
     assert.equal(await root.getAttribute("data-webgl"), "pending");
     assert.equal(await root.getAttribute("data-phase"), "intro");
     assert.match(await root.evaluate(el => getComputedStyle(el).backgroundImage), /studio\/opening\.webp/);
-    assert.ok(queued.length > 0, "at least one lazy 3D script is deliberately held");
+    await lazyRequest;
     release();
 
     await page.waitForFunction(() => window.__vantaStudio?.mode === "walk");

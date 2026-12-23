@@ -3,8 +3,8 @@ import styles from "../../styles/Studio.module.css";
 import HorizonMark from "../HorizonMark";
 
 // The first screen: the room, dimly lit, behind a few plain choices. It asks
-// for nothing and plays nothing; it is gone the moment a choice is made.
-export default function StudioIntro({ onPortrait, onEnter, onTour, onChordPress, lightControl, soundControl, webgl, entering, ultra, onUltra }) {
+// for nothing and plays nothing. The buttons need React, not the 3D room.
+export default function StudioIntro({ onPortrait, onEnter, onTour, onChordPress, lightControl, soundControl, webgl, entering, ultra, onUltra, ready, roomStatus }) {
   const [closeUp, setCloseUp] = useState(false);
   const portrait = closeUp && Boolean(onPortrait);
   function changeShot(show) {
@@ -42,13 +42,14 @@ export default function StudioIntro({ onPortrait, onEnter, onTour, onChordPress,
           Come in. I’ve left a little of myself in the music, the margins, and the light between rooms.
         </p>
         <div className={styles.introActions}>
-          <button type="button" className={styles.primary} onClick={onEnter}>
+          <button id="studio-enter" type="button" className={styles.primary} disabled={!ready} aria-busy={entering} onClick={onEnter}>
             Enter the Studio <span className={styles.entryArrow} aria-hidden="true" />
           </button>
-          <button type="button" className={styles.tourLink} onClick={onTour}>Guided Tour</button>
-          <button type="button" className={styles.tourLink} onClick={onChordPress}>Play the Chord Press</button>
+          <button type="button" className={styles.tourLink} disabled={!ready} onClick={onTour}>Guided Tour</button>
+          {/* Only a return from the pending press mounts this screen ready and idle. */}
+          <button type="button" className={styles.tourLink} disabled={!ready} autoFocus={ready && !entering} onClick={onChordPress}>Play the Chord Press</button>
         </div>
-        {entering && <p className={styles.introLoading} role="status">Opening the studio…</p>}
+        {roomStatus}
         {ultra && (
           <p className={styles.introUltra}>
             {ultra === "on" ? "Ultra lighting is on. Your graphics card is tracing the light live."
@@ -67,7 +68,7 @@ export default function StudioIntro({ onPortrait, onEnter, onTour, onChordPress,
           {soundControl}
           <p className={styles.introHint}>
             {webgl === "fallback"
-              ? "This browser cannot draw the 3D studio, so it opens as a text index with every room, instrument and work."
+              ? "Explore every room and instrument in the index. You can make and reopen prints here."
               : <>
                   <span className={styles.keysHint}>Walk with WASD or arrows. Drag to look, or press L for mouse look. M opens the map.</span>
                   <span className={styles.tapHint}>Move with the pad, drag to look and tap an object to use it.</span>
