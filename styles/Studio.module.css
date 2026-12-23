@@ -2994,3 +2994,8 @@
 @media (max-width: 760px) {
   .sculptureDrag { inset: 4.5rem 0 50% 0; }
 }
+
+/* A paper clue, readable at full size in the text studio too. */
+.titanicLetter { margin: 0; }
+.titanicLetter img { display: block; width: 100%; max-width: 388px; height: auto; margin-inline: auto; }
+.titanicLetter figcaption { margin-top: 1rem; }
