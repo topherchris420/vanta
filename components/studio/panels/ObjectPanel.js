@@ -109,6 +109,18 @@ export default function ObjectPanel({ object, zone, practice, content, state, ac
     case "world":
       body = <WorldPanel {...props} />;
       break;
+    case "titanic-letter":
+      body = (
+        <figure className={styles.titanicLetter}>
+          <img src={object.letter.src} width={object.letter.width} height={object.letter.height} alt={object.letter.alt} />
+          <figcaption>
+            <p className={styles.meta}>A fictional letter for the studio, dated 10 April 1912.</p>
+            <p>Perhaps the year is a signal. Try it at the workstation.</p>
+            <button type="button" className={styles.textButton} onClick={() => actions.find("computer")}>Go to the computer</button>
+          </figcaption>
+        </figure>
+      );
+      break;
     case "desk-photograph":
       body = <OutOfFrame key={object.id} object={object} />;
       break;

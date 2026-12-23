@@ -275,3 +275,17 @@ test("the Italian figure occupies its own Hall desk target outside the guided to
     assert.ok(Math.abs(slate.hit.c[0] - hit.c[0]) > (slate.hit.s[0] + hit.s[0]) / 2, id);
   }
 });
+
+test("the Titanic letter is a local, separately reachable paper clue", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const letter = layout.objects.find((object) => object.id === "titanic-letter");
+  assert.equal(letter.kind, "titanic-letter");
+  assert.equal(letter.room, "hall");
+  assert.match(letter.letter.alt, /April 10th 1912/);
+  assert.ok(Math.abs(letter.letter.size[0] / letter.letter.size[1] - letter.letter.width / letter.letter.height) < 1e-6);
+  assert.ok(fs.existsSync(path.join(__dirname, "../public", letter.letter.src)));
+  assert.ok(layout.objects.some((object) => object.id === "desk-photograph"));
+  assert.ok(layout.objects.some((object) => object.id === "second-draft"));
+  assert.ok(layout.objects.some((object) => object.id === "computer"));
+});

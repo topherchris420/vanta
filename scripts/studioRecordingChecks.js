@@ -58,7 +58,16 @@ async function visit(name, { args, scripts = [] }, play) {
     await page.locator('[data-studio-root][data-webgl="fallback"]').waitFor();
     await page.getByRole("button", { name: "Enter the Studio" }).click();
     await page.getByRole("button", { name: "Index", exact: true }).click();
-    await page.locator("#studio-index").getByRole("button", { name: "Sit at the computer", exact: true }).click();
+    // The letter is the accessible in-world clue to the existing signal.
+    await page.locator("#studio-index").getByRole("button", { name: "Read the Titanic letter", exact: true }).click();
+    const letter = page.locator('[data-kind="titanic-letter"]');
+    await letter.getByRole("heading", { name: "A signal from 1912" }).waitFor();
+    await letter.getByRole("img", { name: /April 10th 1912/ }).waitFor();
+    await page.waitForFunction(() => {
+      const image = document.querySelector('[data-kind="titanic-letter"] img');
+      return image?.complete && image.naturalWidth === 1354 && image.naturalHeight === 1162;
+    });
+    await letter.getByRole("button", { name: "Go to the computer" }).click();
     const terminal = page.locator("#terminal-input");
     const dialog = page.getByRole("dialog", { name: "A Name in October" });
     const steps = {
