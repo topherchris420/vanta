@@ -28,7 +28,40 @@ import Desktop from "../components/studio/Desktop";
 import ShareTags from "../components/ShareTags";
 import styles from "../styles/Studio.module.css";
 
-const StudioStage = dynamic(() => import("../components/studio/StudioStage"), { ssr: false });
+// A failed chunk never mounts StudioStage, so its own onFailure cannot run.
+function MissingStage({ events }) {
+  useEffect(() => { events.onFailure("download"); }, [events]);
+  return null;
+}
+
+const StudioStage = dynamic(
+  () => import("../components/studio/StudioStage").catch(() => MissingStage),
+  { ssr: false }
+);
+
+function RoomStatus({ ready, entering, fallback, reason, onText, choiceRef }) {
+  let message;
+  let action;
+  if (!ready) {
+    message = "Loading studio controls…";
+    action = <a href="">Reload the studio</a>;
+  } else if (!fallback) {
+    message = entering ? "Opening the studio…" : "Preparing the 3D room…";
+    action = <button ref={choiceRef} type="button" className={styles.textButton} onClick={onText}>Use text studio</button>;
+  } else if (reason === "unsupported") {
+    message = "3D is unavailable here. You can use the text studio.";
+  } else {
+    if (reason === "chosen") message = "Text studio. All instruments are available.";
+    else if (reason === "context" || reason === "render") message = "The 3D room stopped. You can continue in the text studio.";
+    else message = "The 3D room couldn’t load. You can continue in the text studio.";
+    action = <a href="">Reload to try 3D</a>;
+  }
+  return (
+    <div className={styles.introLoading}>
+      <span role="status" aria-atomic="true">{message}</span>{" "}{action}
+    </div>
+  );
+}
 
 const { buildStudioContent } = studioContent;
 const { createTerminal } = terminalModel;
@@ -63,11 +96,15 @@ export default function Studio({ documents, notes }) {
   const apiRef = useRef(null);
   const mainRef = useRef(null);
   const indexButtonRef = useRef(null);
+  const textChoiceRef = useRef(null);
+  const pressEntryWaitingForScene = useRef(false);
   const audio = useStudioAudio();
   const recording = useRecording(content.channelsById.music.artifact);
 
   const [env, setEnv] = useState({ ready: false, isMobile: false, reducedMotion: false, touch: false });
   const [webgl, setWebgl] = useState("pending");
+  const [stageRequested, setStageRequested] = useState(false);
+  const [textReason, setTextReason] = useState(null);
   const [apiReady, setApiReady] = useState(false);
   const [tierId, setTierId] = useState(null);
   const [night, setNight] = useState(false);
@@ -128,7 +165,10 @@ export default function Studio({ documents, notes }) {
       setEnv({ ready: true, isMobile: isMobileDevice(), reducedMotion: prefersReducedMotion(), touch: coarse.matches });
     read();
     const supported = supportsWebGL();
-    if (!supported) setWebgl("fallback");
+    if (!supported) {
+      setTextReason("unsupported");
+      setWebgl("fallback");
+    }
     setTierId(
       resolveRequestedTier(
         window.location.search,
@@ -163,6 +203,23 @@ export default function Studio({ documents, notes }) {
   }, [layout]);
 
   const announce = useCallback((text) => setNotice(text), []);
+
+  // Scene construction and shader compilation can occupy the main thread.
+  // Give the intro a short head start. A request for the room skips the
+  // grace period, but still gives the status a paint before construction.
+  // Only the stage's onReady can mark the scene active.
+  const wantsRoom = enterRequested || night || mode === "tour";
+  useEffect(() => {
+    if (!env.ready || stageRequested || fallback) return;
+    let frame;
+    const start = () => setStageRequested(true);
+    if (wantsRoom) {
+      frame = requestAnimationFrame(() => { frame = requestAnimationFrame(start); });
+      return () => cancelAnimationFrame(frame);
+    }
+    const timer = window.setTimeout(start, 2000);
+    return () => window.clearTimeout(timer);
+  }, [env.ready, stageRequested, fallback, wantsRoom]);
 
   const flashCut = useCallback(() => {
     if (!env.reducedMotion) return;
@@ -378,13 +435,18 @@ export default function Studio({ documents, notes }) {
     releaseInstrument(objectsById.get(panelId));
     setPanelId(null);
     setMode("walk");
+    if (pressEntryWaitingForScene.current && webgl === "pending") {
+      pressEntryWaitingForScene.current = false;
+      setPhase("intro");
+      return;
+    }
     const scene = api();
     if (scene) {
       flashCut();
       scene.release();
     }
     mainRef.current?.focus({ preventScroll: true });
-  }, [panelId, objectsById, releaseInstrument, live, flashCut]);
+  }, [panelId, objectsById, releaseInstrument, live, flashCut, webgl]);
 
   const leaveComputer = useCallback(() => {
     setDesktop(null);
@@ -427,7 +489,13 @@ export default function Studio({ documents, notes }) {
 
   const enter = useCallback(() => setEnterRequested(true), []);
 
-  const pressEntryWaitingForScene = useRef(false);
+  const chooseTextStudio = () => {
+    pressEntryWaitingForScene.current = false;
+    setTextReason("chosen");
+    setWebgl("fallback");
+    if (phase === "intro") enter();
+    else document.getElementById(panelId ? "object-panel-title" : "tour-title")?.focus({ preventScroll: true });
+  };
 
   // Open the instrument even if the 3D scene is still loading or unavailable.
   const startChordPress = useCallback(() => {
@@ -450,10 +518,10 @@ export default function Studio({ documents, notes }) {
       flashCut();
       scene.enter();
       announce("In the Hall. The workstation is ahead, the Event Horizon Archive beyond it.");
-      window.setTimeout(() => mainRef.current?.focus({ preventScroll: true }), 50);
+      mainRef.current?.focus({ preventScroll: true });
     } else {
       setOverlays((current) => ({ ...current, index: true }));
-      window.setTimeout(() => document.getElementById("studio-index")?.focus(), 50);
+      document.getElementById("studio-index")?.focus();
     }
   }, [enterRequested, phase, webgl, live, announce, flashCut]);
 
@@ -730,7 +798,9 @@ export default function Studio({ documents, notes }) {
       const typing = event.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName);
       if (overlays.map || event.defaultPrevented) return;
       if (event.key === "Escape") {
-        if (cameraOut) {
+        if (enterRequested && phase === "intro") {
+          setEnterRequested(false);
+        } else if (cameraOut) {
           putCameraAway();
         } else if (overlays.help || overlays.found) {
           setOverlays((current) => ({ ...current, help: false, found: false }));
@@ -778,11 +848,19 @@ export default function Studio({ documents, notes }) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [desktop, study, overlays, panelId, tourIndex, mode, canWalk, target, live, fallback, closePanel, closeIndex, endTour, openObject, selectOverlay, mobileAvailable, playMobile, changeView, avatarView, cameraOut, putCameraAway]);
+  }, [desktop, study, overlays, panelId, tourIndex, mode, canWalk, target, live, fallback, closePanel, closeIndex, endTour, openObject, selectOverlay, mobileAvailable, playMobile, changeView, avatarView, cameraOut, putCameraAway, enterRequested, phase]);
 
+  // The pending action disappears on either outcome. Leave focus on an
+  // instrument key (or any other control) alone if the visitor moved on.
+  const retireTextChoice = () => {
+    if (document.activeElement !== textChoiceRef.current) return;
+    const target = panelId ? "object-panel-title" : tourIndex !== null ? "tour-title" : "studio-enter";
+    document.getElementById(target)?.focus({ preventScroll: true });
+  };
   const stageEvents = {
     onAvatarReady: () => setAvatarReady(true),
     onReady: (scene) => {
+      retireTextChoice();
       scene.setAvatarView(avatarView);
       if (pressEntryWaitingForScene.current) {
         pressEntryWaitingForScene.current = false;
@@ -794,14 +872,16 @@ export default function Studio({ documents, notes }) {
       // Browser checks drive the camera through this; visitors never need it.
       if (/[?&]inspect\b/.test(window.location.search)) window.__vantaStudio = scene;
     },
-    onFailure: () => {
+    onFailure: (reason) => {
+      retireTextChoice();
+      setTextReason(reason);
       setAvatarReady(false);
       pressEntryWaitingForScene.current = false;
       setOverlays(current => ({ ...current, map: false }));
       setMode(current => current === "seated" ? "walk" : current);
       setWebgl("fallback");
       setApiReady(false);
-      announce("The 3D studio is unavailable here, so it is shown as a text index.");
+      if (panelId && panelId !== "coda") announce("The 3D studio is unavailable. Continue in the text studio.");
     },
     onZone: (next) => {
       setZone(next);
@@ -865,9 +945,16 @@ export default function Studio({ documents, notes }) {
 
   const panelObject = panelId ? objectsById.get(panelId) : null;
   const panelZone = panelObject ? zonesById.get(panelObject.room) : null;
+  const entering = enterRequested && phase === "intro" && webgl === "pending";
+  const roomStatus = !live && (
+    <RoomStatus ready={env.ready} entering={entering} fallback={fallback} reason={textReason}
+      onText={chooseTextStudio} choiceRef={textChoiceRef} />
+  );
   const panelState = {
     sculpture: sculptures[panelId] ?? { turn: 0, amount: .32, form: "ix" },
     printIds: impression.ids,
+    showPaper: !live,
+    roomStatus,
     fallback,
     soundEnabled: audio.soundEnabled,
     roomTone,
@@ -905,7 +992,7 @@ export default function Studio({ documents, notes }) {
         Skip to the studio index
       </a>
 
-      {env.ready && tierId && !fallback && (
+      {stageRequested && tierId && !fallback && (
         <StudioStage
           apiRef={apiRef}
           layout={layout}
@@ -946,12 +1033,14 @@ export default function Studio({ documents, notes }) {
             onEnter={enter}
             onTour={startTour}
             onChordPress={startChordPress}
+            ready={env.ready}
+            roomStatus={roomStatus}
             lightControl={lightControl}
             soundControl={soundControl}
             webgl={webgl}
             ultra={webgpu && live && !env.isMobile ? (ultraOn ? "on" : tierId === "ultra" ? "starting" : "off") : null}
             onUltra={() => onTier("ultra")}
-            entering={enterRequested && webgl === "pending"}
+            entering={entering}
           />
         )}
 
@@ -1010,7 +1099,8 @@ export default function Studio({ documents, notes }) {
         <StudioIndex
           content={content}
           practice={practice}
-          onOpen={openObject}
+          onOpen={id => id === "coda" && phase === "intro" ? startChordPress() : openObject(id)}
+          roomStatus={fallback && phase === "studio" && !panelId && tourIndex === null ? roomStatus : null}
           open={overlays.index}
           fallback={fallback && phase === "studio"}
           onActivate={() => selectOverlay("index", true)}
@@ -1031,6 +1121,7 @@ export default function Studio({ documents, notes }) {
 
         {tourIndex !== null && (
           <TourCard
+            roomStatus={roomStatus}
             stop={content.tour[tourIndex]}
             index={tourIndex}
             count={content.tour.length}

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import styles from "../../styles/Studio.module.css";
 
-export default function TourCard({ stop, index, count, onPrevious, onNext, onEnd }) {
+export default function TourCard({ stop, index, count, onPrevious, onNext, onEnd, roomStatus }) {
   const headingRef = useRef(null);
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true });
@@ -14,6 +14,7 @@ export default function TourCard({ stop, index, count, onPrevious, onNext, onEnd
       <h2 id="tour-title" ref={headingRef} tabIndex={-1}>
         {stop.title}
       </h2>
+      {roomStatus}
       <p>{stop.text}</p>
       <div className={styles.buttonRow}>
         <button type="button" onClick={onPrevious} disabled={index === 0}>

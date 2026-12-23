@@ -175,6 +175,17 @@ square root of its frequency.
 
 ### The Chord Press
 
+Choose **Play the Chord Press** on the opening screen with a click, Enter or Space.
+The three entry buttons become available when their handlers are attached.
+If the controls never finish loading, **Reload the studio** works without JavaScript.
+
+While the 3D room loads, the press shows a paper preview. You can change notes,
+save or reopen an edition, or choose **Use text studio** to keep working without
+the room. If 3D fails, the same controls and selection stay in place. **Reload to
+try 3D** starts a fresh visit, so save any chord you want to keep first.
+Escape closes the press. While the room is pending, it returns to the opening
+choices. Escape also cancels a pending **Enter the Studio** request.
+
 In the Hall, face the five chimes on the walnut wall or choose **Play the Chord Press** from the Index. Each room contributes a note and a different ink. Switch notes in or out to watch the brass pen trace the new figure. **Pull a print** plays the selection again. **Save print (PNG)** gives you the same design at 1600 × 2000 pixels, with the notes and edition printed in the margins.
 
 Every print is also an edition, in three files that come from the same chord:
@@ -658,6 +669,7 @@ node scripts/studioBrowserChecks.js http://localhost:3000 --no-webgl
 node scripts/studioBrowserChecks.js http://localhost:3000 --reduced-motion
 node scripts/studioBrowserChecks.js http://localhost:3000 --mobile
 node scripts/studioEntryChecks.js http://localhost:3000
+node scripts/studioPressEntryChecks.js --live
 node scripts/studioHallChecks.js http://localhost:3000
 node scripts/studioSculptureChecks.js http://localhost:3000
 node scripts/studioLightingChecks.js http://localhost:3000

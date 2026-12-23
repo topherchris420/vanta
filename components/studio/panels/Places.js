@@ -123,6 +123,7 @@ export function CodaPanel({ content, practice, state, actions }) {
   const voices = [...practice.channels].sort((a, b) => a.frequency - b.frequency);
   return (
     <div>
+      {state.roomStatus}
       <p className={styles.panelLede}>
         Each room lends a note and a color of ink. Choose which ones the pen will draw.
       </p>
@@ -135,7 +136,7 @@ export function CodaPanel({ content, practice, state, actions }) {
           </button>;
         })}
       </div>
-      {state.fallback && <PaperPreview channels={practice.channels} ids={state.printIds} />}
+      {state.showPaper && <PaperPreview channels={practice.channels} ids={state.printIds} />}
       <div className={styles.buttonRow}>
         <button type="button" onClick={actions.pullPrint}>Pull a print</button>
       </div>
