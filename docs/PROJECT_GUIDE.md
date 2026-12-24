@@ -50,6 +50,8 @@ The page ends on a **coda**. G3, C4, E4, G4 and C5 are one chord, C major, so th
 
 The page is laid out on the chord it plays. The five notes stand at 3 : 4 : 5 : 6 : 8, and those numbers set the length of every string, title and picture, the width of the letters, and the figure each note draws in the sand behind the page. Strike a chime to see one.
 
+The five chimes hang on real pendulums. In a browser with WebGPU, Vanta draws them itself: glass, gilt and lamplight worked out from physics, with every bounce of light found live. Strike one, or take hold of it and let go. **Stand among them** steps through the page into the room where they hang. The [design notes](superpowers/specs/2026-12-24-real-bells-design.md) say how it works and what has not been measured yet.
+
 When all five sound, the sand leaves its waves and opens an eye: 521 scales, each a golden angle on from the last, as on the pine cone the pineal gland is named for. Light comes down into the pupil.
 
 At the door to the research atlas stands the Event Horizon Archive, a Three.js black hole holding the practice on one surface. Cross it to go in.
@@ -124,7 +126,7 @@ npm test
 npm run build
 ```
 
-The Node test suite covers the practice model (every claim has a receipt, statuses are factual, threads span channels, artifacts exist and stay light), catalog provenance, search, graph extraction, URL round trips, reading-list persistence, audio voicing and render policies, and rendered HTTP contracts for home, research, and 404. `scripts/browserChecks.js` drives a real browser through sound, tuning, and keyboard checks; see [the workbench notes](research-workbench.md). `scripts/studioBrowserChecks.js` does the same for `/studio`, including its no-WebGL, reduced-motion, and phone paths; see [the studio notes](studio.md).
+The Node test suite covers the practice model (every claim has a receipt, statuses are factual, threads span channels, artifacts exist and stay light), catalog provenance, search, graph extraction, URL round trips, reading-list persistence, audio voicing and render policies, and rendered HTTP contracts for home, research, and 404. `scripts/browserChecks.js` drives a real browser through sound, tuning, and keyboard checks; see [the workbench notes](research-workbench.md). `scripts/studioBrowserChecks.js` does the same for `/studio`, including its no-WebGL, reduced-motion, and phone paths; see [the studio notes](studio.md). `scripts/bellsBrowserChecks.js` checks the home page's chimes, starting with whether their light adds up.
 
 ## Code map
 
@@ -134,6 +136,7 @@ The Node test suite covers the practice model (every claim has a receipt, status
 | Practice integrity rules | `lib/practice.js` |
 | Home page | `pages/index.js`, `lib/chordGeometry.js` |
 | Plate of sand | `components/Plate.js`, `lib/plate/` |
+| Hanging chimes | `components/ChimeStage.js`, `lib/bells/` |
 | Channel, artifact, intervals | `components/ProjectChannel.js`, `components/ChannelArtifact.js`, `components/Intervals.js` |
 | Signal state, rail, console, chord voicing | `lib/signalExperience.js` |
 | Audio lifecycle | `hooks/useSignalAudio.js` |
