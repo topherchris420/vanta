@@ -296,10 +296,31 @@
 .heroLead { margin: 1.3rem 0 1.4rem; font-size: clamp(1.15rem, 1.65vw, 1.5rem); line-height: 1.35; }
 
 /* The chimes hang from the top of the page over the whole width of it. */
-.instrument { display: contents; }
-.chimes {
+.instrument {
   --drop: min(23svh, 13.5rem);
   --lantern: min(8.4vw, 15.5svh, 8.75rem);
+  display: contents;
+}
+/* The bells are drawn on this, seen through the page as if it were a window
+   (lib/bells/view.js). It reaches far enough below the longest for its light. */
+.bells {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(1.5rem + var(--drop) + var(--lantern) * 2.55);
+  opacity: 0;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent 3.2rem, #000 6rem, #000 76%, transparent);
+  transition: opacity 700ms ease;
+}
+.instrument[data-live] .bells { opacity: 1; }
+.instrument[data-live] .pendant { opacity: 0; }
+:global(html[data-room="open"]) { overflow: hidden; }
+:global(html[data-room="open"]) .main { z-index: 60; }
+:global(html[data-room="open"]) .bells { position: fixed; z-index: 70; height: 100%; mask-image: none; }
+.chimes {
   position: absolute;
   z-index: 1;
   top: 0;
@@ -323,20 +344,12 @@
   text-align: center;
   text-decoration: none;
   cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .chime:focus-visible { outline-offset: -4px; }
-.pendant { position: relative; z-index: 0; display: block; transform-origin: 50% 0; }
-/* A longer pendulum swings slower, by the square root of its length. */
-.pendant[data-struck] { animation: swing calc(2.9s * (0.55 + 0.45 * var(--length))) cubic-bezier(0.36, 0, 0.64, 1); }
-@keyframes swing {
-  0%, 100% { transform: none; }
-  9% { transform: rotate(3.4deg); }
-  26% { transform: rotate(-2.6deg); }
-  43% { transform: rotate(1.8deg); }
-  60% { transform: rotate(-1.1deg); }
-  77% { transform: rotate(0.6deg); }
-  90% { transform: rotate(-0.2deg); }
-}
+.pendant { position: relative; z-index: 0; display: block; transform-origin: 50% 0; transition: opacity 700ms ease; }
 .thread {
   display: block;
   width: 1px;
@@ -350,6 +363,7 @@
   width: calc(var(--span) * var(--lantern));
   margin-inline: auto;
   background: center / 100% 100% no-repeat;
+  transform-origin: 50% 0;
   transition: filter 420ms ease, opacity 420ms ease;
 }
 /* Its light on the air. A gradient, because a blur this wide is slow to paint. */
@@ -404,6 +418,76 @@
   cursor: pointer;
 }
 .chimeActions :is(a, button):hover { text-decoration-color: currentColor; }
+
+/* Standing among them: the canvas fills the window and this lies over it. */
+.bellRoom {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.bellRoom:active { cursor: grabbing; }
+.bellRoom::backdrop { background: none; }
+.bellRoom[open] > * { animation: arrive 900ms ease 1.2s both; }
+@keyframes arrive { from { opacity: 0; } }
+.bellRoom button {
+  min-height: 2.75rem;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  font-size: 1rem;
+  font-weight: 500;
+  text-shadow: 0 0 4px #000, 0 0 10px #000;
+  cursor: pointer;
+}
+.bellRoom .roomLeave {
+  position: absolute;
+  top: max(0.75rem, env(safe-area-inset-top));
+  left: var(--edge);
+  padding: 0 1.15rem;
+  background: var(--paper);
+  color: #000;
+  font-weight: 600;
+  text-shadow: none;
+}
+.roomHint {
+  position: absolute;
+  top: max(0.75rem, env(safe-area-inset-top));
+  right: var(--edge);
+  max-width: 24rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  text-align: right;
+  text-shadow: 0 0 4px #000, 0 0 10px #000;
+  text-wrap: balance;
+  pointer-events: none;
+}
+.roomBells {
+  position: absolute;
+  right: 0;
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 1.6rem;
+}
+.roomBells button { padding: 0; }
+.roomBells button span { color: var(--enamel); }
+.roomBells button[aria-pressed="true"] { color: var(--enamel); text-decoration: underline; text-underline-offset: 0.35em; }
+.roomBells button:disabled { opacity: 0.5; cursor: default; }
 
 /* Studio ---------------------------------------------------------------- */
 
@@ -774,7 +858,10 @@
   .hero { min-height: max(100svh - 3.6rem, 43.5rem); padding-bottom: 1rem; }
   .heroPlate { top: 10.25rem; width: 124vw; height: 13.5rem; }
   .hero::before { inset: 17rem 0 0; background: linear-gradient(transparent, rgba(0, 0, 0, 0.72) 22%, #000 62%); }
-  .chimes { --drop: 5.5rem; --lantern: min(16vw, 4.4rem); right: 0.4rem; left: 0.4rem; }
+  .instrument { --drop: 5.5rem; --lantern: min(16vw, 4.4rem); }
+  .chimes { right: 0.4rem; left: 0.4rem; }
+  .roomHint { max-width: 13rem; font-size: 0.8125rem; }
+  .roomBells { gap: 0 1.1rem; padding-inline: 1rem; }
   .chime { padding-inline: 0; }
   .chimeName { flex-direction: column; gap: 0.1rem; align-items: center; margin-top: 0.4rem; font-size: 0.75rem; }
   .heroName { margin-bottom: 0.4rem; font-size: 0.9375rem; }
@@ -838,5 +925,8 @@
   .railString, .railTop { forced-color-adjust: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .unison { animation: none; }
+  .unison,
+  .bellRoom[open] > * { animation: none; }
+  .bells,
+  .pendant { transition: none; }
 }

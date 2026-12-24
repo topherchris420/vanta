@@ -42,7 +42,7 @@ Rules:
 
 The page runs in this order:
 
-1. Hero: "captain of my soul" (the name stands in the header), "Five notes. One chord.", a plain line saying what he makes, two explicit paths (Visit the 3D studio, Browse the work), plus Browse with sound. The five playable chimes hang over the whole width, above the plate of sand they draw in. Striking one shows its figure and offers its works.
+1. Hero: "captain of my soul" (the name stands in the header), "Five notes. One chord.", a plain line saying what he makes, two explicit paths (Visit the 3D studio, Browse the work), plus Browse with sound. The five playable chimes hang over the whole width, above the plate of sand they draw in. Striking one shows its figure and offers its works. Where the browser can draw them, "Stand among them" opens the room they hang in.
 2. A six-stop rail: the hero plus five channels.
    Below it the studio stands across the full width of the page: two stills of the hall, by day and after dark, and one slider that draws the evening across them. Both stills come from the studio's High graphics tier, taken from the same place. Scrolling past brings the evening on; taking hold of the slider stops that and hands the hour to the visitor. The homepage never loads the 3D scene. After it comes the question the practice keeps asking, the Now line, and where the work lives (Vers3Dynamics, R.A.I.N. Observatory, source).
 3. The work index links each channel and each piece separately. Explore (Ctrl or Command + K) searches the portfolio, the experiment shelf and public companion pieces in the browser. Work and Experiments narrow the list without losing the query. Companions appear with experiments. Arrow keys move through results, Enter follows the selected link or first result and Escape closes the dialog. The index and shelf work without scripts.
@@ -100,7 +100,9 @@ The home page is laid out on the chord it plays. `lib/chordGeometry.js` works ev
 
 The studio, the atlas and the experiments keep the site tokens in `styles/globals.css`: ink `#050806`, surface `#0a110e`, paper `#f2fbf7`, muted `#9dafaa`, signal mint `#89f2c2`, calibration amber `#e7b85e`, with Syne for display and Space Grotesk for text.
 
-The brass and opaline chimes take their proportions from the Higgsfield atelier lamp study, and hang on threads as long as their strings. Arrow keys move focus. Enter or Space strikes the focused note. Sound is optional. With sound enabled, Play the chord rolls all five notes from low to high. With scripts off, the same five shapes link to their channels.
+The gilt and opal chimes take their proportions from the Higgsfield atelier lamp study, and hang on cords as long as their strings. With WebGPU they are real objects (`lib/bells`): turned and blown shapes on pendulums, lit by their own lamps, a dusk window and each other, with every bounce worked out live. The screen is a window on them, so each hangs exactly over its label and leaning looks round it. On an HDR screen a struck bell burns brighter than white. Everywhere else the five stills in `public/chimes`, drawn by the same engine, swing by the same physics. The [design notes](docs/superpowers/specs/2026-12-24-real-bells-design.md) explain it.
+
+Arrow keys move focus. Enter or Space strikes the focused note. Sound is optional. With sound enabled, Play the chord rolls all five notes from low to high. With scripts off, the same five shapes link to their channels.
 
 The Event Horizon Archive stands beside the gateway to the atlas. Its caption counts what it holds (works on the page and sources in the atlas). Layers:
 
@@ -129,10 +131,11 @@ No testimonials, press quotes, endorsements, or performance claims are evidenced
 - Mouse previews also work with keyboard focus; thread tuning is a native `aria-pressed` button.
 - Arrow, Home, and End keys tune between rail stops; every other key stays with the browser.
 - Section and work anchors clear the fixed nav and rail through `scroll-margin-top`.
-- Reduced motion stops continuous animation.
+- Reduced motion stops continuous animation. The chimes hang still, and a strike changes only their light.
+- The room among the chimes is a modal dialog: Escape or Step back leaves it, focus returns to the button that opened it, and every note in it is a real button.
 - `prefers-contrast: more` drops decorative dims, outline-only headings, and muted metadata.
 - No horizontal document overflow at 320 px; no clipped headline or control.
-- Decorative layers (the plate, the glow around a chime) never intercept pointer events.
+- Decorative layers (the plate, the drawn chimes, the glow around a chime) never intercept pointer events.
 - On phones the header holds Explore and sound. The name links back to the top.
 - The 404 page offers one recovery destination, `/`.
 
