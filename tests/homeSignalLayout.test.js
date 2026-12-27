@@ -144,6 +144,29 @@ test(
     assert.match(studioWindow, /<input[^>]*type="range"[^>]*aria-label="[^"]+"/);
     assert.match(studioWindow, /<a[^>]*href="\/studio"/);
     assert.match(studioWindow, /<a[^>]*href="\/studio\?tier=ultra"/);
+    // The README can link straight to the film even without hydration.
+    const film = html.match(/<section id="the-last-light"[\s\S]*?<\/section>/)?.[0] ?? "";
+    assert.ok(film.includes("The Last Light"));
+    assert.ok(film.includes("Come for the art. Stay for the light."));
+    const player = film.match(/<video[^>]*>/)?.[0] ?? "";
+    assert.match(player, /controls/);
+    assert.match(player, /playsinline/i);
+    assert.match(player, /preload="none"/);
+    assert.doesNotMatch(player, /autoplay/i);
+    assert.ok(player.includes('src="/films/the-last-light.mp4"'));
+    assert.ok(player.includes('poster="/films/the-last-light.webp"'));
+    assert.match(film, /<track[^>]*kind="captions"[^>]*src="\/films\/the-last-light.vtt"/);
+    assert.match(film, /<a[^>]*href="\/films\/the-last-light.mp4"/);
+    assert.match(film, /<a[^>]*href="\/studio"/);
+    for (const extension of ["webp", "vtt", "mp4"]) {
+      const asset = await fetch(`http://${HOST}:${port}/films/the-last-light.${extension}`, {
+        method: "HEAD",
+      });
+      assert.equal(asset.status, 200, `the film's ${extension} file is available`);
+    }
+    const readme = require("node:fs").readFileSync(path.join(ROOT, "README.md"), "utf8");
+    assert.ok(readme.includes("https://mitpress.vercel.app/#the-last-light"));
+    assert.ok(readme.includes("Come for the art. Stay for the light."));
     // A stranger learns what Christopher makes before any metaphor.
     const hero = html.match(/<section[^>]*id="top"[\s\S]*?<\/section>/)?.[0] ?? "";
     assert.match(hero, /I make strange things/);

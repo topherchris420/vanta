@@ -8,6 +8,16 @@ Vanta is Christopher Woodyard’s interactive portfolio. Writing, instruments, s
 
 [Portfolio](https://mitpress.vercel.app/) · [Research atlas](https://mitpress.vercel.app/research)
 
+## The Last Light
+
+*Come for the art. Stay for the light.*
+
+[![Watch The Last Light. The sun and moon hang over the lake as the studio windows turn blue.](public/films/the-last-light.webp)](https://mitpress.vercel.app/#the-last-light)
+
+Follow Chrisw past the desk, through the Gallery and up to the lake windows as afternoon turns to night.
+
+[**Watch The Last Light**](https://mitpress.vercel.app/#the-last-light) · [Step inside Vanta.](https://mitpress.vercel.app/studio) · [Open the MP4 from GitHub](public/films/the-last-light.mp4?raw=true)
+
 ## A picture that keeps a sound
 
 [![Watch A Picture That Keeps a Sound: a Vanta chord print hangs beside the title Save the Print.](public/films/a-picture-that-keeps-a-sound.webp)](https://mitpress.vercel.app/films/a-picture-that-keeps-a-sound.mp4)

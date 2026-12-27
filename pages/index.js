@@ -141,6 +141,24 @@ export default function Home() {
   const [heldThreadId, setHeldThreadId] = useState(null);
   const [struckId, setStruckId] = useState(null);
   const [recordingPlaying, setRecordingPlaying] = useState(false);
+  const activeRecording = useRef(null);
+
+  // Pause the other player and keep the chimes quiet even if its pause
+  // event arrives after the new soundtrack has started.
+  function onMediaPlay({ target }) {
+    if (target.paused) return;
+    const previous = activeRecording.current;
+    activeRecording.current = target;
+    if (previous && previous !== target) previous.pause();
+    setRecordingPlaying(true);
+  }
+
+  function onMediaStop({ target }) {
+    if (activeRecording.current !== target) return;
+    activeRecording.current = null;
+    setRecordingPlaying(false);
+  }
+
   const effectiveChannelId = resolvePreviewChannel({
     scrollChannel: scrollChannelId,
     previewChannel: previewChannelId,
@@ -237,8 +255,7 @@ export default function Home() {
   }, [heldThreadId]);
 
   useEffect(() => {
-    // A recording is the one sound on the page that is not a tone; while it
-    // plays, the instrument stays quiet.
+    // Leave the soundtrack or song alone while it plays.
     if (recordingPlaying) {
       stopFrequency();
       return undefined;
@@ -348,7 +365,11 @@ export default function Home() {
       </Navbar>
       <Plate ids={channelIds} harmonics={harmonics} sounding={sounding} />
 
-      <main id="main-content" tabIndex={-1} className={styles.main}>
+      <main
+        id="main-content" tabIndex={-1} className={styles.main}
+        onPlayCapture={onMediaPlay} onPauseCapture={onMediaStop}
+        onEndedCapture={onMediaStop} onErrorCapture={onMediaStop}
+      >
         <section
           id="top"
           className={styles.hero}
@@ -427,6 +448,30 @@ export default function Home() {
 
         <StudioWindow />
 
+        <section id="the-last-light" className={styles.studioFilm} aria-labelledby="film-title">
+          <div>
+            <p className={styles.filmLabel}>Studio film · 0:26</p>
+            <h2 id="film-title">The Last Light</h2>
+            <p>Come for the art. Stay for the light.</p>
+            <div className={styles.actions}>
+              <a className={styles.quiet} href="/studio">Step inside Vanta.</a>
+              <a className={styles.quiet} href="/films/the-last-light.mp4">Open MP4</a>
+            </div>
+          </div>
+          <video
+            controls playsInline preload="none" width="1280" height="544"
+            src="/films/the-last-light.mp4" poster="/films/the-last-light.webp"
+            aria-labelledby="film-title" aria-describedby="film-description"
+          >
+            <track kind="captions" srcLang="en" label="English" src="/films/the-last-light.vtt" />
+          </video>
+          <p id="film-description" className={styles.visuallyHidden}>
+            A chime rings. Chrisw walks past his desk as sunlight glides across the oak floor.
+            We pass a copper sculpture and see tire tracks on the terrace. The lake turns blue
+            under the moon. Inside, the Archive glows above the darkened Hall.
+          </p>
+        </section>
+
         <section id="practice" className={styles.practice} aria-label="About Christopher Woodyard">
           <div>
             <p className={styles.practiceAsk}>The medium changes. The question usually doesn&rsquo;t:</p>
@@ -482,7 +527,6 @@ export default function Home() {
               threadsForWork={threadsForWorkId}
               onPreview={setPreviewChannelId}
               onPreviewEnd={endChannelPreview}
-              onPlaybackChange={setRecordingPlaying}
             />
           ))}
         </section>
