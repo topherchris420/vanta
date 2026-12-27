@@ -32,6 +32,19 @@ note’s colour onto the desk. [How the lighting works](#light-transport)
 
 ![Chrisw in front of the Archive with five wave traces to the left and a rosette to the right.](screenshots/studio/after-dark-archive.webp)
 
+## Light on the terrace
+
+Choose **Map → Window seat** for the lake. Stand up and look down through
+the glass to see a pair of tire tracks in the grit. The tread has pressed
+the grains down and pushed a small ridge up along each edge. Walk back
+toward the desk and turn to face the glass. On desktop **High**, the
+window frames and furniture move in the reflection on the oak.
+
+![Two lines of tread cross the terrace grit in the afternoon light.](screenshots/studio/north-terrace.webp)
+
+Use **Help → Graphics** to change quality. The studio keeps the image
+sharp when you stand still, take a photograph or use reduced motion.
+
 ## The Gallery
 
 Walk through the east doorway or choose **Map → The Gallery**. Choose a sculpture,
@@ -138,7 +151,8 @@ studio does with each part.
 | Walls, windows, sky, lake and light shafts | `lib/studio/scene/architecture.js`, `lib/studio/scene/lakeside.js` |
 | Triangle tracing and light transport bake | `scripts/studioTracer.cjs`, `scripts/bakeStudioTransport.cjs` |
 | Probe grid and live relighting | `lib/studio/transport.js`, `lib/studio/scene/daylightVolume.js` |
-| Lightmaps and reflections | `lib/studio/scene/surfaceLight.js`, `lib/studio/scene/roomProbes.js` |
+| Lightmaps and reflections | `lib/studio/scene/surfaceLight.js`, `lib/studio/scene/roomProbes.js`, `lib/studio/scene/planar.js` |
+| Terrace and light scattering | `lib/studio/scene/terrace.js`, `lib/studio/scene/subsurface.js` |
 | HDR camera and lens | `lib/studio/exposure.js`, `lib/studio/scene/post.js`, `lib/studio/scene/lensScatter.js` |
 | What is in each room | `lib/studio/scene/rooms.js` |
 | Turned, bevelled and upholstered furniture | `lib/studio/scene/furniture.js` |
@@ -295,7 +309,19 @@ The studio is a creative loft in the last hour of afternoon light.
   detail at a fixed scale in metres. Separate roughness maps control the finish on wood.
   The walnut grain follows long rails and vertical stiles. Woven seats and the pleated
   linen at the window have a fine normal map and a soft grazing highlight.
+- **Tire impressions.** A seeded grain field and staggered tread generate colour,
+  normal, roughness and ambient occlusion maps for the north terrace. The
+  normals follow a height field with up to 8 mm of compression. This is a
+  surface effect. The terrace geometry and walking boundaries stay fixed.
+- **Subsurface scattering.** WebGL approximates transmission through thin
+  leaves and lets red diffuse farther around the shadow edge on skin.
+  Each light contributes after shadowing. Eye sockets, curls and surface
+  highlights keep their detail. Ultra uses its own screen-space diffusion
+  on the shared head and hand material, which also includes the curls.
 - **Windows.** The afternoon sun sits 8.44° above the horizon.
+  A local 128 × 32 half-float HDR image provides the clear sky from the
+  horizon to the zenith. It uses the same atmosphere as Ultra. The 4K strip
+  adds cloud and terrain detail and stands in if the HDR image fails to load.
   The shader adds a bright 0.53° solar disc in the direction that sets the
   shadows. Below the horizon the view ray meets a lake plane. Three scales of
   ripples steer the reflection, and a Fresnel term makes the water more
@@ -309,8 +335,9 @@ The studio is a creative loft in the last hour of afternoon light.
   the Library table; a drum lamp in the Recording Studio; warm LED strips under shelves
   and along the walnut slat walls. Lamps near pale walls sit inside their shades, toward
   the room, so they don't burn hot spots into the plaster.
-- **Reflections and wall displays.** The oak shader intersects a reflected ray
-  with the north windows and softens the highlight with the board roughness.
+- **Reflections and wall displays.** The oak normal and roughness maps break
+  up the reflected light. On lower tiers the highlight comes from projecting
+  the north windows onto the boards.
   The two screens in `resonance.js` read the same ordered pitches and active
   channels as the mobile. Each screen uses one plane and a fragment shader.
 - **Materials.** The oak floor carries a satin varnish and the walnut a lacquer, so the
@@ -404,6 +431,16 @@ box so a window highlight moves across the floor as you walk. Views blend
 across doorways. The browser loads one atlas and can start walking without
 rendering fourteen sets of cube faces.
 
+On desktop High, a camera mirrored across the oak also captures the solid
+room batches, sky and visible figure in a 256 × 160 HDR texture. The floor
+clips the reflected view. Projecting from the saved camera keeps the image
+anchored between updates. A stationary view samples the room four times
+per second at most during continuous rendering. Turns and walking usually
+refresh it up to 12 times per second, with immediate updates for large
+movements, photographs and on-demand frames. The portrait skips this pass.
+The mobile, Balanced and Light paths keep the cheaper window projection.
+Ultra uses its own ray-traced reflections.
+
 ### HDR camera
 
 On Balanced and High, the scene renders into a linear RGBA16F target. A
@@ -427,6 +464,14 @@ shoulder compresses peaks above 0.36 toward display white. After sRGB
 conversion, a small dither limits banding. The canvas uses standard display
 range. Light uses Khronos PBR Neutral at a fixed exposure. If floating-point
 render targets are unavailable, the renderer also uses this direct path.
+
+The WebGL HDR camera grades shadows slightly cooler and highlights warmer,
+with the tint fading near black, white and saturated colours. High also
+reprojects the existing occlusion depth to measure camera motion while
+walking and gliding. Its 1/120-second shutter spans at most eight pixels,
+rejects samples across depth edges and closes on cuts or slow frames.
+Independent object motion has no blur. Reduced motion, the hand camera,
+the portrait and photographs all bypass this effect.
 
 Earlier comparisons show the [first lighting bake](screenshots/studio/baked-gi.jpg)
 and the [first metered camera](screenshots/studio/hdr-gi.jpg).
@@ -624,8 +669,8 @@ Their backgrounds were removed and the images resized for the studio.
 | Tier | Pixel ratio | Shadows | Post-processing | Bounced light | Accent lights | Plate grains | Frame cap |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Ultra (WebGPU) | ≤ 1.5 | sun 4096 × 2048, soft; lamps traced | TAA, metered exposure and white balance, local tone, bloom, haze | live probes and one traced path per half-resolution pixel; path traced when still | every lamp | 9,000 | none |
-| High | ≤ 1.5, 2× MSAA | sun 2048 and key light 1024, soft | GTAO, metering and lens scatter | up to 3 bounces | yes | 9,000 | none |
-| Balanced | ≤ 1.5 | sun 1024, soft | metering, lens scatter and FXAA | up to 3 bounces | yes | 5,000 | none |
+| High | ≤ 1.5, 2× MSAA | sun 2048 and key light 1024, soft | GTAO, metering, lens scatter, grade and camera blur | up to 3 bounces | yes | 9,000 | none |
+| Balanced | ≤ 1.5 | sun 1024, soft | metering, lens scatter, grade and FXAA | up to 3 bounces | yes | 5,000 | none |
 | Light | 1 | cached sun 1024 | none | up to 3 bounces | gallery track and record shelf | 2,200 | 30 fps |
 
 - Phones start on Light. On desktop, reduced motion, at most 4 GB of memory or at most 4 cores selects Balanced.
@@ -673,6 +718,7 @@ node scripts/studioPressEntryChecks.js --live
 node scripts/studioHallChecks.js http://localhost:3000
 node scripts/studioSculptureChecks.js http://localhost:3000
 node scripts/studioLightingChecks.js http://localhost:3000
+node scripts/studioSurfaceChecks.js http://localhost:3000
 node scripts/studioExposureChecks.js
 node scripts/studioUltraChecks.js http://localhost:3000 ultra.png
 ```
@@ -731,6 +777,8 @@ node scripts/bakeStudioContact.cjs http://localhost:3000
 ### Rebuilding the lighting
 
 The lighting assets are checked in. A normal site build needs no baker.
+Run `node scripts/bakeStudioSky.cjs` to regenerate the WebGL sky from the
+atmosphere model and the studio’s sun direction.
 To regenerate the transport, shadow and reflection assets, start a current
 build or development server. Use Node with `playwright-core`, Chromium,
 `sharp` and the repository dependencies installed. Set `CHROMIUM_PATH` if
@@ -780,7 +828,7 @@ The renderer loads `transport.bin` and the current bake runs without Godot.
   opposite sides of a wall can share a sample on the coarse grid.
 - Local shadow maps average visibility within each light group at reference
   intensities. Turning a lamp up can reveal approximations where lights
-  overlap. Reflections interpolate between the two captured lighting states
+  overlap. The room probes interpolate between the two captured lighting states
   and omit the walking avatar and individual changes to lamp power.
 - On Ultra only the fixed geometry (the static batches) and Chrisw's capsules are traced.
   Anything that moves, and the reading lamp's shade, casts no traced shadow or bounce and
