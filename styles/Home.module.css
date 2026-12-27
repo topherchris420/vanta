@@ -528,6 +528,27 @@
   }
 }
 
+.studioFilm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr);
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  padding-top: var(--between);
+  background: var(--ground);
+  scroll-margin-top: 2rem;
+}
+.studioFilm h2 {
+  margin: 0.65rem 0 1rem;
+  font-size: clamp(2.1rem, 4.1vw, 4.75rem);
+  line-height: 1;
+  letter-spacing: -0.025em;
+  font-stretch: 82%;
+}
+.studioFilm p { margin: 0; }
+.filmLabel { color: var(--muted-bright); font-size: 0.9rem; }
+.studioFilm .actions { margin-top: 0.8rem; }
+.studioFilm video { display: block; width: 100%; height: auto; aspect-ratio: 40 / 17; }
+
 /* Practice -------------------------------------------------------------- */
 
 .practice {
@@ -818,6 +839,7 @@
   .navLinks { display: none; }
   .hero,
   .studioWindowCopy,
+  .studioFilm,
   .practice,
   .sectionHead,
   .gateway { grid-template-columns: minmax(0, 1fr); }

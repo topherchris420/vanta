@@ -5,15 +5,11 @@ import styles from "../styles/Home.module.css";
 // language for writing, signals for instruments, a frame for worlds, paint
 // and pattern for art, and a recording for music.
 
-function Recording({ artifact, onPlaybackChange }) {
+function Recording({ artifact }) {
   const audioRef = useRef(null);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    onPlaybackChange?.(playing);
-  }, [playing, onPlaybackChange]);
 
   useEffect(
     () => () => {
@@ -126,7 +122,7 @@ function Figure({ panel, href }) {
   );
 }
 
-export default function ChannelArtifact({ channel, onPlaybackChange }) {
+export default function ChannelArtifact({ channel }) {
   const { artifact } = channel;
 
   return (
@@ -145,7 +141,7 @@ export default function ChannelArtifact({ channel, onPlaybackChange }) {
       {artifact.kind === "gallery" &&
         artifact.panels.map((panel) => <Figure key={panel.src} panel={panel} href={panel.href} />)}
       {artifact.kind === "recording" && (
-        <Recording artifact={artifact} onPlaybackChange={onPlaybackChange} />
+        <Recording artifact={artifact} />
       )}
     </div>
   );

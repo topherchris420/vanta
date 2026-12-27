@@ -119,12 +119,11 @@ export default function ProjectChannel({
   threadsForWork,
   onPreview,
   onPreviewEnd,
-  onPlaybackChange,
 }) {
   const view = createProjectChannelView(project, index, active);
   const string = geometry.byId[project.id];
   const color = enamels[project.id].ink;
-  const artifact = <ChannelArtifact channel={project} onPlaybackChange={onPlaybackChange} />;
+  const artifact = <ChannelArtifact channel={project} />;
   const beside = PICTURES_ONE_WORK.has(project.artifact.kind);
   const title = chordGeometry.measureInk(project.title, string.width);
 
