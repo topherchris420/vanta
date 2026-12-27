@@ -35,3 +35,22 @@ test("the seat sees both lights through the open part of the north pane", () => 
     assert.ok(dir.angleTo(forward) < 16 * Math.PI / 180, "inside the narrow view");
   }
 });
+
+test("the local HDR sky preserves linear highlights on the studio sun bearing", () => {
+  const { readFileSync } = require("node:fs");
+  const { DataUtils } = require("three");
+  const { SKY_MAP: { width, height, file } } = require("../lib/studio/daylight");
+  const { bakeSky } = require("../scripts/bakeStudioSky.cjs");
+  const data = readFileSync(path.join(__dirname, "../public/materials/studio", file));
+  assert.equal(data.length, width * height * 8);
+  assert.deepEqual(data, bakeSky());
+  const rgb = (x, y) => [0, 1, 2].map(c =>
+    DataUtils.fromHalfFloat(data.readUInt16LE((y * width + x) * 8 + c * 2)));
+  const sun = lights[0];
+  const x = Math.floor(width * (1 + (Math.atan2(sun.z, sun.x) + panoramaYaw) / (2 * Math.PI))) % width;
+  const y = Math.floor(height * Math.asin(sun.y) * 2 / Math.PI);
+  const warm = rgb(x, y);
+  const blue = rgb(x, height - 1);
+  assert.ok(warm[0] > 1 && warm[0] > 3 * rgb((x + width / 2) % width, y)[0]);
+  assert.ok(blue[0] > 0 && blue[0] < blue[2] && blue[2] < 1);
+});
