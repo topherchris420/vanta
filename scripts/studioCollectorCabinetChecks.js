@@ -57,12 +57,22 @@ if (!["localhost", "127.0.0.1"].includes(base.hostname)) throw new Error("Use a 
         assert.equal(await panel.getByRole("heading", { name: collection.caption }).count(), 1);
         if (!fallback) await page.waitForFunction(() => window.__vantaStudio?.mode === "focus", null, { timeout: 120000 });
         if (process.env.SCREENSHOT_DIR) await page.screenshot({ path: `${process.env.SCREENSHOT_DIR}/cabinet-${fallback ? "mobile-text" : "desktop"}.png` });
+        const catalogue = panel.getByRole("region", { name: "Collection catalogue" });
+        assert.equal(await catalogue.getByRole("listitem").count(), 11);
+        assert.ok(await catalogue.getByText("$5,184.10", { exact: true }).isVisible());
+        assert.equal(await catalogue.locator("img").count(), 0);
+        const curator = catalogue.getByRole("link", { name: /Read the museum’s story/ });
+        assert.equal(await curator.getAttribute("href"), "https://www.vangoghmuseum.nl/en/about/collaborate/van-gogh-museum-brand-licenses/a-z/pokemon-x-van-gogh-museum");
+        assert.equal(await curator.getAttribute("target"), "_blank");
+        assert.equal(await curator.getAttribute("rel"), "noopener noreferrer");
+        await catalogue.getByRole("heading", { name: "Electrode", exact: true }).scrollIntoViewIfNeeded();
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        assert.equal(await catalogue.locator("img, iframe").count(), 0);
         // Do not navigate the external collection in a synthetic test.
         await page.keyboard.press("Escape");
         await panel.waitFor({ state: "detached" });
         assert.deepEqual(errors, []); assert.deepEqual(unexpected, []);
-        console.log(`Collector cabinet passed: ${fallback ? "mobile text fallback" : "3D desktop focus"}, direct link attributes, no network, Escape.`);
+        console.log(`Collector cabinet passed: ${fallback ? "mobile text fallback" : "3D desktop focus"}, direct link, 11 cards, museum link, no external network, Escape.`);
       } finally { await context.close(); }
     }
   } finally { await browser.close(); }

@@ -26,7 +26,7 @@ test("the Library's personal exhibit uses one real collection link and is reacha
   assert.ok(nav.hasLineOfSight(...o.stand, o.anchor[0], o.anchor[2], content.layout.colliders));
 });
 
-test("the exhibit is symbolic, no wallet or third-party requests, explicit external link", () => {
+test("the symbolic cabinet has no wallet or background network logic, explicit external link", () => {
   const data = read("lib/studio/collectorCabinet.js");
   const scene = read("lib/studio/scene/rooms.js");
   const panel = read("components/studio/panels/ObjectPanel.js");
