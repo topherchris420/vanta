@@ -615,7 +615,12 @@ An earlier comparison shows [High beside the first version of Ultra](screenshots
   Ultra you can also open the aperture (f/8 to f/1.4) and click what should be sharp. The
   long exposure samples the whole lens, so the blur is optical, not a filter. A line
   shows how far the picture has developed. **Save photograph** downloads a PNG. **Escape**
-  puts the camera away.
+  puts the camera away. Expand **Camera study** and opt into **Include settings in the PNG**
+  to embed a small, versioned record of lens, aperture, focus and exposure compensation.
+  **Read camera study** reads a local PNG and previews those settings; **Apply settings**
+  is an explicit action. An open aperture requires Ultra. The default photograph is unchanged.
+  The record does not restore viewpoint, scene state, lighting or an exact render; image editors
+  may remove it. It is editable metadata, not proof of the image's provenance.
 - **Help's lighting controls.** **Diffuse lighting** (and **G**) works on Ultra as on
   the other tiers. **Direct only** leaves the probes' diffuse light out of the picture
   and keeps the reflections. The probes go on tracing, so switching back is immediate.

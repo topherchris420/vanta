@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "../../styles/Studio.module.css";
 import lens from "../../lib/studio/lens";
+import cameraStudy from "../../lib/studio/cameraStudy";
 
 const { FOCAL_LENGTHS, F_STOPS, distanceFromRing, distanceLabel, ringFromDistance, stopLabel } = lens;
 
@@ -12,6 +13,11 @@ export default function HandCamera({ apiRef, ultra, focusRef, onSaved, onClose }
   const [camera, setCamera] = useState(() => apiRef.current.setHandCamera({}));
   const [ev, setEv] = useState(() => apiRef.current.getLighting().compensation);
   const [taking, setTaking] = useState(false);
+  const [includeStudy, setIncludeStudy] = useState(false);
+  const [reading, setReading] = useState(false);
+  const [pending, setPending] = useState(null);
+  const [studyStatus, setStudyStatus] = useState("");
+  const fileRef = useRef(null);
   const progressRef = useRef(null);
   const countRef = useRef(null);
   const closeRef = useRef(null);
@@ -50,7 +56,14 @@ export default function HandCamera({ apiRef, ultra, focusRef, onSaved, onClose }
   const take = async () => {
     setTaking(true);
     try {
-      const blob = await apiRef.current.photograph();
+      // Capture the selected controls at the shutter, before asynchronous PNG conversion.
+      const record = includeStudy ? cameraStudy.createStudy(camera, ev, ultra) : null;
+      let blob = await apiRef.current.photograph();
+      if (record) {
+        if (blob.size > cameraStudy.MAX_PNG_BYTES - 1024) throw new Error("The photograph is too large for a camera study.");
+        const bytes = cameraStudy.stampStudy(new Uint8Array(await blob.arrayBuffer()), record);
+        blob = new Blob([bytes], { type: "image/png" });
+      }
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
       link.download = "vanta-studio.png";
@@ -63,6 +76,34 @@ export default function HandCamera({ apiRef, ultra, focusRef, onSaved, onClose }
     } finally {
       setTaking(false);
     }
+  };
+
+  const openStudy = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setPending(null);
+    setStudyStatus("");
+    setReading(true);
+    try {
+      if (file.size > cameraStudy.MAX_PNG_BYTES) throw new Error("Choose a PNG photograph under 64 MB.");
+      const record = cameraStudy.readStudy(new Uint8Array(await file.arrayBuffer()));
+      setPending(record);
+      setStudyStatus("Camera study read. Review the settings before applying.");
+    } catch (error) {
+      setStudyStatus(error.message || "This photograph could not be read.");
+    } finally {
+      setReading(false);
+    }
+  };
+
+  const applyStudy = () => {
+    if (!pending || !cameraStudy.canApplyStudy(pending, ultra)) return;
+    change({ focalLength: pending.focalLength, fStop: pending.fStop, focus: pending.focus });
+    apiRef.current.setExposureCompensation(pending.exposure);
+    setEv(pending.exposure);
+    setPending(null);
+    setStudyStatus("Camera settings applied. Frame your own picture.");
   };
 
   return (
@@ -109,6 +150,22 @@ export default function HandCamera({ apiRef, ultra, focusRef, onSaved, onClose }
           <button type="button" className={styles.hudButton} onClick={onClose} ref={closeRef} aria-keyshortcuts="Escape C">Put away</button>
         </div>
       </div>
+      <details className={styles.handCameraStudy}>
+        <summary>Camera study</summary>
+        <div className={styles.handCameraStudyControls}>
+          <label><input type="checkbox" checked={includeStudy} disabled={taking} onChange={(event) => setIncludeStudy(event.target.checked)} /> Include settings in the PNG</label>
+          <button type="button" className={styles.hudButton} disabled={taking || reading} onClick={() => fileRef.current?.click()}>Read camera study</button>
+          <input ref={fileRef} type="file" accept="image/png,.png" hidden onChange={openStudy} />
+        </div>
+        <p>Save and reopen lens, aperture, focus and exposure settings. The room, viewpoint and light are not recorded. Files stay on your device; image editors may strip the record.</p>
+        {pending && <div className={styles.handCameraStudyControls}>
+          <span>{pending.focalLength} mm · {stopLabel(pending.fStop)} · {distanceLabel(pending.focus)} · {pending.exposure.toFixed(1)} EV</span>
+          <button type="button" className={styles.hudButton} disabled={taking || !cameraStudy.canApplyStudy(pending, ultra)} onClick={applyStudy}>Apply settings</button>
+          <button type="button" className={styles.hudButton} onClick={() => { setPending(null); setStudyStatus("Camera study dismissed. Settings unchanged."); }}>Dismiss study</button>
+          {!cameraStudy.canApplyStudy(pending, ultra) && <span>Open aperture requires Ultra. Switch tiers yourself before reopening.</span>}
+        </div>}
+        <p role="status" aria-live="polite">{studyStatus}</p>
+      </details>
       <p className={styles.handCameraHint}>
         {ultra
           ? camera.fStop === 0
