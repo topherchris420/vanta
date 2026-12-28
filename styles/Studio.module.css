@@ -3035,3 +3035,18 @@
 .collectorNote h3 { font-size: clamp(1.65rem, 5vw, 2.35rem); line-height: 1.05; color: var(--paper); margin: 0; }
 .collectorNote p { margin: 0; }
 .collectorNote a { justify-self: start; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+
+/* Accession-style labels for the dated catalogue. */
+.collectorExhibit { display: grid; gap: .8rem; border-top: 1px solid var(--panel-line); padding-top: 1rem; min-width: 0; }
+.collectorExhibit header { display: grid; gap: .45rem; }
+.collectorExhibit .textButton { justify-self: start; min-height: 2.75rem; text-align: left; }
+.collectorTotal { color: var(--paper); font: 2rem/1.1 Georgia, serif; font-variant-numeric: tabular-nums; }
+.collectorCards { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; min-width: 0; }
+.collectorCards li { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: .8rem; align-items: start; padding-top: .8rem; border-top: 1px solid var(--panel-line); }
+.collectorCards li > div { min-width: 0; overflow-wrap: anywhere; display: grid; gap: .3rem; }
+.collectorIndex { color: var(--muted-bright); font: 1.1rem/1.3 Georgia, serif; font-variant-numeric: tabular-nums; }
+.collectorCurator { padding-top: .4rem; color: var(--muted-bright); font-style: italic; }
+.collectorCards h4 { font-size: 1rem; line-height: 1.2; margin: 0; color: var(--paper); }
+.collectorCards li p { font-size: .85rem; line-height: 1.4; }
+.collectorCards .collectorValue { color: var(--paper); font-variant-numeric: tabular-nums; font-weight: 650; }
+.collectorValue span { color: var(--muted-bright); font-weight: 400; }

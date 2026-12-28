@@ -6,6 +6,7 @@ import CompassStudy from "./CompassStudy";
 import OutOfFrame from "./OutOfFrame";
 import ItalianFigure from "./ItalianFigure";
 import SecondDraft from "./SecondDraft";
+import CollectorCards from "./CollectorCards";
 import { PlatePanel, RecordPanel, ScopePanel, SynthPanel } from "./Instruments";
 import {
   ArchivePanel,
@@ -146,7 +147,8 @@ export default function ObjectPanel({ object, zone, practice, content, state, ac
           <h3>{object.collection.caption}</h3>
           <p>{object.collection.description}</p>
           <ExternalLink className={styles.primary} href={object.collection.href}>View the collection on Courtyard</ExternalLink>
-          <p className={styles.meta}>The folio in the Library is symbolic. View the actual collection on Courtyard; no wallet connection or trading tools are part of this exhibit.</p>
+          <p className={styles.meta}>The folio in the Library is symbolic. The catalogue below is a dated record from Courtyard; no wallet connection or trading tools are part of this exhibit.</p>
+          <CollectorCards />
         </section>
       );
       break;
