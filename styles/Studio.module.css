@@ -3018,3 +3018,14 @@
 .titanicLetter { margin: 0; }
 .titanicLetter img { display: block; width: 100%; max-width: 388px; height: auto; margin-inline: auto; }
 .titanicLetter figcaption { margin-top: 1rem; }
+
+/* Optional, local photograph metadata. Keep the normal shutter uncluttered. */
+.handCameraStudy { margin-top: 0.65rem; color: var(--muted-bright); font-size: 0.86rem; }
+.handCameraStudy summary { cursor: pointer; color: var(--paper); width: fit-content; min-height: 1.5rem; }
+.handCameraStudy[open] { max-height: min(35vh, 13rem); overflow-y: auto; }
+.handCameraStudyControls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.8rem; }
+.handCameraStudyControls label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; }
+.handCameraStudyControls input { accent-color: var(--amber); }
+.handCameraStudyControls button { min-height: 2.75rem; }
+.handCameraStudy p { margin: 0.35rem 0; }
+.handCameraStudy p:empty { margin: 0; }
