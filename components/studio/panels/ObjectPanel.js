@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import styles from "../../../styles/Studio.module.css";
+import { ExternalLink } from "../Prose";
 import Sculpture from "./Sculpture";
 import CompassStudy from "./CompassStudy";
 import OutOfFrame from "./OutOfFrame";
@@ -136,6 +137,17 @@ export default function ObjectPanel({ object, zone, practice, content, state, ac
           <p>The lamp is still on. Someone has left a page on the desk.</p>
           <a href="/altma">Stay until first light</a>
         </>
+      );
+      break;
+    case "collector-cabinet":
+      body = (
+        <section className={styles.collectorNote} aria-label="Personal collection">
+          <p className={styles.eyebrow}>{object.collection.label}</p>
+          <h3>{object.collection.caption}</h3>
+          <p>{object.collection.description}</p>
+          <ExternalLink className={styles.primary} href={object.collection.href}>View the collection on Courtyard</ExternalLink>
+          <p className={styles.meta}>The folio in the Library is symbolic. View the actual collection on Courtyard; no wallet connection or trading tools are part of this exhibit.</p>
+        </section>
       );
       break;
     case "book":

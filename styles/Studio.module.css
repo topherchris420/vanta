@@ -3029,3 +3029,9 @@
 .handCameraStudyControls button { min-height: 2.75rem; }
 .handCameraStudy p { margin: 0.35rem 0; }
 .handCameraStudy p:empty { margin: 0; }
+
+/* A restrained collector's label, not a fictional trading card. */
+.collectorNote { display: grid; gap: 1rem; }
+.collectorNote h3 { font-size: clamp(1.65rem, 5vw, 2.35rem); line-height: 1.05; color: var(--paper); margin: 0; }
+.collectorNote p { margin: 0; }
+.collectorNote a { justify-self: start; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
