@@ -1,0 +1,7 @@
+{
+  "schwarzschildRadius": 0.5,
+  "innerRadius": 1.5,
+  "outerRadius": 4.5,
+  "orbitRate": 0.72,
+  "gasExtent": 4.7
+}

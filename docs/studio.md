@@ -121,8 +121,11 @@ studio does with each part.
 
 - `lib/eventHorizonArchive.js` takes an `embedded` option. The studio mounts the same
   archive the home page uses, with the same shaders and detail tiers, inside its own scene.
-  It passes the visitor's camera in, so the lensing, tilt and beaming follow you round it.
-  The home page calls the archive exactly as before.
+  It passes the visitor's camera in, and every ray of light is bent on its way to that eye,
+  so the arch and the ring change as you walk round it. The disk is tipped towards the door,
+  because it hangs at eye height, where a level one would be a line. On Ultra the archive
+  comes through the foreign layer, which only adds light: the shadow is solid there, and the
+  gas does not dim what is behind it.
 - The research atlas runs inside the computer's Atlas window, served from `/research`
   itself. Search, the connection map, stated and inferred links, URL state and the reading
   list are the real ones.
@@ -698,8 +701,7 @@ Their backgrounds were removed and the images resized for the studio.
 - **Post-processing by tier.** High and Balanced share the HDR camera. High
   uses half-resolution ground-truth ambient occlusion and multisampling where
   available. Balanced uses FXAA. Light renders straight to the canvas.
-  Transparent and additive layers (glass, light shafts, the archive's platter and
-  lensing) are left out of the occlusion so they don't darken what's behind them.
+  Transparent and additive layers (glass, light shafts, the archive's gas) are left out of the occlusion so they don't darken what's behind them.
 - **The atlas is the atlas.** The computer's Atlas window is `/research` in a frame, not a
   reimplementation, so its provenance distinctions and reading lists can't drift.
 
