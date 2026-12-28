@@ -5,6 +5,9 @@ import styles from "../styles/Archive.module.css";
 import displayPedestalModels from "../lib/displayPedestalModels.json";
 import signalExperience from "../lib/signalExperience";
 import { createEventHorizonArchive } from "../lib/eventHorizonArchive";
+import { createExposure } from "../lib/blackHole/exposure";
+import { supportsGas } from "../lib/blackHole/gas";
+import { createFrameGovernor } from "../lib/studio/quality";
 import {
   isMobileDevice,
   prefersReducedMotion,
@@ -15,9 +18,19 @@ const { resolveArchiveDetail, resolvePedestalMode, resolveWebGLPixelRatio } =
   signalExperience;
 
 // The frame a static visitor is given. Far enough into the drift that the
-// platter, the lensed arcs, and a full length of infall are all in shot.
+// disk, its bent image, and a full length of infall are all in shot.
 const STATIC_FRAME_SECONDS = 9.4;
 const MAX_FRAME_DELTA = 1 / 24;
+// Every pixel follows a ray of light, so pixels are what a slow machine gives
+// up first. One that cannot manage half of them at a tolerable rate is shown the
+// still instead. Nobody is moved back up: see createFrameGovernor.
+const RESOLUTION_STEPS = [
+  { scale: 1, slowFrameMs: 30 },
+  { scale: 0.75, slowFrameMs: 30 },
+  { scale: 0.5, slowFrameMs: 60 },
+];
+const governFrames = (step) =>
+  createFrameGovernor({ slowFrameMs: RESOLUTION_STEPS[step].slowFrameMs, windowSize: 40, warmupFrames: 20 });
 
 const DisplayPedestal = ({
   className = "",
@@ -131,7 +144,7 @@ const DisplayPedestal = ({
     let renderer;
     try {
       renderer = new WebGLRenderer({
-        antialias: true,
+        antialias: false,
         alpha: true,
         powerPreference: "high-performance",
       });
@@ -141,8 +154,10 @@ const DisplayPedestal = ({
       return undefined;
     }
 
+    let resolution = 0;
     const pixelRatio = () =>
-      resolveWebGLPixelRatio(window.devicePixelRatio, mobileQuery.matches);
+      resolveWebGLPixelRatio(window.devicePixelRatio, mobileQuery.matches) *
+      RESOLUTION_STEPS[resolution].scale;
 
     renderer.setPixelRatio(pixelRatio());
     renderer.outputColorSpace = SRGBColorSpace;
@@ -156,6 +171,12 @@ const DisplayPedestal = ({
       }),
       model: displayPedestalModels[modelIndexRef.current],
     });
+
+    // Where the GPU can hold more light than a screen can, work in that light
+    // and develop it at the end. Elsewhere the archive paints straight to screen.
+    const exposure = supportsGas(renderer) ? createExposure() : null;
+    archive.setLinearOutput(Boolean(exposure));
+    let governor = governFrames(resolution);
 
     let frame = 0;
     let lastFrameTime = 0;
@@ -180,7 +201,9 @@ const DisplayPedestal = ({
     const safeRender = () => {
       if (!webglAvailable) return;
       try {
-        renderer.render(archive.scene, archive.camera);
+        archive.develop();
+        if (exposure) exposure.render(renderer, archive.scene, archive.camera);
+        else renderer.render(archive.scene, archive.camera);
       } catch (error) {
         webglAvailable = false;
         host.dataset.webgl = "fallback";
@@ -198,6 +221,7 @@ const DisplayPedestal = ({
       const height = Math.max(host.clientHeight, 1);
       archive.resize(width, height);
       renderer.setSize(width, height, false);
+      exposure?.setSize(width * renderer.getPixelRatio(), height * renderer.getPixelRatio());
       archive.setPixelRatio(renderer.getPixelRatio());
       if (renderMode() !== "continuous") safeRender();
     };
@@ -209,10 +233,21 @@ const DisplayPedestal = ({
       }
 
       // Clamped, so a backgrounded tab returning does not jump the drift.
-      const delta = lastFrameTime
-        ? Math.min((now - lastFrameTime) / 1000, MAX_FRAME_DELTA)
-        : 1 / 60;
+      const frameMs = lastFrameTime ? now - lastFrameTime : 0;
+      const delta = frameMs ? Math.min(frameMs / 1000, MAX_FRAME_DELTA) : 1 / 60;
       lastFrameTime = now;
+      if (governor.sample(frameMs) === "down") {
+        if (resolution === RESOLUTION_STEPS.length - 1) {
+          webglAvailable = false;
+          host.dataset.webgl = "fallback";
+          stopLoop();
+          return;
+        }
+        resolution += 1;
+        governor = governFrames(resolution);
+        renderer.setPixelRatio(pixelRatio());
+        resize();
+      }
 
       archive.update(delta);
       safeRender();
@@ -291,6 +326,7 @@ const DisplayPedestal = ({
     document.addEventListener("visibilitychange", onVisibilityChange);
     visibilityObserver?.observe(host);
     syncLoop();
+    archive.ignite(renderer);
 
     return () => {
       stopLoop();
@@ -306,6 +342,7 @@ const DisplayPedestal = ({
         host.removeChild(renderer.domElement);
       }
       archive.dispose();
+      exposure?.dispose();
       renderer.dispose();
     };
   }, [animate]);

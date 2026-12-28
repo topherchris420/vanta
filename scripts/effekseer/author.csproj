@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Built against a checkout of github.com/effekseer/Effekseer, whose editor
+       core writes the .efkefc files. See README.md. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Author.cs" />
+    <ProjectReference Include="$(EffekseerRoot)/Dev/Editor/EffekseerCore/EffekseerCore.csproj" />
+  </ItemGroup>
+</Project>

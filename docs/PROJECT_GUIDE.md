@@ -141,6 +141,7 @@ The Node test suite covers the practice model (every claim has a receipt, status
 | Signal state, rail, console, chord voicing | `lib/signalExperience.js` |
 | Audio lifecycle | `hooks/useSignalAudio.js` |
 | Event Horizon Archive | `components/DisplayPedestal.js`, `lib/eventHorizonArchive.js` |
+| Its bent light and its gas | `lib/blackHole/`, `public/effekseer/`, `scripts/effekseer/` |
 | Research interface | `pages/research/index.js` |
 | URL and reading-list contracts | `lib/research/workbench.js` |
 | Search and graph extraction | `lib/research/searchEngine.js`, `lib/research/graphEngine.js` |
@@ -171,4 +172,4 @@ npm run build:research-graph   # rebuild the stored graph after hand edits
 
 These are explicit maintenance commands, not background requests from a visitor's browser. Review metadata and source URLs before committing their output.
 
-Built with Next.js, React, Three.js, react-force-graph-3d, and the Web Audio API. The *Green Machine* recording excerpt is by Christopher Woodyard (Indigo People). Neither the recording nor its cover art is covered by any software licence in this repository.
+Built with Next.js, React, Three.js, react-force-graph-3d, the Web Audio API, and [Effekseer](https://github.com/effekseer/Effekseer) (MIT, licence in `public/effekseer/`). The *Green Machine* recording excerpt is by Christopher Woodyard (Indigo People). Neither the recording nor its cover art is covered by any software licence in this repository.

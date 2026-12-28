@@ -92,7 +92,7 @@ test("only the sound switch can create an AudioContext", () => {
 test("the studio mounts the home page's own Event Horizon Archive", () => {
   const archive = fs.readFileSync(path.join(ROOT, "lib", "eventHorizonArchive.js"), "utf8");
   assert.match(archive, /embedded = false/);
-  assert.match(archive, /if \(!embedded\) root\.add\(createStarfield/);
+  assert.match(archive, /sky: !embedded/, "no stars indoors");
   const scene = fs.readFileSync(path.join(ROOT, "lib", "studio", "scene", "index.js"), "utf8");
   assert.match(scene, /createEventHorizonArchive\(\{[\s\S]*embedded: true/);
   assert.match(scene, /ARCHIVE_DETAIL\[tier\.archiveDetail\]/, "and builds it at the same detail tiers");

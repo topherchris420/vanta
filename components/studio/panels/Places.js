@@ -16,10 +16,10 @@ import { useHoldButton } from "./Instruments";
 // The layers are the ones PRODUCT.md names for the home page's hero.
 const ARCHIVE_LAYERS = [
   ["Lattice", "a spacetime well funnelling into the throat"],
-  ["Platter", "tracks cut into sectors, one bit per sector, spun at Keplerian rates and Doppler-beamed"],
+  ["Disk", "glowing gas on Keplerian orbits, brighter and bluer where it comes towards you, with tracks of one bit per sector written faintly into it"],
   ["Filaments", "information on its way in"],
-  ["Horizon", "near-black, encoded with equal-area cells that show only at grazing angles"],
-  ["Photon ring", "with the platter's lensed arcs"],
+  ["Shadow", "black, except when an entry is written: then the horizon shows its equal-area cells"],
+  ["Arch and photon ring", "not drawn separately. They are the far side of the same disk, seen along light that bent round the hole"],
   ["Index", "a swappable model in a containment shell, tethered by a write beam"],
 ];
 
@@ -30,7 +30,7 @@ export function ArchivePanel({ content, practice, state, actions }) {
       <p className={styles.panelLede}>
         The whole practice written to one surface: {practice.works.length} works and {content.recordCount}{" "}
         sources. The same instrument stands beside the name on the portfolio page; here it has a room of
-        its own. Walk round it and the lensing follows you.
+        its own. Walk round it and the light bends towards you.
       </p>
       <div className={styles.control} role="group" aria-label="Index model">
         <span className={styles.controlLabel}>Index model, being written: {model.label}</span>
@@ -66,8 +66,9 @@ export function ArchivePanel({ content, practice, state, actions }) {
         ))}
       </dl>
       <p className={styles.footnote}>
-        A visualisation of the archive as an idea, not a simulation of a real black hole. The atlas behind
-        it is a local catalog for discovery, not verification.
+        The paths of light, the shadow, and the shifts in colour and brightness are computed for a black hole
+        that does not spin. The gas is an illustration: a real disk would be far hotter, and is not known in
+        this detail. Effekseer moves it. The atlas behind it is a local catalog for discovery, not verification.
       </p>
       <button type="button" className={styles.textButton} onClick={() => actions.open("north-window")}>
         A light in the north window

@@ -107,11 +107,13 @@ Arrow keys move focus. Enter or Space strikes the focused note. Sound is optiona
 The Event Horizon Archive stands beside the gateway to the atlas. Its caption counts what it holds (works on the page and sources in the atlas). Layers:
 
 - A spacetime lattice funnels into the throat.
-- An accretion platter of tracks cut into sectors, one bit per sector, spun at Keplerian rates and Doppler-beamed.
+- A disk of glowing gas on Keplerian orbits, moved by Effekseer, with tracks of one bit per sector written faintly into it. The side coming towards the viewer is brighter and bluer.
 - Filaments of infalling information.
-- A near-black horizon encoded with equal-area cells that show only at grazing angles.
-- A photon ring with the platter's lensed arcs.
-- A swappable index model in a containment shell, tethered by a write beam. Selecting one is a write event.
+- The arch over the hole, the crescent under it and the photon ring. None is drawn separately: each is the same disk, seen along light that bent round the hole.
+- A black shadow. While an entry is written the horizon shows its equal-area cells.
+- A swappable index model in a containment shell, tethered by a write beam. Selecting one is a write event: a clump of gas falls in and lights the inner edge.
+
+The light paths, the shadow and the shifts are computed for a black hole that does not spin. The gas is an illustration, not a model of a real disk, and the archive never claims otherwise. The [design notes](docs/superpowers/specs/2026-12-28-bent-light-design.md) say which is which.
 
 The stage is a pointer shortcut into the research atlas. The keyboard and assistive-technology path is the explicit "Cross into the atlas" link. Model buttons are real, exposed buttons; no control is nested in another.
 

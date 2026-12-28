@@ -23,7 +23,8 @@
 .displayPedestalCanvas[data-webgl="fallback"][data-model="1"] { background-image: url("/event-horizon-1.webp"); }
 .displayPedestalCanvas[data-webgl="fallback"][data-model="2"] { background-image: url("/event-horizon-2.webp"); }
 .displayPedestalCanvas[data-webgl="fallback"][data-model="3"] { background-image: url("/event-horizon-3.webp"); }
-.displayPedestalCanvas[data-webgl="fallback"] canvas { display: none; }
+/* three.js sets display on the canvas itself, which would leave its last frame over the still. */
+.displayPedestalCanvas[data-webgl="fallback"] canvas { display: none !important; }
 
 .archiveReticle {
   position: absolute;
