@@ -53,6 +53,8 @@ A single chime unfurls into a pattern, then folds back into the instrument. A 14
 
 [![Sculptures beside the original paintings in the Gallery](docs/screenshots/studio/gallery-sculptures.webp)](https://mitpress.vercel.app/studio)
 
+**Discover the collector's cabinet.** In **Index → The Library**, choose **Open the collector’s cabinet**. A small symbolic folio leads to Christopher's real [Pokémon collection on Courtyard](https://courtyard.io/user/vers3dynamics/collection), collected for the pleasure of keeping it. The collection opens in a separate tab; Vanta does not connect to a wallet.
+
 **Take a seat.** Open **Map → Window seat** to sit beside the lake. Choose **After dark** to see the moon between the peaks. Press <kbd>Esc</kbd> or tap **Stand up** when you're ready to walk again.
 
 **Try one note.** In the Hall, press <kbd>3</kbd> or tap **E4**. Watch the Workbench’s note travel across the monitor and trace a shape on the floor. The studio starts silent. Turn on **Sound** and play it again. You can also explore every room through the text index.
