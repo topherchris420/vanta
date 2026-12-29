@@ -1,12 +1,25 @@
+<div align="center">
+
 # Vanta
 
 **A studio you can play.**
 
 Vanta is Christopher Woodyard’s interactive portfolio. Writing, instruments, simulated worlds, art, and music each have a room in the studio and a note in the chord.
 
-[**Make a playable print**](https://mitpress.vercel.app/studio). Choose **Play the Chord Press** on the opening screen.
+[**Enter the studio · Make a playable print**](https://mitpress.vercel.app/studio). Choose **Play the Chord Press** on the opening screen.
 
 [Portfolio](https://mitpress.vercel.app/) · [Research atlas](https://mitpress.vercel.app/research)
+
+<a href="https://mitpress.vercel.app/studio">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/studio/atelier-night.webp">
+    <img src="public/studio/opening.webp" width="100%" alt="Enter the studio Hall, where five enamel shapes hang above a desk between two glowing wave drawings.">
+  </picture>
+</a>
+
+<sub>Inside the studio Hall, by day or after dark.</sub>
+
+</div>
 
 ## The Last Light
 
@@ -39,13 +52,6 @@ A single chime unfurls into a pattern, then folds back into the instrument. A 14
 [**Watch with sound**](public/films/Vanta-What-a-Note-Becomes-Captioned.mp4?raw=true) · [Pick a note in Vanta](https://mitpress.vercel.app/)
 
 ## Inside the studio
-
-<a href="https://mitpress.vercel.app/studio">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/studio/atelier-night.webp">
-    <img src="public/studio/opening.webp" width="100%" alt="Enter the studio Hall, where five enamel shapes hang above a desk between two glowing wave drawings.">
-  </picture>
-</a>
 
 **Meet Chrisw.** Choose **Artist portrait** on the opening screen. Watch the light change across his glasses from [daylight](docs/screenshots/studio/chrisw-atelier.webp) to [after dark](docs/screenshots/studio/chrisw-night.webp). Press <kbd>Esc</kbd> or choose **Back to the Hall** to return to the room.
 
