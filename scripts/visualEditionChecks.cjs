@@ -1,4 +1,5 @@
 const assert = require("node:assert/strict");
+const { experiments } = require("../data/experiments");
 const { chromium } = require("playwright");
 const base = (process.argv[2] || "http://127.0.0.1:8012").replace(/\/$/, "");
 
@@ -25,14 +26,27 @@ const base = (process.argv[2] || "http://127.0.0.1:8012").replace(/\/$/, "");
           constructor(...args) { super(...args); window.audioContextsCreated++; }
         };
       });
+      const gasRequests = [];
+      page.on("request", request => {
+        const path = new URL(request.url()).pathname;
+        if (path.startsWith("/effekseer/")) gasRequests.push(path);
+      });
       await page.goto(base);
+      // WhenNear mounts the archive at the research gateway, below the fold.
+      const gateway = page.locator('[aria-labelledby="research-gateway-title"]');
+      await gateway.locator("[data-webgl]").first().scrollIntoViewIfNeeded();
       const archive = page.locator('[data-model]').first();
       await archive.waitFor({state:"visible"});
+      await archive.scrollIntoViewIfNeeded();
       const box = await archive.boundingBox();
-      assert.ok(box.y >= 0 && box.y + box.height <= options.viewport.height, name+": archive fits in opening view");
+      assert.ok(box.y >= 0 && box.y + box.height <= options.viewport.height, name+": archive fits in view after scrolling");
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name+": no page overflow");
       assert.equal(await page.evaluate(() => window.audioContextsCreated),0,name+": silent by default");
-      if (name !== "desktop") {
+      if (name === "desktop") {
+        // Effekseer loads the two effects only after its silent context init.
+        await page.waitForFunction(() => performance.getEntriesByType("resource")
+          .some(entry => entry.name.endsWith("/effekseer/flare.efkefc")));
+      } else {
         for (const n of [1,2,3]) {
           const target = page.locator('[aria-label^="Index model "][aria-pressed]').nth(n);
           await target.focus();
@@ -46,20 +60,25 @@ const base = (process.argv[2] || "http://127.0.0.1:8012").replace(/\/$/, "");
           assert.ok((await page.request.get(`${base}/event-horizon-${n}.webp`)).ok());
           assert.equal(await archive.locator("canvas").count(),0);
         }
+        assert.deepEqual(gasRequests, [], name+": no gas downloads");
       }
+      assert.equal(await page.evaluate(() => window.audioContextsCreated), 0, name+": silent after init");
       if (name !== "mobile") {
         const rail = page.getByRole("navigation",{name:"Signal channels"});
         await rail.locator('a[href="#top"]').focus();
         await page.keyboard.press("ArrowRight");
         assert.equal(await page.evaluate(() => document.activeElement.getAttribute("href")),"#signal-writing");
       }
-      assert.equal(await page.getByRole("navigation",{name:"Interactive experiments"}).locator("a:has(svg)").count(),7);
+      assert.equal(await page.getByRole("navigation",{name:"Interactive experiments"}).locator("a:has(svg)").count(),experiments.length);
       if (process.env.CAPTURE_DIR) {
         await page.evaluate(() => document.activeElement.blur());
         await page.evaluate(() => window.scrollTo(0,0));
         await page.screenshot({ path:`${process.env.CAPTURE_DIR}/home-${name.replaceAll(" ","-")}.png` });
       }
       await page.goto(base+"/research");
+      // The chart is visible in the static HTML before it handles input.
+      // The record buttons become enabled when the session is ready.
+      await page.locator('article button[aria-label^="Save "]:enabled').first().waitFor({ state: "attached" });
       if (name==="mobile") {
         const map = page.getByRole("button",{name:"Connection map", exact:true});
         if (await map.isVisible()) await map.click();

@@ -95,3 +95,24 @@ test("the gas opens no sound device, and a still is never covered by a stopped c
   assert.equal(gas.match(/context\.init\(/g).length, 1);
   assert.match(read("styles", "Archive.module.css").toString(), /\[data-webgl="fallback"\] canvas \{ display: none !important; \}/);
 });
+
+test("near the photon ring both live tiers resolve winding rays within the angular budget", () => {
+  // Shadow size alone scarcely changes if the step is doubled, but the
+  // direction of an escaping ray near the critical angle can change sharply.
+  for (const step of STEPS) {
+    const h = Number(step.toFixed(6)); // the shader's literal
+    const limit = Math.ceil(9.6 / step);
+    for (const r of [3, 6, 11.2, 40]) {
+      for (const offset of [0.002, 0.005, 0.01, 0.05, 0.1]) {
+        const edge = shadowAngle(r);
+        const angle = edge * (1 + offset);
+        const fine = follow(r, angle, 0.001, 16000);
+        const actual = follow(r, angle, h, limit);
+        assert.equal(fine.captured, false);
+        assert.equal(actual.captured, false);
+        assert.equal(follow(r, edge * (1 - offset), h, limit).captured, true);
+        assert.ok(Math.abs(actual.turned - fine.turned) < 0.0015, `h=${h} r=${r} offset=${offset}`);
+      }
+    }
+  }
+});
