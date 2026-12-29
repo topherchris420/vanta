@@ -10,6 +10,8 @@ Vanta is Christopher Woodyard’s interactive portfolio. Writing, instruments, s
 
 [Portfolio](https://mitpress.vercel.app/) · [Research atlas](https://mitpress.vercel.app/research)
 
+[Explore the rooms](#inside-the-studio) · [Research and instruments](#research-and-instruments) · [Run locally](#run-locally)
+
 <a href="https://mitpress.vercel.app/studio">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/studio/atelier-night.webp">
@@ -74,7 +76,7 @@ A single chime unfurls into a pattern, then folds back into the instrument. A 14
 
 **Turn on Ultra.** In a browser with WebGPU, choose **Turn on Ultra lighting** on the opening screen. Vanta's own renderer then traces the light live: bounced light for every pixel, reflections with the real pictures in them, and a path-traced long exposure that develops while you stand still. The [Ultra notes](docs/studio.md#ultra-live-light-on-webgpu) explain each step.
 
-**Take a photograph.** Press <kbd>C</kbd> while walking. Choose a lens, frame the picture and save it as a PNG. On Ultra you can open the aperture and click what should be sharp.
+**Take a photograph.** Press <kbd>C</kbd> while walking. Choose a lens, frame the picture and save it as a PNG. On Ultra you can open the aperture and click what should be sharp. Expand **Camera study** to opt into embedding settings in the PNG, then reopen a local PNG and explicitly apply its saved settings. This restores lens, aperture, focus and exposure compensation, not viewpoint, scene state, lighting, or an exact render. Open aperture requires Ultra; the default PNG is unchanged. [Camera study and HDR camera notes](docs/studio.md#hdr-camera).
 
 </details>
 
