@@ -76,7 +76,7 @@ export function ScopePanel({ scope, setScope, soundEnabled, channels }) {
   return (
     <div className={styles.instrument}>
       <p className={styles.panelLede}>
-        A function generator on the bench, wired to the oscilloscope beside it. Every change shows on
+        Change the settings below. In the 3D studio, each change appears on
         the scope at once; with sound on you can also send it to the speaker.
       </p>
       <LogSlider
